@@ -115,7 +115,8 @@ function saveSet(key, set) {
 
 export async function createCalendar() {
   const forced = overrideDate();
-  const today = forced ?? colombiaDate(Date.now() + (await serverOffsetMs()));
+  const offset = forced ? 0 : await serverOffsetMs();
+  const today = forced ?? colombiaDate(Date.now() + offset);
   const opened = loadSet(STORAGE_KEY);
   const seen = loadSet(SEEN_KEY);
   // Solo cuentan como vistas las piezas de regalos abiertos.
@@ -160,6 +161,31 @@ export async function createCalendar() {
     markFinaleSeen() {
       finaleSeen = true;
       saveSet(FINALE_KEY, new Set([1]));
+    },
+    // ¿Ya cambió el día (pasó la medianoche de Colombia) desde que se abrió la página?
+    dayChanged() {
+      if (forced) return false;
+      const now = colombiaDate(Date.now() + offset);
+      return now.y !== today.y || now.m !== today.m || now.d !== today.d;
+    },
+    // Milisegundos que faltan para la próxima medianoche de Colombia.
+    msToMidnight() {
+      const local = Date.now() + offset + CONFIG.utcOffsetHours * 3600e3;
+      return 86400e3 - (((local % 86400e3) + 86400e3) % 86400e3);
+    },
+    // Ahora, con la hora del servidor (en modo prueba: el día simulado con la hora real de Colombia).
+    nowMs() {
+      const real = Date.now() + offset;
+      if (!forced) return real;
+      const off = CONFIG.utcOffsetHours * 3600e3;
+      const tod = (((real + off) % 86400e3) + 86400e3) % 86400e3;
+      return Date.UTC(forced.y, forced.m - 1, forced.d) - off + tod;
+    },
+    // Siguiente regalo que se desbloquea y cuándo (00:00 de Colombia de ese día). null si ya no quedan.
+    nextUnlock() {
+      if (currentDay >= 24) return null;
+      const day = currentDay + 1;
+      return { day, at: Date.UTC(CONFIG.year, 11, day) - CONFIG.utcOffsetHours * 3600e3 };
     },
     todayLabel: () => `${today.d} de ${MONTHS[today.m - 1]}`,
     unlockLabel: (day) => `${day} de diciembre`,

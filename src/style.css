@@ -112,6 +112,36 @@ body::before {
   line-height: 1.4;
 }
 
+/* Cuenta regresiva al próximo regalo */
+.countdown {
+  margin: 10px 0 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 13px 6px 12px;
+  border-radius: 999px;
+  background: var(--glass-dark);
+  border: 1px solid rgba(255, 217, 138, 0.28);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 238, 244, 0.85);
+}
+.countdown[hidden] {
+  display: none;
+}
+.cd-time {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffd98a;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.countdown.ya .cd-time {
+  color: #ffc9da;
+}
+
 /* ---------- Botones de la esquina ---------- */
 .corner {
   position: fixed;

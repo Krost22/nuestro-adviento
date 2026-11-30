@@ -8,3 +8,6 @@ node_modules
 /supervision/
 tools/capturas/
 .claude/
+
+# Tráiler: los videos se generan con trailer/render.mjs
+trailer/out/

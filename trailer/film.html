@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuestro Adviento · tráiler</title>
+<style>
+@font-face{font-family:Serif;src:url(fonts/InstrumentSerif-Regular.ttf);font-weight:400;font-style:normal}
+@font-face{font-family:Serif;src:url(fonts/InstrumentSerif-Italic.ttf);font-weight:400;font-style:italic}
+@font-face{font-family:Sans;src:url(fonts/Manrope-VF.ttf);font-weight:200 800}
+@font-face{font-family:Hand;src:url(fonts/Caveat-VF.ttf);font-weight:400 700}
+:root{--plum:#2a0f1d;--plum2:#12060c;--cream:#fff6f1;--ink:#2a1520;--soft:rgba(42,21,32,.62);--rose:#e8799f;--rosed:#c2185b;--gold:#e2b955;--pink:#f4a7bf;--rib:#d81b60}
+html,body{margin:0;background:#000}
+#stage{position:relative;overflow:hidden;background:var(--plum2);color:var(--ink);font-family:Sans,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#stage *{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.full{position:absolute;inset:0}
+.line{position:absolute;left:0;width:100%;text-align:center;white-space:nowrap}
+.serif{font-family:Serif;font-weight:400;letter-spacing:-.02em;line-height:1}
+.hand{font-family:Hand;font-weight:600}
+em{font-style:italic;color:var(--rose)}
+
+/* fondo ciruela con luces desenfocadas */
+.night{background:radial-gradient(90% 60% at 50% 42%, #4a1a30 0%, #2a0f1d 45%, #12060c 100%)}
+.bokeh{position:absolute;border-radius:50%;pointer-events:none}
+
+/* el regalo (ancla: centro de la base) */
+.gift{position:absolute;left:540px;top:1180px;width:0;height:0}
+.gshadow{position:absolute;left:-330px;top:-30px;width:660px;height:70px;border-radius:50%;background:radial-gradient(closest-side, rgba(0,0,0,.55), transparent)}
+.gbody{position:absolute;left:-280px;top:-440px;width:560px;height:440px;border-radius:14px 14px 22px 22px;overflow:hidden;
+  background:radial-gradient(circle, rgba(255,255,255,.85) 0 7px, transparent 8px) 0 0/56px 56px, linear-gradient(180deg,#f7b6cb,#ee8fb0);
+  box-shadow:inset 0 -30px 60px rgba(150,20,70,.25), inset 0 12px 30px rgba(255,255,255,.3)}
+.gbody .rv{position:absolute;left:235px;top:0;width:90px;height:100%;background:linear-gradient(90deg,#b0124d,#e2266b 40%,#c3155a)}
+.glow-in{position:absolute;left:-250px;top:-470px;width:500px;height:120px;border-radius:50%;background:radial-gradient(closest-side, #fff3c8, rgba(255,214,120,.6) 50%, transparent);opacity:0}
+.lid{position:absolute;left:0;top:-440px;width:0;height:0}
+.lidbox{position:absolute;left:-305px;top:-138px;width:610px;height:144px;border-radius:16px;overflow:hidden;
+  background:radial-gradient(circle, rgba(255,255,255,.85) 0 7px, transparent 8px) 28px 10px/56px 56px, linear-gradient(180deg,#f9c3d4,#f19bb9);
+  box-shadow:0 16px 24px rgba(120,10,50,.28), inset 0 -10px 20px rgba(150,20,70,.18)}
+.lidbox .rv{position:absolute;left:260px;top:0;width:90px;height:100%;background:linear-gradient(90deg,#b0124d,#e2266b 40%,#c3155a)}
+.bow{position:absolute;left:-190px;top:-338px;width:380px;height:220px}
+.beam{position:absolute;left:-520px;top:-1900px;width:1040px;height:1900px;transform-origin:50% 100%;
+  clip-path:polygon(30% 100%,70% 100%,100% 0,0 0);background:linear-gradient(0deg, rgba(255,236,180,.95), rgba(255,214,140,.35) 45%, rgba(255,214,140,0) 85%);opacity:0;mix-blend-mode:screen}
+.spark{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;
+  background:radial-gradient(circle, #fff 0 25%, rgba(255,220,140,.9) 40%, transparent 70%)}
+.iris{position:absolute;border-radius:50%;background:var(--cream)}
+
+/* escena del título */
+.creamy{background:radial-gradient(120% 80% at 50% 30%, #fffaf6 0%, #fbe8e0 60%, #f3d3c8 100%)}
+.kicker{font:600 38px Sans;letter-spacing:.3em;text-transform:uppercase;color:var(--soft)}
+#t-nuestro{top:610px;font-size:230px}
+#t-adv{top:830px;font-size:250px}
+#t-adv em{color:var(--rosed)}
+#t-sub{top:1270px;font:500 56px Sans;color:var(--soft);letter-spacing:-.01em}
+#t-kick{top:520px}
+
+/* 24 cajitas */
+.tile{position:absolute;width:150px;height:150px;border-radius:14px;overflow:hidden;box-shadow:0 14px 26px rgba(120,40,60,.22)}
+.tile .rv{position:absolute;left:62px;top:0;width:26px;height:100%;background:#d81b60}
+.tile .rh{position:absolute;top:62px;left:0;height:26px;width:100%;background:#d81b60}
+.tile .num{position:absolute;left:35px;top:35px;width:80px;height:80px;border-radius:50%;background:#fff6ee;box-shadow:0 0 0 4px #e2b955 inset;
+  display:grid;place-items:center;font:400 50px Serif;color:var(--ink)}
+.tile.a{background:radial-gradient(circle, rgba(255,255,255,.85) 0 4px, transparent 5px) 0 0/28px 28px, #f3a6bf}
+.tile.b{background:repeating-linear-gradient(45deg,#fbe3ea 0 14px,#f7cbd8 14px 28px)}
+.tile.c{background:radial-gradient(circle, #f3a6bf 0 4px, transparent 5px) 0 0/28px 28px, #fff3ee}
+.tile.b .rv,.tile.b .rh{background:#e2b955}
+#g-head{top:300px;font-size:190px}
+#g-head em{color:var(--rosed)}
+#g-sub{top:520px;font-size:74px;color:var(--rosed)}
+.halo{position:absolute;border-radius:26px;box-shadow:0 0 0 6px #e2b955, 0 0 60px 18px rgba(226,185,85,.8);opacity:0}
+
+/* el celular */
+.morph{position:absolute;overflow:hidden;background:#1a0a12}
+.screen{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.shot{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.shade{position:absolute;inset:0;background:#1a0a12;opacity:0;pointer-events:none}
+.cap{position:absolute;left:0;width:100%;top:150px;text-align:center;font-size:92px;color:var(--rosed);white-space:nowrap}
+.cap-kick{top:96px}
+
+/* polaroids */
+.pola{position:absolute;left:0;top:0;width:620px;height:800px;background:#fffdf8;border-radius:10px;padding:30px 30px 0;
+  box-shadow:0 30px 60px rgba(90,40,50,.28), 0 2px 0 rgba(0,0,0,.04)}
+.pola img{display:block;width:560px;height:630px;object-fit:cover;border-radius:3px}
+.pola div{font:600 70px Hand;color:var(--ink);text-align:center;margin-top:10px}
+#p-head{top:230px;font-size:124px}
+#p-sub{top:1580px;font-size:84px;color:var(--rosed)}
+#p-head em{color:var(--rosed)}
+
+/* invitación */
+#c-l1{top:1120px;font-size:190px;color:var(--cream)}
+#c-l2{top:1310px;font-size:150px}
+#c-l2 em{color:#f3b6c9}
+#c-l3{top:1515px;font-size:100px;color:var(--gold)}
+#c-top{top:185px;font-size:120px;color:#f7c6d6}
+.flake{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,rgba(255,255,255,.55) 55%,transparent 72%)}
+#iris1{box-shadow:0 0 140px 90px rgba(255,244,226,.95), 0 0 300px 160px rgba(255,214,150,.45)}
+#fadeout{position:absolute;inset:0;background:#12060c;opacity:0;pointer-events:none}
+.twinkle{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,rgba(255,220,150,.85) 45%,transparent 70%)}
+</style></head>
+<body>
+<div id="stage">
+
+  <!-- 1 · El regalo -->
+  <div id="s1" class="full night">
+    <div id="bk1" class="full"></div>
+    <div id="snow1" class="full"></div>
+    <div id="s1cam" class="full">
+      <div id="forti" class="line hand" style="top:250px;font-size:110px;color:#f7c6d6">Para ti <span style="color:#ff6f9d">♥</span></div>
+      <div id="gift" class="gift">
+        <div class="gshadow"></div>
+        <div class="beam"></div>
+        <div class="gbody"><div class="rv"></div></div>
+        <div class="glow-in"></div>
+        <div class="lid"><div class="lidbox"><div class="rv"></div></div>
+          <svg class="bow" viewBox="0 0 380 220"><g fill="#e2266b" stroke="#a5104a" stroke-width="5" stroke-linejoin="round">
+            <path d="M190 160 C120 60 30 30 30 105 C30 175 120 175 190 160Z"/><path d="M190 160 C260 60 350 30 350 105 C350 175 260 175 190 160Z"/>
+            <path d="M178 168 L120 220 L150 220 L186 180Z M202 168 L260 220 L230 220 L194 180Z"/></g>
+            <path d="M190 160 C140 95 80 75 70 108" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="8" stroke-linecap="round"/>
+            <path d="M190 160 C240 95 300 75 310 108" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8" stroke-linecap="round"/>
+            <ellipse cx="190" cy="160" rx="30" ry="26" fill="#c3155a" stroke="#a5104a" stroke-width="5"/></svg>
+        </div>
+      </div>
+      <div id="sparks"></div>
+    </div>
+    <div id="iris1" class="iris"></div>
+  </div>
+
+  <!-- 2 · Título -->
+  <div id="s2" class="full creamy">
+    <div id="s2cam" class="full">
+      <div id="t-kick" class="line kicker">Diciembre 2026</div>
+      <div id="t-nuestro" class="line serif">Nuestro</div>
+      <div id="t-adv" class="line serif"><em>Adviento</em></div>
+      <svg class="abs" width="1080" height="1920" style="overflow:visible"><path id="thread" fill="none" stroke="#d81b60" stroke-width="9" stroke-linecap="round"
+        d="M-60 1150 C 120 1120 230 1190 380 1160 C 470 1142 520 1120 540 1100 C 520 1060 470 1066 478 1102 C 486 1140 540 1160 540 1160 C 540 1160 594 1140 602 1102 C 610 1066 560 1060 540 1100 C 560 1120 610 1142 700 1160 C 850 1190 960 1120 1140 1150"/></svg>
+      <div id="t-sub" class="line">Un calendario hecho solo para ti</div>
+    </div>
+  </div>
+
+  <!-- 3 · 24 cajitas -->
+  <div id="s3" class="full creamy">
+    <div id="s3cam" class="full">
+      <div id="g-head" class="line serif">24 <em>regalos</em></div>
+      <div id="g-sub" class="line hand">uno para cada día de diciembre</div>
+      <div id="grid"></div>
+      <div id="halo" class="halo"></div>
+    </div>
+  </div>
+
+  <!-- 4 · El celular -->
+  <div id="s4" class="full creamy">
+    <div id="caps"></div>
+    <div id="phone" class="morph"><div class="screen" id="screens"></div></div>
+  </div>
+
+  <!-- 5 · Fotos -->
+  <div id="s5" class="full creamy">
+    <div id="p-head" class="line serif">Con todo lo <em>nuestro</em></div>
+    <div id="pile"></div>
+    <div id="p-sub" class="line hand">cinco años de nosotros ♥</div>
+    <div id="iris5" class="iris" style="background:#2a0f1d"></div>
+  </div>
+
+  <!-- 6 · Invitación -->
+  <div id="s6" class="full night">
+    <div id="bk6" class="full"></div>
+    <div id="snow6" class="full"></div>
+    <div id="s6cam" class="full">
+      <div id="twinkles"></div>
+      <div id="c-top" class="line hand">Para ti <span style="color:#ff6f9d">♥</span></div>
+      <div id="gift2" class="gift" style="top:900px">
+        <div class="gshadow"></div>
+        <div class="gbody"><div class="rv"></div></div>
+        <div class="lid"><div class="lidbox"><div class="rv"></div></div>
+          <svg class="bow" id="bow2" viewBox="0 0 380 220"><g fill="#e2266b" stroke="#a5104a" stroke-width="5" stroke-linejoin="round">
+            <path d="M190 160 C120 60 30 30 30 105 C30 175 120 175 190 160Z"/><path d="M190 160 C260 60 350 30 350 105 C350 175 260 175 190 160Z"/>
+            <path d="M178 168 L120 220 L150 220 L186 180Z M202 168 L260 220 L230 220 L194 180Z"/></g>
+            <path d="M190 160 C140 95 80 75 70 108" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="8" stroke-linecap="round"/>
+            <path d="M190 160 C240 95 300 75 310 108" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8" stroke-linecap="round"/>
+            <ellipse cx="190" cy="160" rx="30" ry="26" fill="#c3155a" stroke="#a5104a" stroke-width="5"/></svg>
+        </div>
+      </div>
+      <div id="c-l1" class="line serif">Del 1 al 24</div>
+      <div id="c-l2" class="line serif"><em>de diciembre</em></div>
+      <div id="c-l3" class="line hand">un regalo cada día ♥</div>
+    </div>
+  </div>
+  <div id="fadeout"></div>
+</div>
+<script src="kit.js"></script>
+<script>
+const W = 1080, H = 1920;
+const { E, seg, sp, kf, set, show, split, rise, lerp, clamp, hash, noise, pulse, coverR, trim, stagger } = MK;
+
+// 100 BPM: un beat = 0,6 s
+const GAMES = [
+  ['armas nuestra foto', 'img/juego1.webp'],
+  ['abres balcones', 'img/juego2.webp'],
+  ['revelas una polaroid', 'img/juego3.webp'],
+  ['atrapas gatitos', 'img/juego4.webp'],
+  ['enciendes velitas', 'img/juego5.webp'],
+  ['llevas una botella al mar', 'img/juego6.webp'],
+  ['juegas a la maquinita', 'img/juego7.webp'],
+  ['y coleccionas tesoros', 'img/juego8.webp'],
+];
+const PHOTOS = [['2021', 'img/foto-2021-te-lo-pedi.webp'], ['2022', 'img/foto-2022.webp'], ['2023', 'img/foto-2023.webp'], ['2024', 'img/foto-2024.webp'], ['2025', 'img/foto-2025.webp'], ['2026', 'img/foto-2026.webp']];
+const T4 = 10.5, STEP = 0.9; // celular: un juego cada 0,9 s
+const P0 = 18.0, PSTEP = 0.42; // polaroids
+
+const cues = [
+  [0.55, 'box', 1.1], [1.85, 'tap', 0.8], [2.3, 'tap', 0.9, { pitch: 1.06 }], [2.72, 'lid', 1.0],
+  [2.95, 'air', 0.8],
+  [4.25, 'swipe', 0.4], [5.4, 'chime', 0.5, { pitch: 0.75 }],
+  [7.15, 'swipe', 0.5],
+];
+for (let i = 0; i < 24; i++) cues.push([7.6 + Math.abs(i % 4 - 1.5) * 0.04 + Math.floor(i / 4) * 0.12, 'tick', 0.45, { pitch: 0.9 + (i % 5) * 0.06, seed: 40 + i }]);
+cues.push([9.35, 'chime', 0.55, { pitch: 1.2 }], [10.15, 'whoosh', 0.8]);
+for (let i = 1; i < GAMES.length; i++) cues.push([T4 + i * STEP + 0.12, 'swipe', 0.55, { seed: 80 + i, pan: i % 2 ? 0.25 : -0.25 }]);
+cues.push([17.85, 'whoosh', 0.8]);
+PHOTOS.forEach((_, i) => cues.push([P0 + i * PSTEP + 0.22, 'thud', 0.5, { pitch: 1.4 + i * 0.05, seed: 120 + i }]));
+cues.push([21.75, 'whoosh', 0.7], [22.25, 'thud', 0.7], [22.75, 'chime', 1.0], [23.4, 'swipe', 0.4]);
+
+const FILM = {
+  w: W, h: H, fps: 30, duration: 27, loop: false,
+  fonts: ['400 200px Serif', 'italic 400 200px Serif', '600 40px Sans', '600 80px Hand'],
+  cuts: [], blur: [], cues, audio: 'out/audio.m4a',
+};
+
+let R, grainAt;
+const lighten = [];
+function bokeh(host, seed, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('div'); b.className = 'bokeh';
+    const r = 30 + hash(i, seed) * 110, gold = hash(i, seed + 1) > 0.45;
+    b.style.width = b.style.height = r * 2 + 'px';
+    b.style.background = `radial-gradient(circle, ${gold ? 'rgba(255,205,130,.55)' : 'rgba(255,120,170,.42)'} 0%, transparent 68%)`;
+    host.appendChild(b);
+    out.push({ el: b, r, x: hash(i, seed + 2) * W, y: hash(i, seed + 3) * H, sp: 0.05 + hash(i, seed + 4) * 0.12, ph: hash(i, seed + 5) * 6.28, seed: seed + i });
+  }
+  return out;
+}
+// nieve: copos con profundidad (los grandes caen más rápido y más desenfocados)
+function snow(host, seed, n) {
+  return Array.from({ length: n }, (_, i) => {
+    const d = document.createElement('div'); d.className = 'flake'; host.appendChild(d);
+    const z = hash(i, seed), r = 5 + z * 13;
+    d.style.width = d.style.height = r * 2 + 'px';
+    if (z > 0.75) d.style.filter = `blur(${((z - 0.75) * 10).toFixed(1)}px)`;
+    return { el: d, r, x: hash(i, seed + 1) * W, y: hash(i, seed + 2) * H, v: 55 + z * 120, ph: hash(i, seed + 3) * 6.28, f: 0.5 + hash(i, seed + 4) * 0.7, a: 0.35 + z * 0.5 };
+  });
+}
+function drawSnow(list, t, o) {
+  for (const f of list) {
+    const y = (((f.y + t * f.v) % (H + 60)) + H + 60) % (H + 60) - 30;
+    set(f.el, { x: f.x + Math.sin(t * f.f + f.ph) * 28 - f.r, y: y - f.r, o: o * f.a });
+  }
+}
+function setup() {
+  const $ = MK.$;
+  R = {
+    s: [1, 2, 3, 4, 5, 6].map((i) => $('#s' + i)),
+    bk1: bokeh($('#bk1'), 3, 18), bk6: bokeh($('#bk6'), 11, 22),
+    gift: $('#gift'), body: $('#gift .gbody'), lid: $('#gift .lid'), beam: $('#gift .beam'), glowIn: $('#gift .glow-in'), gshadow: $('#gift .gshadow'),
+    forti: split($('#forti'), 'words'), iris1: $('#iris1'), s1cam: $('#s1cam'),
+    kick: split($('#t-kick'), 'chars'), nuestro: split($('#t-nuestro'), 'chars'), adv: split($('#t-adv'), 'chars'), sub: split($('#t-sub'), 'words'),
+    thread: $('#thread'), s2cam: $('#s2cam'),
+    ghead: split($('#g-head'), 'words'), gsub: split($('#g-sub'), 'words'), halo: $('#halo'), s3cam: $('#s3cam'),
+    phone: $('#phone'), s5head: split($('#p-head'), 'words'), psub: split($('#p-sub'), 'words'), iris5: $('#iris5'),
+    gift2: $('#gift2'), lid2: $('#gift2 .lid'), bow2: $('#bow2'),
+    l1: split($('#c-l1'), 'chars'), l2: split($('#c-l2'), 'chars'), l3: split($('#c-l3'), 'words'), s6cam: $('#s6cam'),
+    ctop: split($('#c-top'), 'words'), fadeout: $('#fadeout'), pile: $('#pile'),
+    snow1: snow($('#snow1'), 7, 46), snow6: snow($('#snow6'), 13, 70),
+  };
+  // chispas de la apertura
+  R.sparks = Array.from({ length: 46 }, (_, i) => {
+    const d = document.createElement('div'); d.className = 'spark'; $('#sparks').appendChild(d);
+    const a = -Math.PI / 2 + (hash(i, 21) - 0.5) * 1.5, v = 700 + hash(i, 22) * 1100;
+    return { el: d, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 0.6 + hash(i, 23) * 1.6, d: hash(i, 24) * 0.25 };
+  });
+  // 24 cajitas, 4 × 6
+  const TW = 150, GAP = 34, X0 = (W - (4 * TW + 3 * GAP)) / 2, Y0 = 690;
+  R.tiles = Array.from({ length: 24 }, (_, i) => {
+    const t = document.createElement('div'); t.className = 'tile ' + 'abc'[(i * 7) % 3];
+    t.innerHTML = '<div class="rv"></div><div class="rh"></div><div class="num">' + (i + 1) + '</div>';
+    $('#grid').appendChild(t);
+    const x = X0 + (i % 4) * (TW + GAP), y = Y0 + Math.floor(i / 4) * (TW + GAP);
+    t.style.left = x + 'px'; t.style.top = y + 'px';
+    return { el: t, x, y, i };
+  });
+  R.tile1 = R.tiles[0];
+  // celular
+  R.screens = GAMES.map(([, src]) => {
+    const wrap = document.createElement('div'); wrap.className = 'full';
+    wrap.innerHTML = `<img class="shot" src="${src}"><div class="shade"></div>`;
+    $('#screens').appendChild(wrap);
+    return { el: wrap, shade: wrap.querySelector('.shade') };
+  });
+  R.caps = GAMES.map(([txt]) => {
+    const c = document.createElement('div'); c.className = 'cap hand'; c.textContent = txt; $('#caps').appendChild(c);
+    return split(c, 'words');
+  });
+  // polaroids
+  R.polas = PHOTOS.map(([year, src], i) => {
+    const p = document.createElement('div'); p.className = 'pola';
+    p.innerHTML = `<img src="${src}"><div>${year}</div>`;
+    $('#pile').appendChild(p);
+    return { el: p, rot: (hash(i, 51) - 0.5) * 16, dx: (hash(i, 52) - 0.5) * 90, dy: (hash(i, 53) - 0.5) * 50 };
+  });
+  R.twinkles = Array.from({ length: 26 }, (_, i) => {
+    const d = document.createElement('div'); d.className = 'twinkle'; MK.$('#twinkles').appendChild(d);
+    return { el: d, x: 60 + hash(i, 61) * 960, y: 120 + hash(i, 62) * 1680, ph: hash(i, 63) * 6.28, s: 0.5 + hash(i, 64) * 1.4 };
+  });
+  grainAt = MK.grain(MK.$('#stage'), { opacity: 0.045 });
+}
+
+function drawBokeh(list, t, o) {
+  for (const b of list) {
+    const x = b.x + noise(t * b.sp, b.seed) * 60, y = b.y + noise(t * b.sp, b.seed + 50) * 60 - t * 12;
+    set(b.el, { x: x - b.r, y: ((y % H) + H) % H - b.r, o: o * (0.55 + 0.45 * Math.sin(t * 1.3 + b.ph)) });
+  }
+}
+const bump = (t, t0, d) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.PI * (t - t0) / d));
+
+function seek(t) {
+  // ventanas de cada escena
+  const win = [[0, 4.05], [3.7, 7.7], [7.45, 10.75], [10.2, 18.3], [17.6, 22.15], [21.6, 27.01]];
+  R.s.forEach((s, i) => show(s, t >= win[i][0] && t < win[i][1]));
+
+  // ---------- 1 · El regalo ----------
+  if (t < 4.05) {
+    drawBokeh(R.bk1, t, seg(t, 0, 0.8, E.outQuad));
+    drawSnow(R.snow1, t, 0.5 + 0.5 * seg(t, 0, 0.6));
+    MK.camera(R.s1cam, t, [[0, 1.0, 540, 960], [2.6, 1.05, 540, 930, E.inOutSine], [3.6, 1.18, 540, 760, E.emph]], W, H, { shake: [2, 0.35], punch: pulse(t, [0.55], 0.02, 7) });
+    // cae con gravedad, aplasta al tocar el piso, dos saltitos y la tapa sale volando
+    const fall = seg(t, -0.05, 0.6, E.inQuad);
+    const hop = bump(t, 1.6, 0.25) * 46 + bump(t, 2.05, 0.25) * 70;
+    const squash = pulse(t, [0.55], 0.16, 9) + pulse(t, [1.85, 2.3], 0.08, 12) + (t > 2.45 && t < 2.72 ? 0.07 * seg(t, 2.45, 0.27, E.smooth) : 0) - pulse(t, [2.72], 0.07, 10);
+    const stretch = t < 0.55 ? 0.07 * fall : 0;
+    set(R.gift, { x: 0, y: lerp(-1250, 0, fall) - hop, r: (bump(t, 1.6, 0.25) - bump(t, 2.05, 0.25)) * 3, sx: 1 + squash * 0.6 - stretch * 0.5, sy: 1 - squash + stretch, pre: '' });
+    R.gift.style.transformOrigin = '0 0';
+    set(R.gshadow, { s: lerp(0.3, 1, fall) * (1 - hop / 300), o: lerp(0, 1, fall) });
+    rise(R.forti, t, 0.85, { each: 0.08, dur: 0.7, y: 120, out: 2.55, outDur: 0.3 });
+    // la tapa: sale con impulso y gira
+    const lt = t - 2.72;
+    const ly = lt <= 0 ? 0 : -(1900 * lt + 0.5 * -1400 * lt * lt);
+    set(R.lid, { x: lt > 0 ? -160 * lt : 0, y: Math.min(0, ly), r: lt > 0 ? -38 * Math.min(1, lt * 1.4) : 0 });
+    const open = seg(t, 2.72, 0.6, E.enter);
+    set(R.beam, { o: open * (0.85 + 0.15 * Math.sin(t * 9)), sy: lerp(0.2, 1, open), sx: lerp(0.6, 1, open) });
+    set(R.glowIn, { o: open });
+    // chispas
+    const gy = 1180 - 440;
+    for (const s of R.sparks) {
+      const dt = t - 2.75 - s.d;
+      if (dt <= 0) { set(s.el, { o: 0 }); continue; }
+      const x = 540 + s.vx * dt * 0.55, y = gy + s.vy * dt * 0.55 + 520 * dt * dt;
+      set(s.el, { x, y, s: s.s * (1 - seg(t, 2.75 + s.d + 0.4, 0.9, E.inQuad) * 0.8), o: 1 - seg(t, 3.3 + s.d, 0.5) });
+    }
+    // la luz lo inunda todo
+    const ir = coverR(540, 740, W, H) * seg(t, 3.3, 0.6, E.emph);
+    set(R.iris1, { x: 540 - ir, y: 740 - ir, w: ir * 2, h: ir * 2, o: ir > 1 ? 1 : 0 });
+  }
+
+  // ---------- 2 · Título ----------
+  if (t >= 3.7 && t < 7.7) {
+    MK.camera(R.s2cam, t, [[3.7, 1.0, 540, 960], [7.7, 1.045, 540, 960, E.inOutSine]], W, H, { shake: [2, 0.3] });
+    rise(R.kick, t, 3.78, { each: 0.018, dur: 0.6, out: 6.95, outDur: 0.3, outEach: 0.008 });
+    rise(R.nuestro, t, 3.88, { each: 0.04, dur: 0.85, r: 4, out: 7.0, outDur: 0.35, outEach: 0.02 });
+    rise(R.adv, t, 4.12, { each: 0.045, dur: 0.9, r: 4, out: 7.05, outDur: 0.35, outEach: 0.02 });
+    trim(R.thread, seg(t, 7.0, 0.55, E.exit), seg(t, 4.6, 1.2, E.smooth));
+    rise(R.sub, t, 5.25, { each: 0.07, dur: 0.7, out: 6.9, outDur: 0.3 });
+  }
+
+  // ---------- 3 · 24 cajitas ----------
+  if (t >= 7.45 && t < 10.75) {
+    const tx = R.tile1.x + 75, ty = R.tile1.y + 75;
+    MK.camera(R.s3cam, t, [[7.45, 1.0, 540, 960], [9.55, 1.03, 540, 960, E.inOutSine]], W, H);
+    rise(R.ghead, t, 7.38, { each: 0.1, dur: 0.8, r: 3, out: 9.7, outDur: 0.3 });
+    rise(R.gsub, t, 7.7, { each: 0.06, dur: 0.7, out: 9.65, outDur: 0.3 });
+    for (const tl of R.tiles) {
+      const c = Math.abs((tl.i % 4) - 1.5), row = Math.floor(tl.i / 4);
+      const t0 = 7.5 + c * 0.04 + row * 0.12;
+      const k = sp(t, t0, [2.4, 0.62]);
+      const gone = tl.i === 0 ? 0 : seg(t, 9.7 + hash(tl.i, 9) * 0.25, 0.35, E.exit);
+      set(tl.el, { s: Math.max(0, k) * (1 - gone * 0.4), y: gone * 120, r: (1 - Math.min(1, k)) * 12, o: tl.i === 0 && t >= 9.85 ? 0 : 1 - gone });
+    }
+    // la cajita 1 brilla…
+    const hk = seg(t, 9.25, 0.35, E.enter) * (1 - seg(t, 9.8, 0.2));
+    set(R.halo, { x: R.tile1.x - 10, y: R.tile1.y - 10, w: 170, h: 170, o: hk, s: 1 + 0.04 * Math.sin((t - 9.25) * 10) });
+  }
+
+  // ---------- 4 · …y se vuelve el celular ----------
+  if (t >= 9.85 && t < 18.3) {
+    show(R.s[3], true);
+    R.s[3].style.background = t < 10.3 ? 'transparent' : '';
+    const PW = 700, PH = 1418, PX = (W - PW) / 2, PY = 370;
+    const m = sp(t, 9.85, [1.6, 0.86]);
+    const x = lerp(R.tile1.x, PX, m), y = lerp(R.tile1.y, PY, m), w = lerp(150, PW, m), h = lerp(150, PH, m);
+    const exit = seg(t, 17.6, 0.5, E.exit);
+    const tilt = noise(t * 0.4, 3) * 1.4 * seg(t, 10.4, 0.5);
+    set(R.phone, { x, y: y + exit * 1700 + noise(t * 0.5, 7) * 8, w, h, rad: lerp(14, 70, m), r: tilt + exit * 10,
+      css: { border: `${lerp(0, 16, m).toFixed(1)}px solid #1a0a12`, boxShadow: `0 ${lerp(14, 50, m)}px ${lerp(26, 90, m)}px rgba(90,30,50,${lerp(0.22, 0.35, m)})` } });
+    // pantallas: la nueva sube desde abajo, la anterior se hunde y oscurece
+    R.screens.forEach((s, i) => {
+      const tin = T4 + i * STEP, tnext = tin + STEP;
+      const pin = i === 0 ? seg(t, 9.95, 0.3, E.enter) : seg(t, tin, 0.42, E.smooth);
+      const pout = i === GAMES.length - 1 ? 0 : seg(t, tnext, 0.42, E.smooth);
+      const vis = t >= (i === 0 ? 9.95 : tin) && t < tnext + 0.45;
+      show(s.el, vis);
+      if (!vis) return;
+      if (i === 0) set(s.el, { y: 0, o: pin, s: 1.15 - 0.15 * pin });
+      else set(s.el, { y: (1 - pin) * h - pout * h * 0.25 });
+      set(s.shade, { o: pout * 0.55 });
+    });
+    R.caps.forEach((c, i) => {
+      const tin = T4 + i * STEP + (i === 0 ? 0.1 : 0.05);
+      rise(c, t, tin, { each: 0.05, dur: 0.55, y: 190, out: i === GAMES.length - 1 ? 17.5 : tin + STEP - 0.12, outDur: 0.28, outEach: 0.02 });
+    });
+  }
+
+  // ---------- 5 · Fotos ----------
+  if (t >= 17.6 && t < 22.15) {
+    rise(R.s5head, t, 17.62, { each: 0.09, dur: 0.75, r: 3 });
+    rise(R.psub, t, 20.6, { each: 0.08, dur: 0.7 });
+    // collage 3 × 2 en orden de lectura: cada foto se "posa" sobre la mesa (baja de escala, gira y asienta)
+    set(R.pile, { s: 1 + 0.035 * seg(t, 18.0, 4.2, E.inOutSine) });
+    R.pile.style.transformOrigin = '540px 980px';
+    R.polas.forEach((p, i) => {
+      const t0 = P0 + i * PSTEP;
+      const k = sp(t, t0, [2.1, 0.68]);
+      const col = i % 3, row = Math.floor(i / 3);
+      const cx = [205, 540, 875][col] + p.dx * 0.15, cy = 715 + row * 490 + p.dy * 0.3;
+      const S = 0.53, lift = 1 - Math.min(1, k);
+      set(p.el, { x: cx - 310 + (col - 1) * 90 * lift, y: cy - 400 - 60 * lift, r: lerp(p.rot * 2.4 + (col - 1) * 14, p.rot * 0.9, Math.min(1, k)), s: S * (1 + 0.3 * lift), o: seg(t, t0, 0.1) });
+      p.el.style.boxShadow = `0 ${(18 + 60 * lift).toFixed(0)}px ${(40 + 80 * lift).toFixed(0)}px rgba(90,40,50,${(0.3 - 0.12 * lift).toFixed(2)})`;
+    });
+    const ir = coverR(540, 980, W, H) * seg(t, 21.55, 0.55, E.emph);
+    set(R.iris5, { x: 540 - ir, y: 980 - ir, w: ir * 2, h: ir * 2, o: ir > 1 ? 1 : 0 });
+  }
+
+  // ---------- 6 · La invitación ----------
+  if (t >= 21.6) {
+    drawBokeh(R.bk6, t, seg(t, 21.8, 1.0, E.outQuad));
+    drawSnow(R.snow6, t, seg(t, 21.7, 1.2, E.outQuad));
+    MK.camera(R.s6cam, t, [[21.6, 1.0, 540, 960], [27, 1.05, 540, 940, E.inOutSine]], W, H, { shake: [2, 0.3], punch: pulse(t, [22.25, 22.75], 0.012, 6) });
+    const k = sp(t, 21.85, [2.0, 0.7]);
+    // al llegar el acorde final el regalo se sacude (algo adentro quiere salir); otra vez más suave después
+    const wig = (t0, a) => (t < t0 ? 0 : a * Math.exp(-(t - t0) * 4.5) * Math.sin((t - t0) * 26));
+    const wr = wig(24.32, 7) + wig(25.75, 4);
+    const wh = bump(t, 24.32, 0.22) * 38 + bump(t, 25.75, 0.2) * 20;
+    set(R.gift2, { x: 0, y: lerp(900, 0, Math.min(1.1, k)) - wh, r: wr, s: 0.62, pre: '' });
+    R.gift2.style.transformOrigin = '0 0';
+    rise(R.ctop, t, 24.3, { each: 0.1, dur: 0.75, y: 120 });
+    set(R.fadeout, { o: seg(t, 26.3, 0.7, E.inQuad) });
+    // el moño se amarra
+    const b = sp(t, 22.55, [2.6, 0.5]);
+    R.bow2.style.transformOrigin = '50% 75%';
+    set(R.bow2, { s: Math.max(0, b), r: (1 - Math.min(1, b)) * -20, o: t >= 22.55 ? 1 : 0 });
+    rise(R.l1, t, 22.85, { each: 0.035, dur: 0.85, r: 3 });
+    rise(R.l2, t, 23.2, { each: 0.035, dur: 0.85, r: 3 });
+    rise(R.l3, t, 23.75, { each: 0.09, dur: 0.7 });
+    for (const s of R.twinkles) {
+      const a = seg(t, 22.7, 1.2) * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.2 + s.ph)));
+      set(s.el, { x: s.x, y: s.y - (t - 21.6) * 10, s: s.s, o: a });
+    }
+  }
+  grainAt(t);
+}
+MK.boot(FILM, seek, setup);
+</script>
+</body></html>

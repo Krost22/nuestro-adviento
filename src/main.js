@@ -165,6 +165,46 @@ async function main() {
   let mode = 'calendar'; // 'calendar' | 'collection'
   let busy = false;
 
+  // ---------- Medianoche: el regalo nuevo se desbloquea aunque la página siga abierta ----------
+  // A las 00:00 de Colombia (y cada vez que se vuelve a la pestaña o pasa un minuto) se revisa si cambió el día;
+  // si cambió, se recarga en cuanto no haya un regalo abierto ni una animación en curso.
+  let waitingNewDay = false;
+  const checkNewDay = () => {
+    if (waitingNewDay || !calendar.dayChanged()) return;
+    if (busy || player.open) {
+      waitingNewDay = true;
+      setTimeout(() => ((waitingNewDay = false), checkNewDay()), 3000);
+      return;
+    }
+    location.reload();
+  };
+  setTimeout(checkNewDay, calendar.msToMidnight() + 1500);
+
+  // Cuenta regresiva hasta el próximo regalo (cada teléfono la calcula con la hora del servidor)
+  const cd = document.getElementById('countdown');
+  const cdLabel = cd.querySelector('.cd-label'), cdTime = cd.querySelector('.cd-time');
+  const two = (n) => String(n).padStart(2, '0');
+  const tickCountdown = () => {
+    const next = calendar.nextUnlock();
+    cd.hidden = !next;
+    if (!next) return;
+    const left = next.at - calendar.nowMs();
+    cdLabel.textContent = left > 0 ? `El regalo ${next.day} se abre en` : `El regalo ${next.day}`;
+    cd.classList.toggle('ya', left <= 0);
+    if (left <= 0) {
+      cdTime.textContent = '¡ya llegó!';
+      checkNewDay();
+      return;
+    }
+    const sec = Math.ceil(left / 1000), d = Math.floor(sec / 86400);
+    const hms = `${two(Math.floor((sec % 86400) / 3600))}:${two(Math.floor((sec % 3600) / 60))}:${two(sec % 60)}`;
+    cdTime.textContent = d ? `${d} ${d === 1 ? 'día' : 'días'} · ${hms}` : hms;
+  };
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+  setInterval(checkNewDay, 60e3);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && checkNewDay());
+
   // ---------- Sombras: solo se recalculan las de la mesa que se está mirando ----------
   // (La otra queda congelada: nada se mueve allá mientras no se mira, y así cada cuadro dibuja la mitad.)
   const shadowLights = { calendar: room.shadowLight, collection: collection.shadowLight };
