@@ -1,0 +1,212 @@
+# 🛠️ Guía técnica de Nuestro Adviento
+
+Calendario de adviento 3D (Three.js + GSAP). El plan completo está en [PLAN.md](../PLAN.md), el de los 24 regalos en [REGALOS.md](../REGALOS.md) y el plan para llevarlos a calidad AAA (investigación, rúbrica y plan por día) en [PLAN-AAA.md](../PLAN-AAA.md).
+
+## Probar en tu computador
+
+```bash
+npm install
+npm run dev
+```
+
+Abre la dirección que aparece (por ejemplo `http://localhost:5173`). Como usa `host: true`, también puedes abrirla desde tu celular si está en el mismo wifi (usa la dirección "Network").
+
+### Simular otra fecha
+
+- `?fecha=2026-12-15` → hace como si fuera el 15 de diciembre.
+- `&reset=1` → borra los regalos abiertos, las piezas vistas y el final visto.
+- `&abiertos=24` → marca como abiertos los regalos del 1 al 24 (sirve para ver la colección completa y el gran final).
+
+Ejemplo para ver el gran final: `?fecha=2026-12-24&reset=1&abiertos=24`, luego toca **Colección** a la derecha. Quita `reset=1` de la dirección después, o se borra todo en cada recarga.
+
+En la versión publicada esto solo funciona con la clave de `src/config.js`: `?dev=TU_CLAVE&fecha=2026-12-15`.
+
+### Calidad gráfica
+
+La calidad se elige sola según el equipo (alta en computador, media o baja en celular) y baja automáticamente si el equipo va lento. Para probar una en particular: `?calidad=alta`, `?calidad=media` o `?calidad=baja`.
+
+- **Alta:** oclusión ambiental (N8AO), desenfoque de profundidad, bloom, aberración cromática, sombras de 4096 px.
+- **Media:** igual, con menos muestras y sombras de 2048 px.
+- **Baja:** sin oclusión ni desenfoque.
+
+Para que vaya fluido: el vidrio se simula con reflejos (el vidrio con refracción obligaba a dibujar la escena dos veces), solo se recalculan las sombras de la mesa que se está mirando (30 veces por segundo), las cosas diminutas no proyectan sombra y las cajitas no se dibujan mientras la caja está cerrada.
+
+### Los regalos (minijuegos)
+
+Cada cajita abre su minijuego (`src/gifts/d01.js` … `d24.js`) en una capa encima del cuarto:
+
+1. La cámara se acerca, la tapita salta y sale el rayo de luz.
+2. Se abre el juego a pantalla completa (en computador, del tamaño de un celular sobre el cuarto desenfocado). Mientras tanto el cuarto deja de dibujarse y la música baja, para ahorrar batería.
+3. Arriba siempre están ✕ (volver al cuarto), ↻ (empezar de nuevo) y el sonido. El botón "atrás" del celular también cierra el juego.
+4. Al terminar sale la tarjeta final con la **letra secreta** del día y la **pista de mañana**. Ahí ya cuenta como abierto (se suma la pieza de la colección y el adorno del árbol). "Guardar en la caja" la devuelve al cuarto.
+5. Si sale con ✕ antes de terminar, el regalo sigue pendiente y la tapita se vuelve a cerrar.
+
+El regalo de hoy se descarga apenas carga la página, para que abra al instante. Si un regalo no baja (sin internet), sale la tarjeta sencilla del día.
+
+**Letras secretas:** cada día gana una letra (`letraDelDia` en `src/gifts/catalog.js`). El 24 se ordenan solas y forman `SECRETO`, la frase que dice dónde está el regalo de verdad. Si la frase tiene menos de 23 letras, los últimos días dan un ♥.
+
+**Laboratorio:** `http://localhost:5173/laboratorio.html` muestra los 24 juegos sueltos para probarlos y opinar (`?dia=5` abre uno directo). Ahí, la tarjeta final muestra además notas para ti, que ella nunca ve. El laboratorio no se publica.
+
+**Contenido pendiente:** cada juego tiene sus textos al principio de su archivo, marcados con `PROVISIONAL`. La lista completa está en [REGALOS.md](../REGALOS.md#contenido-que-falta).
+
+### El kit de los regalos
+
+Todos los juegos reciben `k`, el kit común (`src/gifts/kit.js`). Además de lo básico (capa, toques, sonidos, tarjeta final), trae el **kit AAA** de [PLAN-AAA.md](../PLAN-AAA.md#4-fase-0-el-kit-aaa). Cada parte vive en su archivo de `src/gifts/kit/`:
+
+| Qué | Para qué | Archivo |
+|---|---|---|
+| `k.fx.emit('chispa', x, y)`, `.spray`, `.rain`, `.ring`, `.one` | Partículas en un solo lienzo: chispa, brillo, corazón, estrella, flor, pétalo, copo, punto, anillo, gota, humo, moneda y confeti. `k.burst` y `k.rain` usan esto (los emoji conocidos se cambian por su dibujo) | `fx.js` |
+| `k.juice.pop`, `.squash`, `.wobble`, `.shake`, `.hitstop`, `.slowmo`, `.ring`, `.float`, `.glow`, `.flash`, `.verb`, `.sweep`, `.firma` | Respuesta al tacto, verbo en grande, barrido entre actos y la receta del momento firma | `jugo.js` |
+| `k.time` | Escala del tiempo (cámara lenta y pausa de impacto) para GSAP y `k.loop` a la vez; vuelve a 1 al cerrar | `tiempo.js` |
+| `k.quality`, `k.onPause`, `k.onResume` | Calidad automática según los cuadros por segundo, "reducir movimiento" (o `?quieto=1`) y aviso al salir de la app | `tiempo.js` |
+| `k.haptic('exito')`, `k.haptic.loop('ronroneo')` | Vibraciones con nombre: suave, toque, clic, éxito, golpe y latido. En iPhone se intenta el truco del interruptor; `k.buzz` sigue funcionando | `vibracion.js` |
+| `k.material('papel').play(fuerza)`, `.loop()` | Sonidos por material (papel, cartón, madera, vidrio, metal, lana, tela, agua, cera, plástico, cerámica, hojas, tierra, campana, goma, bisagra, pop), nunca idénticos | `sonido.js` |
+| `k.music({ key, mode, bpm, style })` | Música del día en 4 capas (`.level(n)`), remates en la tonalidad (`.sting('logro')`), `.duck()` y `.stop()`. Estilos: caja, navidad, juguete, noche, pixel | `sonido.js` |
+| `k.cuerda(midi)`, `k.coro([midi…])`, `onStep` en `k.music` | Guitarra pulsada (Karplus-Strong), coro que canta "aah" e instrumentos propios a tiempo con la música (flauta, tiple, campanas…). Estilos nuevos: serenata y playa | `sonido.js` |
+| `k.beat({ bpm })` → `.clock()`, `.now()`, `.tap(e)`, `.calibrar()` | Ritmo: lo que ella está oyendo (sin la latencia de salida) y su desfase de dedo y audífonos, medido con unos toques al ritmo y guardado | `kit.js` |
+| `k.combo.hit()`, `.reset()` | Aciertos seguidos que suben por la pentatónica de la música del día | `sonido.js` |
+| `k.teach({ verbo, objeto, mano, meta, alAtascarse })` | Enseñanza escalonada: verbo en grande, manito a los 4 s, la meta brilla a los 10 s y ayuda a los 20 s | `ayuda.js` |
+| `k.assist.fail()`, `.progress()`, `.level`, `.pick()` | Ayuda invisible de 0 a 3 según el tiempo sin avanzar y los fallos | `ayuda.js` |
+| `k.acts([...])` → `.go(i)`, `.saved` | Actos con puntitos de avance, barrido entre uno y otro y recuerdo de hasta dónde llegó | `actos.js` |
+| `k.souvenir(lienzo)` | Guarda la miniatura de lo que ella hizo hoy (IndexedDB) para el día 24; sale en la tarjeta final | `recuerdos.js` |
+| `k.tilt()` | Inclinar con centro calibrado, zona muerta y suavizado (después de `k.askMotion`) | `sensores.js` |
+| `k.craft.fill`, `.pattern`, `.css` | Texturas hechas a mano: tejido, fieltro, papel, cartón, madera y tela | `manualidad.js` |
+| `k.piece.photo()`, `.spin(el)`, `.viewer(el)` | La pieza real del día: foto (también de las piezas hechas en código), girarla con el dedo o el visor 3D en vivo con su gesto | `pieza.js`, `../model3d.js` |
+
+**Banco del kit:** `http://localhost:5173/laboratorio.html?banco=1` (o el botón 🧰 del laboratorio) tiene un botón para cada parte del kit, para verla y oírla sin abrir un regalo.
+
+**Pruebas automáticas:** con el servidor prendido (`npm run dev`), `npm run probar` abre los 24 en un Chrome sin ventana, como un celular, y revisa que no haya errores. Los días con bot en `tools/bots/dNN.mjs` se juegan completos hasta la tarjeta final. Opciones: `npm run probar -- 1 2 5-8 --tamaños=360x640,390x844,1280x800 --lento --quieto --capturas` (las capturas quedan en `tools/capturas/`). Cuando un juego cambie, su bot se actualiza con él.
+
+### Cosas que se pueden tocar
+
+Todo el cuarto reacciona al tocarlo. En computador, el cursor dice qué va a pasar.
+
+| Objeto | Qué hace |
+|---|---|
+| Velas | Se soplan (humo) y se vuelven a encender |
+| Mochis | Se aplastan como gelatina |
+| Tazas | Saltan los malvaviscos y sale más vapor |
+| Galletas de jengibre / estrella | Bailan / giran como moneda |
+| Cuaderno | Se abre y muestra una nota |
+| Lapicero, carrete, etiqueta, bastones | Escribe, gira, se voltea, giran |
+| Ramas, piñas, acebo | Se sacuden, ruedan, se mueven |
+| Lucecitas y guirnaldas | Una ola de luz las recorre |
+| Lámpara colgante | Se mece y mueve la luz sobre la mesa |
+| Ventana | Pasa una estrella fugaz |
+| Cortinas y moños | Se mecen / rebotan |
+| Apliques de pared | Se apagan y se encienden |
+| Cuadro | Se balancea en su clavo |
+| Árbol y regalos de abajo | Se sacude con ola de luces / se agitan |
+| Base de la colección | Da una vuelta como caja de música |
+| Cada pieza de la colección | Su propio gesto (los relojes se mandan un latido, Kirby se infla…) |
+| Los muñecos | Jalan el hilo rojo; la ola llega al otro, que se voltea y saluda |
+
+Los regalos del calendario tienen un "imán": si el dedo cae cerca de uno (no justo encima), se elige el más cercano.
+
+### Los muñecos y el hilo rojo
+
+Los dos muñecos de crochet son modelos 3D con huesos (hechos con Meshy AI). Caminan con su propia animación; saludar, jalar el hilo, respirar y mirar alrededor se hacen moviendo los huesos en código.
+
+- **Desde el día 1:** el hilo sale de la mano del muñeco rojo (ella) y se pierde enrollado dentro de la cúpula vacía donde llegará el morado (él). Al terminar de salir, la cúpula brilla: alguien la está esperando.
+- **Al tocar un muñeco:** jala el hilo, una ola lo recorre y el otro se voltea y le saluda. Si él todavía no ha llegado, la cúpula vacía responde con un brillo.
+- **El 24:** cuando aparece el morado, la punta del hilo se levanta, lo busca y se le amarra en la muñeca. Se saludan.
+- **En el gran final:** caminan el uno hacia el otro, el hilo se levanta y forma un corazón brillante en el aire, un pulso de luz viaja por el hilo de ella hacia él y al final se amarra en un moñito entre los dos. Desde ahí se quedan juntos.
+
+Los modelos originales son `Models/muneco-rojo.glb` y `Models/muneco-lila.glb` (7,7 MB). Los que usa la página están optimizados en `src/collection/models/` con el mismo nombre (0,84 MB en total: texturas WebP de 1024 px y geometría comprimida). Si cambian los modelos, se pueden optimizar igual con (por ejemplo, para el rojo):
+
+```bash
+npx @gltf-transform/cli optimize Models/muneco-rojo.glb src/collection/models/muneco-rojo.glb --compress meshopt --texture-compress webp --texture-size 1024
+```
+
+### Efectos especiales
+
+- **Partículas** (`src/fx/fireworks.js`): chispitas con destellos de 4 puntas, corazones que flotan, remolinos y fuentes. Los fuegos artificiales del final estallan de varias formas (redondos, aros, sauce dorado, crisantemo y corazones) e iluminan el cuarto con su color.
+- **Destellos** (`src/fx/glints.js`): brillos que titilan solos en el árbol, las estrellas del cielo, la plata y las manillas.
+- **Luz** (`src/fx/lightfx.js`): el rayo de luz que sale de cada regalo al abrirlo, las ondas de luz sobre la mesa y los destellos que iluminan de verdad.
+- **Confeti** (`src/fx/confetti.js`): papelitos, corazones y lentejuelas metalizadas que planean al caer; cañones y lluvia en el gran final.
+- **Llamas** (`src/scene/kit.js`): fuego hecho en un shader, blanco en el centro, azul en la mecha y ondulando hacia arriba.
+- Las cajitas tienen papel estampado (rayas, lunares, cuadros, estrellitas) y el mantel es un vichy tejido hilo por hilo.
+
+### Piezas con modelos 3D
+
+Trece piezas de la colección usan los modelos de Meshy AI de la carpeta `Models/`: bolas con nombres (día 2), matera sonriente (4), manillas yin‑yang (10), amor en una botella (12), relojes de pareja (13), cactus E ♥ V (14), Kirby tejido (15), oso flor (17), casita de dulce (18), arbolito de menta (19), Grogu de peluche (21), manillas de corazón (22) y regalitos (23). Para cambiar una de día, se mueve su línea en `src/data/collection.js`.
+
+Cada original está en `Models/<nombre>.glb` y su versión para la página en `src/collection/models/<nombre>.glb` (el mismo nombre). Los originales pesan 846 MB; los de la página, 21 MB. Solo se descargan los de las piezas que ya pueden aparecer ese día.
+
+Las cinco más nuevas tienen su propio gesto al tocarlas:
+
+| Pieza | Qué hace |
+|---|---|
+| Matera sonriente (4) | Le hacen cosquillas: se ríe, da saltitos y se sonroja |
+| Relojes de pareja (13) | Están en un estuche; el reloj blanco se enciende con un corazón que late, el latido vuela hasta el lila y ese también se enciende |
+| Cactus E ♥ V (14) | El corazón entre las iniciales late y al cactus le sale una flor rosada |
+| Kirby tejido (15) | Toma aire, se infla, flota un ratico y lo suelta |
+| Grogu de peluche (21) | Levita, da una vuelta en el aire y aterriza suave en su cojín |
+
+En el gran final las pantallas de los relojes, el corazón del cactus y el rubor de la matera se encienden, y Grogu flota. Para hacerles campo salieron cinco piezas de formas simples (farol, banca del amor, faro, rueda de Chicago y carrusel); siguen en `src/collection/pieces.js`, así que se pueden volver a poner en cualquier día con su `type` (`lamp`, `bench`, `lighthouse`, `ferrisWheel`, `carousel`).
+
+Cómo se optimizan sin que se note (`tools/optimizar-modelos.mjs`): se quitan triángulos solo hasta donde la forma se aleja 0,05 % del original (0,07–0,1 % en los cactus); el relieve fino que se pierde (puntos del tejido, pelaje, espinas) se "hornea" en el mapa de relieve, y en las cosas brillantes (manillas, bolas, relojes) se dejan más triángulos en los bordes. La textura de color queda en 2048 px WebP y las de relieve y brillo en 1024 px. El arbolito de menta es distinto: su textura viene en miles de pedacitos, así que el color se pasa a los vértices (250 000 triángulos). Para volver a optimizarlos (por ejemplo, si cambias un modelo en `Models/`):
+
+```bash
+npm install --no-save @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp
+```
+
+```bash
+node --max-old-space-size=12000 tools/optimizar-modelos.mjs .
+```
+
+Para rehacer solo algunos, se ponen sus nombres al final (por ejemplo `… optimizar-modelos.mjs . kirby-tejido oso-flor`). Si alguna vez hace falta que pesen menos, en la lista `MODELS` del script se puede bajar `color: 2048` a `1024` (la textura de color es casi la mitad del peso).
+
+### Sonido
+
+Todo el sonido se genera en vivo con Web Audio: no hay archivos de audio que descargar (el motor completo pesa ~7 KB).
+
+- **Música:** "Noche de paz" (Gruber, 1818, dominio público) tocada como caja de música, con acordes suaves. Baja sola durante el gran final.
+- **Ambiente:** murmullo del cuarto, viento afuera y chasquidos de vela.
+- **Efectos:** cada cosa tiene el suyo (las velas se soplan, el gato maúlla, la torre del reloj da la hora, la arcade suena a videojuego…). Suenan del lado de la pantalla donde está el objeto.
+- **Al entrar** se elige "Entrar" o "Entrar sin sonido" (los navegadores exigen un toque para que suene). El botón de la esquina, o la tecla **M**, silencia o activa el sonido, y se recuerda para la próxima vez.
+- En silencio el audio se pausa del todo, así no gasta batería. En iPhone suena aunque el teléfono esté en modo silencio, salvo que se elija "Entrar sin sonido".
+
+Para cambiar un sonido: en `src/audio/engine.js`, cada efecto tiene un nombre (`blow`, `meow`, `dong`…). Los objetos del cuarto lo indican con `sound: 'nombre'` en `tableDecor.js` y `room.js`; las piezas de la colección, en `PIECE_SOUNDS` dentro de `src/main.js`.
+
+## Dónde se cambia cada cosa
+
+| Qué | Archivo |
+|---|---|
+| Pistas de los 24 regalos | `src/data/days.js` |
+| Título, emoji y orden de los minijuegos; frase secreta del 24 | `src/gifts/catalog.js` |
+| Cada minijuego y sus textos (arriba, `PROVISIONAL`) | `src/gifts/d01.js` … `d24.js` |
+| Lo común de los minijuegos (tarjeta final, toques, sonido, permisos) | `src/gifts/kit.js`, `src/gifts/gifts.css` |
+| Cómo se abre el minijuego dentro del calendario | `src/ui/player.js` |
+| Año, zona horaria, texto de la tapa, clave de prueba | `src/config.js` |
+| Orden y tamaño de los cajoncitos | `src/box/layout.js` |
+| Animación de abrir/cerrar la caja | `src/box/GiftBox.js` |
+| Cuarto, mesa, ventana, árbol, luces | `src/scene/room.js` |
+| Postprocesado, cámara y niveles de calidad | `src/scene/stage.js`, `src/scene/quality.js` |
+| Texturas y materiales de alta calidad | `src/scene/pbr.js` |
+| Mantel con pliegues, cortinas, patas torneadas | `src/scene/geom.js` |
+| Sistema de cosas tocables y sus animaciones | `src/scene/interactions.js` (registro), `src/scene/tableDecor.js` y `src/scene/room.js` (cada objeto) |
+| Tamaño de los regalos | `CELL` en `src/box/layout.js` |
+| Decoración de la mesa (velas, tazas, galletas…) | `src/scene/tableDecor.js` |
+| Qué pieza de la colección da cada día (nombre y mensaje) | `src/data/collection.js` |
+| Modelos de las piezas | `src/collection/pieces.js` |
+| Mesa de la colección, la historia del hilo y la animación final | `src/collection/CollectionTable.js` |
+| Muñecos con huesos (gestos, caminar, respirar) | `src/collection/dolls.js` |
+| Cómo se ve el hilo de lana (grosor, color, brillo) | `src/collection/yarnThread.js` |
+| Música, ambiente y efectos de sonido | `src/audio/engine.js` |
+
+## Menú de prueba (en la página publicada)
+
+El engranaje de arriba a la derecha pide una contraseña (`admin`, en `src/ui/debug.js`). Con ella se puede:
+abrir cualquier regalo aunque no sea su día, desbloquear todos (simula el 24 de diciembre), simular otra fecha,
+borrar el progreso de ese navegador y salir del modo prueba. Solo dura en esa pestaña: al cerrarla vuelve a la
+fecha real. Lo que se prueba se guarda en ese navegador, así que conviene probar en el tuyo y no en el de ella.
+
+El progreso de ella (regalos abiertos, piezas, recuerdos) vive en el `localStorage` de su navegador. Mientras la
+dirección del sitio no cambie, se conserva aunque subas cambios.
+
+## Publicar en GitHub Pages
+
+1. Crea un repositorio en GitHub y sube este proyecto a la rama `main`.
+2. En el repositorio: **Settings → Pages → Source: GitHub Actions**.
+3. Cada vez que subas cambios, `.github/workflows/deploy.yml` lo publica solo.

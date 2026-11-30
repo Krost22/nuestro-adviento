@@ -1,0 +1,984 @@
+:root {
+  --ink: #2a1520;
+  --ink-soft: rgba(42, 21, 32, 0.66);
+  --cream: #fff6f1;
+  --rose: #e8799f;
+  --rose-deep: #c2185b;
+  --gold: #e2b955;
+  --glass: rgba(255, 244, 247, 0.72);
+  --glass-dark: rgba(30, 12, 22, 0.42);
+  --line: rgba(255, 255, 255, 0.55);
+  --serif: 'Instrument Serif', 'Times New Roman', serif;
+  --sans: 'Manrope', system-ui, sans-serif;
+  --mono: 'DM Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gutter: max(16px, env(safe-area-inset-left));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #12090f;
+  font-family: var(--sans);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app canvas {
+  display: block;
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- Encabezado ---------- */
+.top {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: var(--gutter);
+  right: 120px;
+  z-index: 1;
+  pointer-events: none;
+  color: var(--cream);
+}
+
+/* Sombra suave arriba para que el título se lea (fuera de .top, que se anima) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: 200px;
+  background: linear-gradient(rgba(18, 9, 15, 0.6), rgba(18, 9, 15, 0));
+  z-index: 1;
+  pointer-events: none;
+}
+
+.top .kicker {
+  color: rgba(255, 228, 236, 0.75);
+}
+
+.title {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(38px, 7vw, 64px);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-shadow: 0 4px 30px rgba(18, 9, 15, 0.5);
+}
+
+.title em,
+.loader-title em,
+.gift-title em {
+  font-style: italic;
+  color: #ffc9da;
+}
+
+.status {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 238, 244, 0.88);
+  max-width: 420px;
+  line-height: 1.4;
+}
+
+/* ---------- Botones de la esquina ---------- */
+.corner {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--glass-dark);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #ffe9f1;
+  cursor: pointer;
+  transition: background 0.25s, transform 0.25s var(--ease);
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Pista ---------- */
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(22px, env(safe-area-inset-bottom)) + 74px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px 10px 14px;
+  border-radius: 999px;
+  background: var(--glass-dark);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff1f6;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: rise 0.7s var(--ease) both;
+}
+
+.hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff8fbf;
+  box-shadow: 0 0 0 0 rgba(255, 143, 191, 0.6);
+  animation: ping 1.8s ease-out infinite;
+}
+
+@keyframes ping {
+  70% {
+    box-shadow: 0 0 0 9px rgba(255, 143, 191, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 143, 191, 0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+
+/* ---------- Botones principales ---------- */
+.bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 16px;
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  padding: 15px 28px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), opacity 0.3s;
+}
+
+.btn.primary {
+  color: #fff;
+  background: linear-gradient(135deg, #f58fb5 0%, #d9497f 100%);
+  box-shadow: 0 12px 34px rgba(217, 73, 127, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn.primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn.primary:hover::after {
+  transform: translateX(120%);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+
+/* ---------- Cambiar de mesa (derecha en el calendario, izquierda en la colección) ---------- */
+.switch {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 82px;
+  padding: 16px 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--glass-dark);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  color: #fff1f6;
+  cursor: pointer;
+  transition: transform 0.4s var(--ease), background 0.3s, opacity 0.3s;
+}
+
+.switch:hover {
+  background: rgba(60, 22, 42, 0.55);
+}
+
+.switch:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.switch-icon {
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.switch-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.switch-count {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #ffb3cc;
+}
+
+.switch-arrow svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: nudge 1.6s var(--ease) infinite;
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+/* En la colección el botón se pasa a la izquierda, hacia donde quedan los regalos, y la flecha apunta para allá */
+@media (min-width: 601px) {
+  .switch.left {
+    right: auto;
+    left: max(16px, env(safe-area-inset-left));
+  }
+
+  .switch.left .switch-arrow {
+    transform: scaleX(-1);
+  }
+}
+
+.switch-new {
+  display: none;
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff8fbf, #d9497f);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.switch.has-new {
+  border-color: rgba(255, 160, 200, 0.7);
+  animation: glowPulse 1.8s ease-in-out infinite;
+}
+
+.switch.has-new .switch-new {
+  display: block;
+}
+
+@keyframes glowPulse {
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 111, 174, 0.18), 0 0 40px rgba(255, 111, 174, 0.35);
+  }
+}
+
+/* ---------- Avisos ---------- */
+#toasts {
+  position: fixed;
+  top: calc(max(18px, env(safe-area-inset-top)) + 150px);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.toast {
+  max-width: 380px;
+  padding: 14px 20px 15px;
+  border-radius: 20px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 20px 50px rgba(18, 9, 15, 0.35);
+  opacity: 0;
+  transform: translateY(-12px) scale(0.98);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: none;
+}
+
+.toast strong {
+  display: block;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.toast span {
+  display: block;
+  margin-top: 5px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+/* ---------- Tarjeta del regalo ---------- */
+.gift {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: radial-gradient(circle at 50% 45%, rgba(40, 12, 28, 0.25), rgba(18, 9, 15, 0.72));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+.gift.show {
+  opacity: 1;
+}
+
+.gift-card {
+  position: relative;
+  width: min(430px, 100%);
+  padding: 34px 28px 26px;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #fffaf6, #ffeef4);
+  border: 1px solid #fff;
+  box-shadow: 0 40px 100px rgba(18, 9, 15, 0.55), inset 0 0 0 6px rgba(242, 167, 195, 0.18);
+  text-align: center;
+  transform: translateY(26px) scale(0.94);
+  transition: transform 0.7s var(--ease);
+}
+
+.gift.show .gift-card {
+  transform: none;
+}
+
+.gift-day {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+
+.gift-emoji {
+  font-size: 58px;
+  margin: 10px 0 2px;
+  filter: drop-shadow(0 10px 18px rgba(194, 24, 91, 0.25));
+}
+
+.gift-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 42px;
+  line-height: 1.02;
+  color: var(--ink);
+}
+
+.gift-teaser {
+  margin: 12px auto 20px;
+  max-width: 330px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.gift-next {
+  margin-bottom: 22px;
+  padding: 13px 16px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px dashed #f2a7c3;
+}
+
+.gift-next span {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #c79a2e;
+}
+
+.gift-next p {
+  margin: 5px 0 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+/* ---------- Pantalla de carga ---------- */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, #3b1a2c 0%, #12090f 70%);
+  color: #ffe9f1;
+  transition: clip-path 1.3s var(--ease), opacity 1.3s var(--ease);
+  clip-path: inset(0 0 0 0);
+}
+
+#loader.done {
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+}
+
+.loader-inner {
+  width: min(360px, 82vw);
+  text-align: center;
+}
+
+.loader-inner .kicker {
+  color: rgba(255, 210, 225, 0.6);
+}
+
+.loader-title {
+  margin: 10px 0 26px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(46px, 11vw, 72px);
+  line-height: 0.95;
+}
+
+.loader-bar {
+  height: 1px;
+  background: rgba(255, 220, 232, 0.18);
+  overflow: hidden;
+}
+
+.loader-bar span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff8fbf, #ffd27a);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.6s var(--ease);
+}
+
+.loader-step {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 220, 232, 0.7);
+  text-transform: uppercase;
+}
+
+/* Entrar (con o sin sonido) cuando termina de cargar */
+.loader-enter {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+
+#loader.can-enter .loader-enter {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+#loader.can-enter .loader-step {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.loader-enter .btn {
+  min-width: 190px;
+}
+
+.text-btn {
+  border: 0;
+  background: none;
+  padding: 6px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 220, 232, 0.75);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 220, 232, 0.3);
+}
+
+.text-btn:hover {
+  color: #fff;
+}
+
+.loader-hint {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 220, 232, 0.45);
+}
+
+/* Botón de sonido: altavoz con ondas o tachado */
+.icon-btn .icon-off,
+.icon-btn.muted .icon-on {
+  display: none;
+}
+
+.icon-btn.muted .icon-off {
+  display: block;
+}
+
+/* ---------- El regalo interactivo de cada día ---------- */
+.play {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #0c0609;
+  color: var(--cream);
+  overscroll-behavior: none;
+}
+
+.play-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0c0609;
+}
+
+.play-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: calc(4px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 4px max(14px, env(safe-area-inset-left));
+}
+
+.play-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffe9f1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.25s, transform 0.25s var(--ease);
+}
+
+.play-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.play-btn:active {
+  transform: scale(0.92);
+}
+
+.play-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.play-btn .icon-off,
+.play-btn.muted .icon-on {
+  display: none;
+}
+
+.play-btn.muted .icon-off {
+  display: block;
+}
+
+.play-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.play-day {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e8a9bf;
+}
+
+.play-name {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 21px;
+}
+
+.play-frame {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Mientras baja el regalo */
+.play-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 20px;
+  color: rgba(255, 233, 241, 0.8);
+  transition: opacity 0.4s;
+}
+
+.play-wait i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 233, 241, 0.2);
+  border-top-color: #ff8fb4;
+  animation: play-spin 0.9s linear infinite;
+}
+
+.play.loaded .play-wait {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes play-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* En computador: el regalo se ve del tamaño de un celular, sobre el cuarto desenfocado */
+@media (min-width: 700px) and (min-height: 640px) {
+  .play {
+    background: radial-gradient(circle at 50% 45%, rgba(40, 12, 28, 0.35), rgba(12, 6, 9, 0.82));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .play-shell {
+    width: 420px;
+    height: min(880px, calc(100dvh - 48px));
+    border-radius: 34px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 120px rgba(0, 0, 0, 0.65);
+  }
+
+  .play-frame {
+    margin: 0 8px 8px;
+    border-radius: 0 0 26px 26px;
+  }
+}
+
+body.playing #cursor {
+  display: none;
+}
+
+/* ---------- Cursor propio ---------- */
+#cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 238, 244, 0.85);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: width 0.45s var(--ease), height 0.45s var(--ease), margin 0.45s var(--ease), background 0.45s var(--ease), border-color 0.45s, opacity 0.3s;
+  mix-blend-mode: normal;
+}
+
+#cursor.visible {
+  opacity: 1;
+}
+
+#cursor.active {
+  width: 78px;
+  height: 78px;
+  margin: -39px 0 0 -39px;
+  background: rgba(255, 143, 191, 0.88);
+  border-color: transparent;
+  backdrop-filter: blur(4px);
+}
+
+#cursor.locked {
+  background: rgba(30, 12, 22, 0.6);
+}
+
+.cursor-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+#cursor.active .cursor-label {
+  opacity: 1;
+}
+
+@media (pointer: fine) {
+  body.custom-cursor #app canvas {
+    cursor: none;
+  }
+}
+
+/* ---------- Entrada de la interfaz después de cargar ---------- */
+body:not(.ready) .top,
+body:not(.ready) .corner,
+body:not(.ready) .switch,
+body:not(.ready) .bottom {
+  opacity: 0;
+}
+
+body.ready .top {
+  animation: fadeDown 1.1s var(--ease) both 0.2s;
+}
+
+body.ready .corner {
+  animation: fadeDown 1.1s var(--ease) both 0.35s;
+}
+
+body.ready .switch {
+  animation: fadeLeft 1.1s var(--ease) both 0.5s;
+}
+
+body.ready .bottom {
+  animation: fadeUp 1.1s var(--ease) both 0.6s;
+}
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes fadeLeft {
+  from {
+    opacity: 0;
+    transform: translate(14px, -50%);
+  }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 600px) {
+  /* Los botones de la esquina van en columna: así el título tiene todo el ancho */
+  .top {
+    right: 72px;
+  }
+
+  .corner {
+    flex-direction: column;
+  }
+
+  .status {
+    font-size: 13px;
+  }
+
+  /* En celular el botón de la colección va abajo a la izquierda: así no tapa los regalos */
+  .switch {
+    top: auto;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    left: max(16px, env(safe-area-inset-left));
+    right: auto;
+    transform: none;
+    width: 74px;
+    height: 74px;
+    padding: 0;
+    justify-content: center;
+    gap: 1px;
+    border-radius: 24px;
+  }
+
+  .switch:active {
+    transform: scale(0.95);
+  }
+
+  body.ready .switch {
+    animation-name: fadeUp;
+  }
+
+  .switch-icon {
+    font-size: 20px;
+  }
+
+  .switch-label {
+    font-size: 12.5px;
+  }
+
+  .switch-count {
+    font-size: 9.5px;
+  }
+
+  .switch-arrow {
+    display: none;
+  }
+
+  .bottom {
+    padding-left: 100px;
+    padding-right: 16px;
+  }
+
+  .btn {
+    padding: 14px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

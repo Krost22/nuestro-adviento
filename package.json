@@ -1,0 +1,21 @@
+{
+  "name": "calendario-de-adviento",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "probar": "node tools/probar.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.15.0",
+    "n8ao": "^2.0.1",
+    "postprocessing": "^6.39.6",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.5"
+  }
+}

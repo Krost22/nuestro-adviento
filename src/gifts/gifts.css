@@ -1,0 +1,467 @@
+/* ================================================================
+   Base de todos los regalos: la usan el calendario y el laboratorio.
+   Las variables van dentro de .gl para no chocar con las de cada página.
+   ================================================================ */
+.gl {
+  --ink: #2a1520;
+  --cream: #fff6f1;
+  --rose: #e8799f;
+  --rose-deep: #c2185b;
+  --gold: #e2b955;
+  --serif: 'Instrument Serif', 'Times New Roman', serif;
+  --sans: 'Manrope', system-ui, sans-serif;
+  --mono: 'DM Mono', ui-monospace, monospace;
+  --hand: 'Caveat', 'Segoe Print', cursive;
+  --pixel: 'Press Start 2P', ui-monospace, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gl,
+.gl * {
+  box-sizing: border-box;
+}
+
+.gl button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.gl {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #1b0f17;
+  color: var(--cream);
+  font-family: var(--sans);
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.gl * {
+  -webkit-touch-callout: none;
+}
+
+.gl img {
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.g-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.g-say {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(20, 8, 14, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+}
+
+.g-btn {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.g-btn.primary {
+  background: linear-gradient(180deg, #ff8fb4, #e2477f);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(226, 71, 127, 0.42);
+}
+
+.g-btn.ghost {
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+}
+
+.g-btn.soft {
+  background: #ffe1eb;
+  color: var(--rose-deep);
+}
+
+.g-btn:active {
+  transform: scale(0.97);
+}
+
+.g-btn:disabled {
+  opacity: 0.45;
+}
+
+.g-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.g-pt {
+  position: absolute;
+  z-index: 30;
+  margin: -0.5em 0 0 -0.5em;
+  line-height: 1;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ---------- Kit AAA (src/gifts/kit/) ---------- */
+
+/* Partículas: un solo lienzo encima del juego (debajo de la tarjeta final) */
+.g-fx {
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* "+3" que sube */
+.g-float {
+  position: absolute;
+  z-index: 31;
+  font-family: var(--sans);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25), 0 0 12px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+/* Destello suave */
+.g-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+}
+
+/* El verbo en grande («¡Jala!») */
+.g-verb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 26;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: 92%;
+  font-family: var(--serif);
+  font-size: clamp(44px, 15vw, 68px);
+  line-height: 1;
+  color: #fff7e8;
+  text-align: center;
+  text-shadow: 0 3px 0 rgba(120, 30, 60, 0.55), 0 0 28px rgba(255, 180, 210, 0.75);
+  pointer-events: none;
+  transform-origin: 50% 60%;
+}
+
+/* Barrido de luz entre actos */
+.g-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  right: -40%;
+  z-index: 28;
+  background: linear-gradient(105deg, transparent 34%, var(--c, rgba(255, 244, 228, 0.55)) 50%, transparent 66%);
+  pointer-events: none;
+}
+
+/* Puntitos de los actos */
+.g-acts {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 16;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.g-acts.top {
+  top: 70px;
+  bottom: auto;
+}
+
+.g-acts i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transition: background 0.4s;
+}
+
+.g-acts i.on {
+  background: #ff9fb9;
+}
+
+.g-acts i.now {
+  box-shadow: 0 0 0 3px rgba(255, 159, 185, 0.28);
+}
+
+/* La pieza girando y el visor 3D */
+.g-spin {
+  display: block;
+  margin: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.g-viewer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+/* El recuerdo de hoy en la tarjeta final, como una Polaroid */
+.g-end-souvenir {
+  display: inline-block;
+  margin: -6px 0 4px;
+  padding: 7px 7px 20px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(42, 21, 32, 0.22);
+  transform: rotate(-3deg);
+}
+
+.g-end-souvenir img {
+  display: block;
+  max-width: 168px;
+  max-height: 150px;
+  border-radius: 2px;
+}
+
+.g-hand {
+  position: absolute;
+  z-index: 25;
+  margin: -6px 0 0 -14px;
+  font-size: 44px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+}
+
+.g-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: rgba(28, 12, 20, 0.95);
+  text-align: center;
+}
+
+.g-sheet p {
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.g-paper {
+  background: #fffaf2 repeating-linear-gradient(180deg, transparent 0 33px, rgba(194, 24, 91, 0.12) 33px 34px);
+  color: #3b1d2a;
+  font-family: var(--hand);
+  font-size: 23px;
+  line-height: 34px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+.g-end {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: linear-gradient(180deg, rgba(12, 5, 9, 0.1), rgba(12, 5, 9, 0.6) 35%, rgba(12, 5, 9, 0.88));
+  touch-action: pan-y;
+}
+
+.g-end-card {
+  width: 100%;
+  max-width: 400px;
+  margin-top: auto;
+  padding: 22px 20px 18px;
+  border-radius: 26px;
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.g-end-emoji {
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.g-end-card h2 {
+  margin: 6px 0 8px;
+  font-family: var(--serif);
+  font-size: 31px;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.g-end-msg {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.g-end-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(42, 21, 32, 0.06);
+  color: rgba(42, 21, 32, 0.66);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.g-letter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #ffd9e6;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.g-letter b {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #fff;
+}
+
+.g-letter-why {
+  margin: -4px 0 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgba(42, 21, 32, 0.6);
+}
+
+.g-next {
+  margin: 0 0 12px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px dashed #f2a7c3;
+}
+
+.g-next span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #c79a2e;
+}
+
+.g-next p {
+  margin: 5px 0 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.g-end-actions,
+.g-end-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.g-end-actions {
+  margin-bottom: 4px;
+}
+
+.g-end-btns {
+  margin-top: 12px;
+}
+
+.g-end-btns .g-btn {
+  flex: 1 1 auto;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.g-end-btns .g-btn.primary {
+  flex-grow: 1.6;
+}
+
+.g-end-btns .g-btn.ghost {
+  background: rgba(42, 21, 32, 0.08);
+  color: var(--ink);
+}
+
+.g-end-actions:empty,
+.g-end-lab:empty {
+  display: none;
+}
+
+.g-error {
+  position: absolute;
+  inset: 16px;
+  z-index: 99;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 12px;
+  background: #300;
+  color: #fcc;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-hand {
+    display: none;
+  }
+}

@@ -1,0 +1,154 @@
+# Textos pendientes
+
+Cada línea tiene un código (por ejemplo **2b**). Escribe al lado lo que quieres poner, o dímelo en el chat con el código.
+Lo que está entre comillas es el texto de prueba que hay ahora.
+
+## Frase secreta (todo el mes)
+Cada día ella gana una letra; el día 24 se ordenan solas y dicen dónde está el regalo físico.
+- ✅ **0a** · "TENGO ALGO LINDO PARA TI HOY" (23 letras, una por día)
+
+## Día 1 · El hilo rojo
+- **1a** · Carta de bienvenida, la que lee al empezar. Ahora dice que cada día se abre una cajita con un juego, que hay pista el día antes, que si no entra el regalo la espera, y que el hilo rojo la lleva a algo al final. Firma: ✅ "Eduardo". El texto de la carta sigue siendo el de prueba.
+
+## Día 2 · Tres bolas de la suerte (raspar)
+- ✅ **2a** · El vale que gana: "Consentirte cada día"
+- **2b** · Letra pequeña del vale: "Se cobra en persona · no vence nunca"
+- **2c** · Lo que dice el sello: "VÁLIDO ♥"
+
+## Día 3 · Rompecabezas con Mishy
+- **3a** · Tu récord en segundos (solo se menciona si ella te gana; ahí dice "Te debo un helado"): 90
+
+## Día 4 · La matera (ni mucho ni poquito)
+- **4a** · Lo que dice la matera cuando florece: "Gracias por cuidarme… y por cuidarnos 🌵💗"
+
+## Día 5 · Balcones de memoria (parejas) ✅
+Un año por pareja, con sus fotos (originales en "Fotos originales"). Puedes cambiar cualquier frase:
+- **5a** · 2022 · "Nuestro primer aniversario"
+- **5b** · 2023 · "Dos años juntos"
+- **5c** · 2024 · "Tres años juntos"
+- **5d** · 2025 · "Cuatro años juntos"
+- **5e** · 2026 · "Cinco años juntos"
+- **5f** · Balcón grande: la foto de donde se lo pediste; la postal que sale es la del mismo día ya novios. "27 de agosto de 2021 · El día que te lo pedí"
+- **5g** · Frase del final (en el pendón): "Te quiero en todas nuestras ventanas"
+
+## Día 6 · Polaroid al sol
+- ✅ **6a** · La foto de la playa (20 de julio de 2026)
+- ✅ **6b** · Lo que va escrito abajo: "Tú, yo y el mar · 20·07·26"
+- **6c** · La nota escrita atrás: "Ese día el mar estaba celoso: no dejaba de mirarte."
+
+## Día 7 · Noche de las Velitas
+Cada vela que enciende muestra un deseo o un agradecimiento (10 en total, cortos).
+- **7a** · "Que sigamos riéndonos así"
+- **7b** · "Viajar juntos en 2027"
+- **7c** · "Más domingos de no hacer nada"
+- **7d** · "Gracias por tu paciencia"
+- **7e** · "Bailar más (aunque yo pise)"
+- **7f** · "Gracias por escogerme"
+- **7g** · "Que nunca nos falte el café"
+- **7h** · "Conocer la nieve juntos"
+- **7i** · "Que tu familia esté siempre bien"
+- **7j** · "Gracias por este año"
+- **7k** · Mensaje final: "Que se cumpla lo que pediste. / Yo también pedí algo… y tiene que ver contigo."
+
+## Día 8 · ¿Dónde fue? (mapa de Cartagena)
+Lugares de su historia, en orden. Para cada uno: nombre del lugar, qué pasó ahí y la fecha.
+- **8a** · Torre del Reloj · "Donde nos vimos la primera vez" · feb 2025
+- **8b** · La muralla, al atardecer · "El atardecer en que no paramos de hablar" · mar 2025
+- **8c** · Plaza de la Trinidad, Getsemaní · "Las arepas de la plaza a medianoche" · abr 2025
+- **8d** · Castillo de San Felipe · "La foto en la que salimos todos sudados" · jun 2025
+- **8e** · Playa de Bocagrande · "El día del viento loco" · ago 2025
+- **8f** · Viajes soñados (el mapa se vuelve del mundo): La nieve en la Patagonia, París, San Andrés, Japón
+- **8g** · La hora que marca la Torre al final y lo que significa: 8:14 · "Las 8 y 14: el día que empezó todo"
+
+## Día 9 · Lluvia de gatitos
+- **9a** · Tu récord de gatitos atrapados: 60
+- **9b** · Premio si te gana (solo aparece si te gana): "un helado doble 🍦"
+
+## Día 10 · Al ritmo de nuestra canción
+- **10a** · Qué canción es (yo la paso a notas; dime nombre y artista). Ahora suena Jingle Bells.
+- **10b** · Letrero del comienzo: "(aquí va un pedazo de nuestra canción)"
+- **10c** · Frase 1 de la canción
+- **10d** · Frase 2 de la canción
+- **10e** · Letrero del puente (abrazo con los dos pulgares): "Ahora los dos pulgares: un abrazo 🤍🖤"
+- **10f** · Frase 3 de la canción
+- **10g** · Mensaje final: "Cada nota que acertaste es un pedacito de nosotros 💖"
+
+## Día 11 · ¿Quién de los dos? (maquinita)
+Para cada pregunta: tu respuesta (ella / yo) y un comentario tuyo que sale si no coinciden.
+- **11a** · "¿Quién se duerme primero viendo una película?" · ella · "Siempre te despierto en los créditos 😴"
+- **11b** · "¿Quién dijo "te quiero" primero?" · yo · "Yo lo dije primero… pero tú lo dijiste más bonito"
+- **11c** · "¿Quién se demora más arreglándose?" · ella · "Vale la pena cada minuto 💅"
+- **11d** · "¿Quién es más celoso?" · yo · "Lo admito: soy yo 🙈"
+- **11e** · "¿Quién cocina mejor?" · ella · "Mi especialidad es pedir domicilio"
+- **11f** · "¿Quién pide perdón primero?" · yo · "Bueno… a veces tú. Casi nunca 😇"
+- **11g** · "¿Quién se ríe de sus propios chistes?" · yo · "Mis chistes son buenísimos, para mí"
+- **11h** · Última pregunta (la que "daña" la máquina y queda empate): "¿Quién quiere más al otro?"
+- **11i** · Tus 3 iniciales para la tabla de récords: "EDU"
+
+## Día 12 · La botella al mar
+- **12a** · La carta de la botella (unas 60 palabras). Ahora: "Te escribo desde el mar, dentro de una botella que flotó mucho para llegar a ti. Cada día contigo es mi lugar favorito…"
+
+## Día 13 · Ordena nuestra historia
+Seis momentos que ella ordena. Para cada uno: título, emoji y fecha (mes y año).
+- **13a** · 💫 "El día que nos conocimos" · feb 2025
+- **13b** · ☕ "Primera cita" · mar 2025
+- **13c** · 💬 "El primer "te quiero"" · abr 2025
+- **13d** · 🧳 "Primer viaje juntos" · jun 2025
+- **13e** · 🏡 "Conociste a mi familia" · ago 2025
+- **13f** · 🎄 "Nuestra primera Navidad" · dic 2025
+- **13g** · Fecha exacta en que empezó todo (para contar el tiempo juntos): 2025-02-14
+
+## Día 14 · Constelación E ♥ V
+- **14a** · Frases de las estrellas sueltas (4): "Esta es la de tu sonrisa", "Esta es la del café de las 7", "Esta es la de aquella tarde de lluvia", "Esta es la de tu abrazo más largo"
+- **14b** · La fecha especial que aparece en el cielo: "14 · 02 · 2025"
+- **14c** · Su mensaje: "Ese día empezó todo."
+
+## Día 15 · Nuestra aventura pixel
+- **15a** · Tu récord: 30
+- **15b** · Premio si te gana: "una cena con postre que elijas tú 🍰"
+- **15c** · Nombres de los 3 niveles: "LAS MURALLAS", "LA TORRE DEL RELOJ", "LA PLAYA"
+
+## Día 16 · Arma el pesebre
+Una frase por figura, cuando ella la pone en su sitio.
+- **16a** · Mula: "La mula: por cargar lo que hace falta"
+- **16b** · María: "María: por tu ternura con todos"
+- **16c** · José: "José: por cuidarnos sin hacer ruido"
+- **16d** · Buey: "El buey: por tu paciencia de cada día"
+- **16e** · Pastor: "El pastor: por ir a ver al Niño"
+- **16f** · Oveja: "La oveja: por cada abrazo que das"
+
+## Día 17 · Me quiere… ¡mucho! (deshojar)
+Doce frases, una por pétalo, en orden. La última es la trampa y sale grande.
+- **17a** · "Me quiere…", "…mucho", "…más que ayer", "…con todo y sus mañas", "…cuando se despierta despeinada", "…cuando canta desafinado", "…cuando le roba la cobija", "…en los días buenos", "…y en los malos también", "…aunque ella le gane en todo", "…más que al café", "¡ME QUIERE!"
+
+## Día 18 · Decora la casita
+- **18a** · Instrucción al empezar: "Decora tu casita de jengibre 🏠"
+- **18b** · Título al terminar: "¡Casita lista!"
+- **18c** · Mensaje al terminar: "Ya tiene glaseado, gomitas y las ventanas encendidas."
+- **18d** · Pie de la postal: "Nuestro Adviento · 18 dic"
+
+## Día 19 · Palabra de menta
+Tres palabras de 5 letras que ella adivina, y lo que significa cada una para ustedes.
+- **19a** · MOCHI · "así te digo cuando estás cachetona"
+- **19b** · PLAYA · "nuestro lugar favorito"
+- **19c** · BESOS · "lo que nunca sobra"
+
+## Día 20 · Fotomatón gatuno
+- **20a** · Título de la tira de fotos: "Fotomatón gatuno 🐾"
+- **20b** · Pie de la tira: "Nuestro Adviento · 20 dic"
+
+## Día 21 · Abrázalo
+- **21a** · La carta que lee la voz (unas 75 palabras, en primera persona). Ahora: "Hola, mi amor. Sé que hoy hace frío, así que te mando un abrazo que no se enfría…"
+
+## Día 22 · Dale cuerda (cajita musical)
+- **22a** · Mensaje final: "Dos bailarines, una canción y un corazón para los dos 💖"
+
+## Día 23 · ¿Dónde quedó el corazón?
+Tres vales, uno por ronda ganada. El tercero anuncia el día 24.
+- **23a** · "Vale por un día de «sí a todo»"
+- **23b** · "Vale por una cita sorpresa (yo planeo todo)"
+- **23c** · "Mañana es el gran día. Ten el celular cargado 😉"
+
+## Día 24 · Sigue el hilo rojo
+- **24a** · La carta final (unas 80 palabras). Ahora repasa los recuerdos del mes y termina con "Y ahora sí: ve a buscar tu regalo".
+- **24b** · Lo que escriben los fuegos artificiales (corto): "TE AMO"

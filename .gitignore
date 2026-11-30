@@ -1,0 +1,10 @@
+node_modules
+/dist
+.DS_Store
+# Originales pesados: el juego usa las versiones livianas de src/ (no hacen falta en GitHub)
+/Models/
+/Puzzle Images/
+/Fotos originales/
+/supervision/
+tools/capturas/
+.claude/
