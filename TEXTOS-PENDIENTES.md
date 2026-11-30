@@ -8,7 +8,7 @@ Cada día ella gana una letra; el día 24 se ordenan solas y dicen dónde está 
 - ✅ **0a** · "TENGO ALGO LINDO PARA TI HOY" (23 letras, una por día)
 
 ## Día 1 · El hilo rojo
-- **1a** · Carta de bienvenida, la que lee al empezar. Ahora dice que cada día se abre una cajita con un juego, que hay pista el día antes, que si no entra el regalo la espera, y que el hilo rojo la lleva a algo al final. Firma: ✅ "Eduardo". El texto de la carta sigue siendo el de prueba.
+- **1a** · Carta de bienvenida, la que lee al empezar. Ahora dice que cada día se abre una cajita con un juego, que hay pista el día antes, que si no entra el regalo la espera, y que el hilo rojo la lleva a algo al final. Firma: ✅ "Te Amo, tu Amorcito". El texto de la carta sigue siendo el de prueba.
 
 ## Día 2 · Tres bolas de la suerte (raspar)
 - ✅ **2a** · El vale que gana: "Consentirte cada día"

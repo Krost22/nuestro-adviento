@@ -19,8 +19,8 @@ El día antes te dejo una pista. Y si un día no alcanzas a entrar, no pasa nada
 
 Hoy empieza con este hilo rojo. No lo pierdas de vista: al final del mes te lleva a algo.
 
-Te quiero,
-Eduardo`;
+Te Amo,
+tu Amorcito`;
 
 // ---------- Hilo de lana: una cuerda de puntos unidos (Verlet) ----------
 const makeRope = (n, x, y, seg) => ({ seg, pts: Array.from({ length: n }, (_, i) => ({ x, y: y + i * seg * 0.6, px: x, py: y + i * seg * 0.6 })) });
