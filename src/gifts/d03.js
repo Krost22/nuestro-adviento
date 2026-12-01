@@ -716,7 +716,7 @@ export default async function (k) {
   if (viewer) {
     k.fromTo(medal, { scale: 0, rotation: -20 }, { scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(1.8)' });
     k.material('campana').play(0.6);
-    k.say('Es el gatito blanco de tu colección: tócalo 🐾');
+    k.say('Es Mishy, la de tu colección: tócala 🐾');
     await new Promise((resolve) => {
       let touched = false;
       k.on(medal, 'pointerdown', () => {

@@ -7,6 +7,11 @@ Lo que está entre comillas es el texto de prueba que hay ahora.
 Cada día ella gana una letra; el día 24 se ordenan solas y dicen dónde está el regalo físico.
 - ✅ **0a** · "TENGO ALGO LINDO PARA TI HOY" (23 letras, una por día)
 
+## Piezas de la colección (lo que dicen al tocarlas)
+Cada pieza tiene una frase corta de su día (están en `src/data/collection.js`). Si quieres cambiar alguna, dime el día y la frase nueva.
+- **Pa** · El novio (llega el día 5): "El que te lo pidió un 27 de agosto 💍"
+- **Pb** · La novia (llega el día 22): "La que dijo que sí 💐"
+
 ## Día 1 · El hilo rojo
 - **1a** · Carta de bienvenida, la que lee al empezar. Ahora dice que cada día se abre una cajita con un juego, que hay pista el día antes, que si no entra el regalo la espera, y que el hilo rojo la lleva a algo al final. Firma: ✅ "Te Amo, tu Amorcito". El texto de la carta sigue siendo el de prueba.
 
@@ -30,6 +35,7 @@ Un año por pareja, con sus fotos (originales en "Fotos originales"). Puedes cam
 - **5e** · 2026 · "Cinco años juntos"
 - **5f** · Balcón grande: la foto de donde se lo pediste; la postal que sale es la del mismo día ya novios. "27 de agosto de 2021 · El día que te lo pedí"
 - **5g** · Frase del final (en el pendón): "Te quiero en todas nuestras ventanas"
+- **5h** · Cuando llega el novio: "Y hoy llegó él, con el anillo en la mano 💍" y después "Se queda en tu colección esperando a alguien… ya llegará 💐"
 
 ## Día 6 · Polaroid al sol
 - ✅ **6a** · La foto de la playa (20 de julio de 2026)
@@ -51,14 +57,14 @@ Cada vela que enciende muestra un deseo o un agradecimiento (10 en total, cortos
 - **7k** · Mensaje final: "Que se cumpla lo que pediste. / Yo también pedí algo… y tiene que ver contigo."
 
 ## Día 8 · ¿Dónde fue? (mapa de Cartagena)
-Lugares de su historia, en orden. Para cada uno: nombre del lugar, qué pasó ahí y la fecha.
-- **8a** · Torre del Reloj · "Donde nos vimos la primera vez" · feb 2025
-- **8b** · La muralla, al atardecer · "El atardecer en que no paramos de hablar" · mar 2025
-- **8c** · Plaza de la Trinidad, Getsemaní · "Las arepas de la plaza a medianoche" · abr 2025
-- **8d** · Castillo de San Felipe · "La foto en la que salimos todos sudados" · jun 2025
-- **8e** · Playa de Bocagrande · "El día del viento loco" · ago 2025
+El mapa está calcado de Google Maps. Lugares de su historia, en orden. Para cada uno: nombre del lugar, qué pasó ahí y la fecha (y foto, si hay: sale grande cuando ella acierta).
+- ✅ **8a** · Las murallas, al atardecer (Baluarte de Santo Domingo) · "El atardecer en que te pedí que fueras mi novia" · 27 ago 2021 · con la foto de donde se lo pediste (la misma del día 5)
+- **8b** · Plaza de la Trinidad, Getsemaní · "Las arepas de la plaza a medianoche" · abr 2025
+- **8c** · Castillo de San Felipe · "La foto en la que salimos todos sudados" · jun 2025
+- **8d** · Playa de Bocagrande · "El día del viento loco" · ago 2025
+- ✅ **8e** · Torre del Reloj · "Donde siempre vamos a ver las luces del centro" · cada diciembre · con la foto de las luces
 - **8f** · Viajes soñados (el mapa se vuelve del mundo): La nieve en la Patagonia, París, San Andrés, Japón
-- **8g** · La hora que marca la Torre al final y lo que significa: 8:14 · "Las 8 y 14: el día que empezó todo"
+- **8g** · La hora que marca la Torre al final: 8:27 · "Las 8 y 27: como el 27 de agosto, el día que empezó todo 💗"
 
 ## Día 9 · Lluvia de gatitos
 - **9a** · Tu récord de gatitos atrapados: 60
@@ -141,7 +147,8 @@ Tres palabras de 5 letras que ella adivina, y lo que significa cada una para ust
 - **21a** · La carta que lee la voz (unas 75 palabras, en primera persona). Ahora: "Hola, mi amor. Sé que hoy hace frío, así que te mando un abrazo que no se enfría…"
 
 ## Día 22 · Dale cuerda (cajita musical)
-- **22a** · Mensaje final: "Dos bailarines, una canción y un corazón para los dos 💖"
+- **22a** · Mensaje final: "Dos bailarines, una canción y un corazón para los dos 💖" (debajo sale: "La novia ya está en tu colección, junto a él 💐")
+- **22b** · Cuando llega la novia, con la primera vuelta de la manivela: "¡Llegó ella! 💐"
 
 ## Día 23 · ¿Dónde quedó el corazón?
 Tres vales, uno por ronda ganada. El tercero anuncia el día 24.

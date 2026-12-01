@@ -197,26 +197,34 @@ export function openGift(host, def, opts = {}) {
     let clock = last / 1000;
     let id = 0;
     let run = true;
+    let failed = false;
     const tick = (now) => {
       if (!run || !alive) return;
-      const real = (now - last) / 1000;
+      // se pide el cuadro siguiente antes de correr fn: si fn falla una vez, el bucle no se muere para siempre
+      id = requestAnimationFrame(tick);
+      // (el primer cuadro puede traer una hora un pelito anterior a `last`: nunca hacia atrás)
+      const real = Math.max(0, (now - last) / 1000);
       last = now;
       const scale = k.time.scale;
-      if (window.__labTurbo && real > 0.05) {
-        // Modo de prueba (?turbo=1): si el navegador va a pocos cuadros, se simulan los que faltan
-        let left = Math.min(real, 1);
-        while (left > 0 && run && alive) {
-          const s = Math.min(1 / 60, left);
-          left -= s;
-          clock += s * scale;
-          fn(s * scale, clock);
+      try {
+        if (window.__labTurbo && real > 0.05) {
+          // Modo de prueba (?turbo=1): si el navegador va a pocos cuadros, se simulan los que faltan
+          let left = Math.min(real, 1);
+          while (left > 0 && run && alive) {
+            const s = Math.min(1 / 60, left);
+            left -= s;
+            clock += s * scale;
+            fn(s * scale, clock);
+          }
+        } else {
+          const dt = Math.min(0.05, real) * scale;
+          clock += dt;
+          fn(dt, clock);
         }
-      } else {
-        const dt = Math.min(0.05, real) * scale;
-        clock += dt;
-        fn(dt, clock);
+      } catch (err) {
+        if (!failed) console.error(err); // se avisa una vez (las pruebas lo cuentan como error)
+        failed = true;
       }
-      id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick);
     const stop = () => {
@@ -334,6 +342,8 @@ export function openGift(host, def, opts = {}) {
   };
   k.note = (m, { type = 'triangle', dur = 0.25, gain = 0.1, when = 0, attack = 0.006, glide = 0 } = {}) => {
     if (!bus || audio.muted || !alive) return;
+    // una nota en silencio no se toca (la rampa exponencial no acepta llegar a 0 y lanzaría un error)
+    if (!(gain > 0) || !Number.isFinite(m) || !(dur > 0)) return;
     const t = Math.max(ctx.currentTime + 0.005, when || 0);
     const o = ctx.createOscillator();
     const g = ctx.createGain();
@@ -386,9 +396,10 @@ export function openGift(host, def, opts = {}) {
     cleanups.push(stop);
     return {
       set(gain, freq) {
-        if (!on) return;
+        // (un NaN aquí lanzaría un error dentro del bucle del juego y lo dejaría quieto)
+        if (!on || !Number.isFinite(gain)) return;
         g.gain.setTargetAtTime(audio.muted ? 0 : gain, ctx.currentTime, 0.03);
-        if (freq) fl.frequency.setTargetAtTime(freq, ctx.currentTime, 0.05);
+        if (Number.isFinite(freq) && freq > 0) fl.frequency.setTargetAtTime(freq, ctx.currentTime, 0.05);
       },
       stop,
     };

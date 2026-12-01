@@ -358,6 +358,8 @@ def enderezar(bm):
         flujo = sum((c.calc_center_median() - centro).dot(c.normal) * c.calc_area() for c in comp)
         # una parte abierta y casi plana no tiene adentro ni afuera; las canales del techo (5 caras) van boca arriba
         abierta = any(len(e.link_faces) == 1 for c in comp for e in c.edges)
+        if abierta and sum((c.normal * c.calc_area() for c in comp), Vector()).length > 0.8 * area:
+            continue
         if flujo < (-0.03 if abierta else -1e-5) * area ** 1.5 and len(comp) > 5:
             if '--detalle' in ARGS:
                 print('     ', len(comp), 'caras', [round(x, 3) for x in centro], round(area, 5), flush=True)
@@ -705,6 +707,25 @@ def _guardar(im, a):
     im.pack()
 
 
+def rellenar(a, hay, pasos=14):
+    """Extiende los colores de cada isla hacia el fondo vacío (hay = dónde sí se horneó)."""
+    a = a.copy()
+    hay = hay.copy()
+    for _ in range(pasos):
+        suma = np.zeros_like(a)
+        n = np.zeros(hay.shape, dtype=np.float32)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dx or dy:
+                    m = np.roll(np.roll(hay, dy, 0), dx, 1)
+                    n += m
+                    suma += np.roll(np.roll(a, dy, 0), dx, 1) * m[..., None]
+        nuevo = ~hay & (n > 0)
+        a[nuevo] = suma[nuevo] / n[nuevo][:, None]
+        hay |= nuevo
+    return a
+
+
 def _solo(objs):
     for o in bpy.context.selected_objects:
         o.select_set(False)
@@ -728,7 +749,7 @@ def desplegar(objs, margen=0.002, angulo=60):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
-def hornear(nombre, objs, lado=2048, luz=True, ao_dist=0.3, tam_luz=1024, sombra=0.55, muestras_luz=1024, recorte=99.6):
+def hornear(nombre, objs, lado=2048, luz=True, ao_dist=0.3, tam_luz=1024, sombra=0.55, muestras_luz=1024, recorte=99.6, tope_luz=None):
     """Hornea los materiales procedurales de `objs` en texturas y devuelve el material final."""
     sc = bpy.context.scene
     mats = []
@@ -742,8 +763,7 @@ def hornear(nombre, objs, lado=2048, luz=True, ao_dist=0.3, tam_luz=1024, sombra
         l.hide_render = True
     bk = sc.render.bake
     bk.use_clear = True
-    bk.margin = 12
-    bk.margin_type = 'EXTEND'
+    bk.margin = 0  # con varios objetos en la misma textura, el margen de uno taparía al anterior: se rellena al final
     bk.use_selected_to_active = False
     bk.target = 'IMAGE_TEXTURES'
 
@@ -781,17 +801,18 @@ def hornear(nombre, objs, lado=2048, luz=True, ao_dist=0.3, tam_luz=1024, sombra
     color = pasar('EMIT', im_col, 32)
     _salida(mats, 'H_ORM')
     orm = pasar('EMIT', im_orm, 24)
+    hay = orm[..., 1] > 0.004  # ningún material tiene brillo cero: donde da cero no se horneó nada (es fondo)
     _salida(mats, 'BSDF')
-    pasar('NORMAL', im_nor, 64, normal_space='TANGENT')
+    nor = pasar('NORMAL', im_nor, 64, normal_space='TANGENT')
     ao = pasar('AO', im_ao, 256)
     orm[..., 0] = ao[..., 0]
     orm[..., 3] = 1
     # Un poco de la sombra de contacto va en el color: da peso aunque el equipo no tenga oclusión en vivo.
     color[..., :3] *= 1 - sombra * (1 - ao[..., 0:1]) ** 1.2
     color[..., 3] = 1
-    _guardar(im_col, color)
-    _guardar(im_orm, orm)
-    im_nor.pack()
+    _guardar(im_col, rellenar(color, hay))
+    _guardar(im_orm, rellenar(orm, hay))
+    _guardar(im_nor, rellenar(nor, hay))
 
     im_luz = None
     if luz and luces:
@@ -802,12 +823,14 @@ def hornear(nombre, objs, lado=2048, luz=True, ao_dist=0.3, tam_luz=1024, sombra
         a = pasar('COMBINED', im_f, muestras_luz, pass_filter={'DIFFUSE', 'TRANSMISSION', 'EMIT', 'DIRECT', 'INDIRECT', 'COLOR'})
         for l in luces:
             l.hide_render = True
-        rgb = a[..., :3]
+        k = hay.shape[0] // a.shape[0]  # si el mapa de luz es más chico, un punto cuenta solo si está cubierto del todo
+        hay_l = hay.reshape(a.shape[0], k, a.shape[1], k).all(axis=(1, 3))
+        rgb = rellenar(a, hay_l | (a[..., :3].max(-1) > 0))[..., :3]
         # quita los puntitos brillantes sueltos (ruido) con una mediana de 3 × 3
         pila = np.stack([np.roll(np.roll(rgb, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)])
         rgb = np.median(pila, axis=0)
         vivos = rgb[rgb.max(-1) > 0.01].max(-1)
-        tope = float(np.percentile(vivos, recorte)) if len(vivos) else 1.0
+        tope = tope_luz or (float(np.percentile(vivos, recorte)) if len(vivos) else 1.0)
         rgb = np.clip(rgb / tope, 0, 1)
         print(f'   {nombre}: luz tope {tope:.3f}', flush=True)
         srgb = np.where(rgb <= 0.0031308, rgb * 12.92, 1.055 * np.power(np.maximum(rgb, 1e-9), 1 / 2.4) - 0.055)
@@ -957,12 +980,12 @@ def exportar(nombre):
     print(f'>> {nombre}: {triangulos()} triangulos -> {ruta} ({os.path.getsize(ruta) / 1048576:.1f} MB)', flush=True)
 
 
-def vistas(nombre, alto, tomas=None, lado=900, muestras=64, centro=None, radio=None, noche=False):
+def vistas(nombre, alto, tomas=None, lado=900, muestras=64, centro=None, radio=None, noche=False, tono='AgX', fondo='#c9a7b8'):
     """Fotos de prueba con una luz parecida a la del juego."""
     sc = bpy.context.scene
     sc.world.use_nodes = True
     bg = next(n for n in sc.world.node_tree.nodes if n.type == 'BACKGROUND')
-    bg.inputs['Color'].default_value = hexa('#c9a7b8')
+    bg.inputs['Color'].default_value = hexa(fondo)
     bg.inputs['Strength'].default_value = 0.12 if noche else 0.55
     extra = []
     if not noche:
@@ -984,7 +1007,7 @@ def vistas(nombre, alto, tomas=None, lado=900, muestras=64, centro=None, radio=N
     sc.render.resolution_y = lado
     sc.cycles.samples = muestras
     sc.cycles.use_denoising = True
-    sc.view_settings.view_transform = 'AgX'
+    sc.view_settings.view_transform = tono
     ce = Vector(centro or (0, 0, alto / 2))
     rd = radio or alto * 2.1
     os.makedirs(SALIDA, exist_ok=True)

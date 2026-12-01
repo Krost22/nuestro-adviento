@@ -45,6 +45,7 @@ export default async function (h) {
   await page.touch('touchEnd');
   await h.waitSay(/escarcha/, 20000);
   await sleep(600);
+  await h.shot('escarcha');
   const win = await h.rect('.d02-window');
   await h.zigzag(win, { rows: 7, cols: 8 });
   if (/escarcha/.test(await h.say())) await h.zigzag(win, { rows: 9, cols: 8, pad: 0.06 });

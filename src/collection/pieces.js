@@ -213,7 +213,9 @@ function simpleHouse({ color, roof, balcony = false }) {
   };
 }
 
-function cat({ color, spots }) {
+function cat({ color, spots, model: name }) {
+  const piece = name ? mishy(name) : null;
+  if (piece) return piece;
   const g = new THREE.Group();
   const fur = mat(color, { rough: 0.9 });
   const patch = mat(spots, { rough: 0.9 });
@@ -1039,6 +1041,200 @@ function house(options) {
   };
 }
 
+// ---------- Mishy (tools/blender/mishy.py) ----------
+// Atigrada, con su collar y su ratoncito. Viene articulada: `cabeza` (con `oreja-izq`, `oreja-der` y los ojos en dos
+// versiones, `ojos-abiertos` y `ojos-cerrados`), `cola`, `pata-izq` y `raton`.
+function mishy(name) {
+  const model = blenderModel(name);
+  if (!model) return null;
+  const g = new THREE.Group();
+  const body = new THREE.Group();
+  body.add(model.group);
+  g.add(body);
+  const [head, earL, earR, open, closed, tail, paw, toy] = ['cabeza', 'oreja-izq', 'oreja-der', 'ojos-abiertos', 'ojos-cerrados', 'cola', 'pata-izq', 'raton'].map(model.find);
+  closed.visible = false;
+  // Un poquito de luz propia en el pelo, para que la carita se lea en la penumbra del cuarto
+  const soft = { value: 0.1 };
+  const fur = model.find('cuerpo').material;
+  leafGlow(fur, soft);
+  fur.color.setRGB(1.17, 1.28, 0.98); // la luz lila del cuarto le enfría el pelo: así se ve del color de las fotos
+  const fx = { tail: 1, happy: 0, nuzzle: 0, paw: 0, purr: 0 };
+  let last = 0;
+  let wag = 0;
+  // Un tironcito de oreja cada tanto
+  const twitch = (t, every, shift) => {
+    const e = (t + shift) % every;
+    return e < 0.3 ? Math.sin((e / 0.3) * Math.PI * 3) * 0.14 : 0;
+  };
+  return {
+    group: g,
+    height: 0.9,
+    label: 'Acariciar',
+    studio() {
+      model.studio([], 1);
+      fur.color.setRGB(0.29, 0.28, 0.265); // con luz de estudio no hace falta el tinte, y su pelo se lava más que las otras piezas
+      soft.value = 0;
+    },
+    update(t) {
+      wag += Math.min(0.05, Math.max(0, t - last)) * 1.7 * fx.tail;
+      last = t;
+      tail.rotation.z = Math.sin(wag) * 0.12;
+      tail.rotation.y = Math.sin(wag * 0.7 + 1) * 0.16;
+      head.rotation.y = Math.sin(t * 0.43) * 0.14 * (1 - fx.happy);
+      head.rotation.z = Math.sin(t * 0.8) * 0.035 + fx.nuzzle;
+      head.rotation.x = Math.sin(t * 0.6 + 1) * 0.025 - fx.happy * 0.1;
+      earL.rotation.z = twitch(t, 5.3, 0) + fx.happy * 0.12;
+      earR.rotation.z = -twitch(t, 7.1, 2) - fx.happy * 0.12;
+      paw.rotation.x = -1.55 * fx.paw;
+      paw.rotation.z = fx.paw * (0.12 + Math.sin(t * 11) * 0.16);
+      // respira, ronronea y parpadea
+      body.scale.y = 1 + Math.sin(t * 1.9) * 0.006;
+      body.position.x = Math.sin(t * 75) * 0.0016 * fx.purr;
+      const shut = fx.happy > 0.4 || t % 4.7 < 0.13;
+      closed.visible = shut;
+      open.visible = !shut;
+    },
+    // Cierra los ojos (así dicen «te quiero» los gatos), se restriega, saluda con la patita y ronronea
+    tap(ctx) {
+      gsap.killTweensOf(fx);
+      gsap.killTweensOf([toy.position, toy.rotation]);
+      const y = (toy.userData.y ??= toy.position.y);
+      gsap
+        .timeline()
+        .to(fx, { happy: 1, purr: 1, duration: 0.2 }, 0)
+        .to(fx, { nuzzle: 0.2, duration: 0.35, ease: 'power2.out' }, 0)
+        .to(fx, { nuzzle: -0.16, duration: 0.5, ease: 'sine.inOut' }, 0.4)
+        .to(fx, { nuzzle: 0, duration: 0.5, ease: 'power2.out' }, 1.0)
+        .to(fx, { paw: 1, duration: 0.3, ease: 'back.out(2)' }, 0.5)
+        .to(fx, { paw: 0, duration: 0.4, ease: 'power2.inOut' }, 1.7)
+        .to(fx, { happy: 0, purr: 0, duration: 0.35 }, 2.1);
+      boost(fx, 'tail', 4, 2.6);
+      gsap.timeline().to(toy.position, { y: y + 0.16, duration: 0.2, ease: 'power2.out' }, 0.1).to(toy.position, { y, duration: 0.5, ease: 'bounce.out' });
+      gsap.fromTo(toy.rotation, { y: 0 }, { y: Math.PI * 2, duration: 0.7, delay: 0.1, ease: 'power2.out', onComplete: () => (toy.rotation.y = 0) });
+      ctx?.hearts?.(ctx.at(0.85), '#ff8fb0', 6);
+    },
+  };
+}
+
+// ---------- Los novios (tools/blender/novio.py y novia.py) ----------
+// Comparten un pedestal de la colección (NOVIOS en src/data/collection.js): él a la derecha y ella a la izquierda,
+// así la mano libre de cada uno queda hacia el otro. Vienen articulados (nodos `cabeza`, `brazo-der`, `brazo-izq`
+// y, en él, `pierna-izq`, que es la que levanta) y aquí se mueven por capas sobre la pose del archivo:
+//   pose.look  0..1  voltearse hacia su pareja          pose.hold   0..1  tomarse de la mano
+//   pose.lean  0..1  ladear la cabeza hacia su pareja   pose.nod          cabecear (positivo = hacia adelante)
+//   pose.wobble 0..1 cabeza mareada                     pose.kick   0..1  patadita (él) / ramo arriba (ella)
+//   pose.swing 0..1  brazos al ritmo                    pose.bounce       saltito (en unidades del modelo)
+// El regalo del día 22 (la caja de música) los baila moviendo `pose` cuadro a cuadro.
+const COUPLE_SCALE = 0.7;
+function weddingFigure(name, side, { kickJoint, kickSign }) {
+  const model = blenderModel(name);
+  if (!model) return null;
+  const g = new THREE.Group();
+  const body = new THREE.Group(); // gira hacia su pareja
+  body.add(model.group);
+  body.scale.setScalar(COUPLE_SCALE);
+  g.add(body);
+  const head = model.find('cabeza');
+  const right = model.find('brazo-der');
+  const left = model.find('brazo-izq');
+  // `side`: hacia dónde queda su pareja (+1 = a su izquierda, en +x; -1 = a su derecha, en -x)
+  const inner = side > 0 ? left : right;
+  const outer = side > 0 ? right : left;
+  const kick = model.find(kickJoint);
+  const rest = new Map([head, inner, outer, kick].map((o) => [o, o.rotation.clone()]));
+  const pose = { look: 0, hold: 0, lean: 0, nod: 0, wobble: 0, kick: 0, swing: 0, bounce: 0, spin: 0 };
+  const seed = name.length * 1.7;
+  return {
+    g,
+    body,
+    model,
+    pose,
+    head,
+    inner,
+    update(t) {
+      const p = pose;
+      const breathe = Math.sin(t * 2.1 + seed);
+      body.rotation.y = side * 0.7 * p.look + p.spin;
+      body.position.y = p.bounce * COUPLE_SCALE;
+      body.scale.y = COUPLE_SCALE * (1 + breathe * 0.008);
+      const r = (o) => rest.get(o);
+      head.rotation.x = r(head).x + p.nod + breathe * 0.02;
+      head.rotation.z = r(head).z - side * 0.2 * p.lean + Math.sin(t * 13) * 0.16 * p.wobble + Math.sin(t * 1.3 + seed) * 0.03;
+      head.rotation.y = r(head).y + side * 0.28 * p.look + Math.cos(t * 9) * 0.18 * p.wobble;
+      // La mano de adentro baja un poco y va al frente para encontrarse con la de su pareja
+      inner.rotation.z = r(inner).z - side * 0.22 * p.hold + side * Math.sin(t * 5.2 + seed) * 0.12 * p.swing;
+      inner.rotation.x = r(inner).x - 0.32 * p.hold - Math.sin(t * 5.2 + seed) * 0.2 * p.swing;
+      outer.rotation.z = r(outer).z - side * Math.sin(t * 5.2 + seed + 1) * 0.2 * p.swing;
+      outer.rotation.x = r(outer).x + Math.sin(t * 5.2 + seed) * 0.25 * p.swing;
+      // (en ella la "patadita" es alzar el ramo, que va en el brazo de afuera: se suma a su vaivén)
+      kick.rotation.x = (kick === outer ? outer.rotation.x : r(kick).x) + kickSign * p.kick;
+    },
+  };
+}
+
+// Las chispas del gesto salen a la altura del pecho
+const chestAt = (ctx) => ctx?.at(0.55);
+
+function groom() {
+  const f = weddingFigure('novio', -1, { kickJoint: 'pierna-izq', kickSign: -0.85 });
+  if (!f) return heart();
+  const arm = f.model.find('brazo-izq'); // el del anillo
+  const ringAt = () => arm.localToWorld(new THREE.Vector3(0.2, -0.21, 0.04));
+  return {
+    group: f.g,
+    height: 1.17 * COUPLE_SCALE,
+    label: 'Hacerlo reír',
+    pose: f.pose,
+    figure: f,
+    studio: () => f.model.studio([], 1),
+    update: (t) => f.update(t),
+    // Se ríe con todo el cuerpo: cabecita de lado a lado, patadita y saltito
+    tap(ctx) {
+      gsap.killTweensOf(f.pose, 'kick,wobble,bounce,nod');
+      gsap
+        .timeline()
+        .to(f.pose, { wobble: 0.55, nod: -0.12, duration: 0.15 }, 0)
+        .to(f.pose, { kick: 1, duration: 0.18, ease: 'power2.out' }, 0)
+        .to(f.pose, { bounce: 0.09, duration: 0.18, ease: 'power2.out', yoyo: true, repeat: 1 }, 0)
+        .to(f.pose, { kick: 0, duration: 0.5, ease: 'back.out(2)' }, 0.4)
+        .to(f.pose, { wobble: 0, nod: 0, duration: 0.9, ease: 'power2.out' }, 0.7);
+      ctx?.sparkle(ringAt(), '#ffd27a', 12, 0.5); // el anillo brilla
+      ctx?.hearts?.(chestAt(ctx), '#ff7aa8', 4);
+    },
+  };
+}
+
+function bride() {
+  const f = weddingFigure('novia', 1, { kickJoint: 'brazo-der', kickSign: -1.15 });
+  if (!f) return heart();
+  const bouquet = f.model.find('ramo');
+  return {
+    group: f.g,
+    height: 1.2 * COUPLE_SCALE,
+    label: 'Alzar el ramo',
+    pose: f.pose,
+    figure: f,
+    studio: () => f.model.studio([], 1),
+    update: (t) => f.update(t),
+    // Alza el ramo, ladea la cabeza y suelta pétalos
+    tap(ctx) {
+      gsap.killTweensOf(f.pose, 'kick,lean,bounce');
+      gsap
+        .timeline()
+        .to(f.pose, { kick: 1, duration: 0.35, ease: 'back.out(2)' }, 0)
+        .to(f.pose, { bounce: 0.06, duration: 0.2, ease: 'power2.out', yoyo: true, repeat: 1 }, 0)
+        .to(f.pose, { lean: 1, duration: 0.4 }, 0.05)
+        .to(f.pose, { kick: 0, duration: 0.8, ease: 'power2.inOut' }, 1.1)
+        .to(f.pose, { lean: 0, duration: 0.8 }, 1.2);
+      gsap.delayedCall(0.3, () => {
+        const at = bouquet.getWorldPosition(new THREE.Vector3());
+        ctx?.sparkle(at, '#fff3c4', 14, 0.6);
+        ctx?.hearts?.(at, '#ffffff', 5);
+      });
+    },
+  };
+}
+
 function candyCottage() {
   const model = pieceModel('casita-dulce', { height: 1.0, width: 0.94 });
   if (!model) return gingerHouse();
@@ -1628,10 +1824,12 @@ function groguPlush() {
   };
 }
 
-const BUILDERS = { yarnDoll, house, cat, lamp, palm, candles, clockTower, arcade, boat, bench, lighthouse, ferrisWheel, nativity, gingerHouse, miniTree, carousel, heart, gifts, candyCottage, mintTree, giftPile, loveBottle, flowerBear, bracelets, nameBaubles, smileCactus, initialsCactus, coupleWatches, knitKirby, groguPlush };
+const BUILDERS = { yarnDoll, house, cat, lamp, palm, candles, clockTower, arcade, boat, bench, lighthouse, ferrisWheel, nativity, gingerHouse, miniTree, carousel, heart, gifts, candyCottage, mintTree, giftPile, loveBottle, flowerBear, bracelets, nameBaubles, smileCactus, initialsCactus, coupleWatches, knitKirby, groguPlush, groom, bride };
 
 // Modelos 3D que necesita una pieza (para descargarlos antes de construirla).
 const PIECE_MODELS = {
+  groom: ['novio'],
+  bride: ['novia'],
   palm: ['palmera'],
   candles: ['velitas'],
   clockTower: ['torre-reloj'],
@@ -1650,6 +1848,7 @@ const PIECE_MODELS = {
 export const modelsOf = (def) => {
   if (def.type === 'bracelets') return [def.options?.model ?? 'manillas-corazon'];
   if (def.type === 'house') return def.options?.balcony ? ['casa-balcon'] : [];
+  if (def.type === 'cat') return def.options?.model ? [def.options.model] : [];
   return PIECE_MODELS[def.type] ?? [];
 };
 

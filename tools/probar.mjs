@@ -13,6 +13,8 @@
 //   --sin-gpu         sin tarjeta de video (todo va mucho más lento)
 //   --capturas        guarda una captura de cada prueba en tools/capturas/
 //   --servidor=URL    por defecto http://localhost:5173
+//   --app             en la página de verdad (el cuarto 3D y su reproductor) en vez del laboratorio
+//   --sonido          entra con el sonido prendido (como la mayoría la va a usar)
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -41,6 +43,8 @@ const SLOW = !!opt('lento');
 const QUIET = !!opt('quieto');
 const GPU = !opt('sin-gpu');
 const SHOTS = !!opt('capturas');
+const APP = !!opt('app');
+const SOUND = !!opt('sonido');
 const NOISE = /favicon|DevTools|GPU stall|fonts\.g|X3595|gradient instruction|Program Info Log/i;
 
 try {
@@ -58,13 +62,24 @@ for (const [W, H] of SIZES) {
   for (const day of DAYS) {
     const t0 = Date.now();
     page.logs.length = 0;
-    const tag = `${String(day).padStart(2, '0')} ${W}x${H}${SLOW ? ' lento' : ''}${QUIET ? ' quieto' : ''}`;
+    const tag = `${String(day).padStart(2, '0')} ${W}x${H}${APP ? ' app' : ''}${SOUND ? ' sonido' : ''}${SLOW ? ' lento' : ''}${QUIET ? ' quieto' : ''}`;
     let ok = true;
     let note = '';
     try {
-      await page.goto(`${SERVER}/laboratorio.html?dia=${day}${QUIET ? '&quieto=1' : ''}`, 1500);
-      for (let i = 0; i < 40 && !(await page.eval(`!!document.querySelector('.lab-enter [data-a="off"]')`).catch(() => false)); i++) await sleep(250);
-      await page.eval(`document.querySelector('.lab-enter [data-a="off"]')?.click()`);
+      if (APP) {
+        // el cuarto de verdad: entrar, esperar a que termine la intro y abrir el día (aunque todavía no toque)
+        await page.goto(`${SERVER}/`, 1500);
+        for (let i = 0; i < 80 && !(await page.eval(`!!document.querySelector('#btn-enter-quiet') && !!window.__adviento`).catch(() => false)); i++) await sleep(250);
+        await page.eval(`document.querySelector('${SOUND ? '#btn-enter' : '#btn-enter-quiet'}')?.click()`);
+        for (let i = 0; i < 120 && !(await page.eval(`!!document.querySelector('.gl')`).catch(() => false)); i++) {
+          await page.eval(`void window.__adviento?.openDay(${day}, { force: true })`).catch(() => {});
+          await sleep(500);
+        }
+      } else {
+        await page.goto(`${SERVER}/laboratorio.html?dia=${day}${QUIET ? '&quieto=1' : ''}`, 1500);
+        for (let i = 0; i < 40 && !(await page.eval(`!!document.querySelector('.lab-enter [data-a="off"]')`).catch(() => false)); i++) await sleep(250);
+        await page.eval(`document.querySelector('.lab-enter [data-a="${SOUND ? 'on' : 'off'}"]')?.click()`);
+      }
       for (let i = 0; i < 60 && !(await page.eval(`!!window.__regalo && !!document.querySelector('.gl')`).catch(() => false)); i++) await sleep(250);
       const botFile = path.join(HERE, 'bots', `d${String(day).padStart(2, '0')}.mjs`);
       if (existsSync(botFile)) {

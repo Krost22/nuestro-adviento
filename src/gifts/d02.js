@@ -559,13 +559,13 @@ export default async function (k) {
       b.a = clamp(b.a + b.v * dt, -0.26, 0.26);
       b.swing.style.transform = `rotate(${b.a}rad)`;
     }
-    // Sonidos que siguen al dedo
-    const sp = scrapeAmt / dt;
-    scrapeAmt = 0;
-    scrape.set(clamp(sp / 2600, 0, 0.3));
-    const bp = brushAmt / dt;
-    brushAmt = 0;
-    brushNoise.set(clamp(bp / 3000, 0, 0.22));
+    // Sonidos que siguen al dedo (en una pausa de impacto dt es 0: ahí el sonido se queda como estaba)
+    if (dt > 0) {
+      scrape.set(clamp(scrapeAmt / dt / 2600, 0, 0.3));
+      brushNoise.set(clamp(brushAmt / dt / 3000, 0, 0.22));
+      scrapeAmt = 0;
+      brushAmt = 0;
+    }
 
     const c = fx.ctx;
     c.clearRect(0, 0, fx.w, fx.h);

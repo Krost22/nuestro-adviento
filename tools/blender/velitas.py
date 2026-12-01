@@ -469,7 +469,7 @@ else:
     tex = [obj, obj_nar]
     desplegar(tex)
     guardar_blend('velitas')
-    fin = hornear('velitas', tex, 2048, luz=True, ao_dist=0.18, sombra=0.5, tam_luz=1024, muestras_luz=1500, recorte=99.3)
+    fin = hornear('velitas', tex, 2048, luz=True, ao_dist=0.18, sombra=0.5, tam_luz=1024, muestras_luz=1500, tope_luz=1.141)
     poner_final(tex, fin)
     if '_viento' in obj_nar.data.attributes:
         obj_nar.data.attributes.remove(obj_nar.data.attributes['_viento'])

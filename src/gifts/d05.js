@@ -7,7 +7,8 @@
 //   3) La serenata: con cada pareja el cielo se hace de noche. El último recuerdo está detrás del balcón grande
 //      del centro, que se abre con una serenata de guitarra.
 //   4) Todas las ventanas: se encienden en ola, de abajo hacia arriba; en el balcón grande bailan dos siluetas y
-//      cuelga el mensaje. Al final, la casa de la colección en 3D.
+//      cuelga el mensaje. Al final, la casa de la colección en 3D y, como hoy fue "el día que te lo pedí", llega
+//      también el novio (con el anillo en la mano) a esperar a la novia, que llega el día 22.
 // Sin errores contados ni reloj: tras 3 intentos sin pareja, la persiana correcta tiembla un poquito.
 // Secreto: tocar un farol 3 veces lo prende, y llegan luciérnagas.
 
@@ -21,6 +22,9 @@ import F2023 from './fotos/d05-2023.webp';
 import F2024 from './fotos/d05-2024.webp';
 import F2025 from './fotos/d05-2025.webp';
 import F2026 from './fotos/d05-2026.webp';
+import { NOVIOS } from '../data/collection.js';
+
+const NOVIO = NOVIOS.find((d) => d.type === 'groom');
 const PAREJAS = [
   { emoji: '💗', foto: F2022, frase: '2022 · Nuestro primer aniversario' },
   { emoji: '💗', foto: F2023, frase: '2023 · Dos años juntos' },
@@ -212,6 +216,7 @@ export default async function (k) {
   const acts = k.acts(['El atardecer', 'Las parejas', 'La serenata', 'Todas las ventanas']);
   acts.go(0, { barrido: false });
   k.piece.preload();
+  k.piece.preload(k.day, NOVIO);
 
   // ---------- El cielo: sol que se pone, luna que sale, estrellas ----------
   const night = k.el('div', 'd05-night');
@@ -976,6 +981,43 @@ export default async function (k) {
       k.wait(7000).then(resolve);
     });
   } else medal.remove();
+
+  // ---------- Y llega él: el novio, con el anillo en la mano ----------
+  // Se queda en la colección, junto a la casa, mirando la cúpula vacía de la novia.
+  const medal2 = k.el('div', 'd05-medal');
+  Object.assign(medal2.style, { width: `${MD}px`, height: `${MD}px`, left: `${w / 2 - MD / 2}px`, top: medal.style.top || `${Math.max(skyH, h * 0.3)}px` });
+  let groom = null;
+  try {
+    groom = await k.piece.viewer(medal2, { def: NOVIO, auto: 0, pitch: 0.12, distance: 0.82 });
+  } catch (err) {
+    console.warn('Sin visor 3D del novio', err);
+  }
+  if (groom) {
+    if (viewer) {
+      await k.to(medal, { scale: 0, rotation: 12, duration: 0.45, ease: 'back.in(1.6)' });
+      medal.remove();
+    } else k.to(banner, { opacity: 0, y: -10, duration: 0.4 });
+    k.fromTo(medal2, { scale: 0, rotation: 15 }, { scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(1.7)' });
+    k.sfx('reveal');
+    k.haptic('latido');
+    const mc = k.center(medal2);
+    k.fx.emit('chispa', mc.x, mc.y - MD * 0.1, { n: 18, colors: ['#ffd27a', '#fff3c4'], size: 18, spread: 110, up: 40 });
+    tell('Y hoy llegó él, con el anillo en la mano 💍 Tócalo');
+    await new Promise((resolve) => {
+      let touched = false;
+      k.on(medal2, 'pointerdown', (e) => {
+        e.stopPropagation();
+        if (touched) return;
+        touched = true;
+        k.haptic('toque');
+        k.sfx('dance', { gain: 0.8 });
+        k.wait(1300).then(resolve);
+      });
+      k.wait(7000).then(resolve);
+    });
+    tell('Se queda en tu colección esperando a alguien… ya llegará 💐');
+    await k.wait(2600);
+  } else medal2.remove();
 
   // ---------- Recuerdo para el día 24: su fachada de noche con las guirnaldas ----------
   const SW = 300;

@@ -164,6 +164,10 @@ node tools/optimizar-modelos.mjs . casa-balcon                                 #
 
 La luz de faroles, velas y ventanas también viene horneada (en el mapa emisivo), así que se ven prendidas sin gastar luces. Los nodos con nombre (`hora-0`, `copa`, `mecha-0`…) son los que el juego mueve: si se cambian en Blender, hay que conservar esos nombres.
 
+**Mishy** (día 3, `tools/blender/mishy.py`) reemplaza al gatito blanco: atigrada, con pecho y patitas blancas, ojos verdes, su collar con placa y su ratoncito. Las rayas se pintan en la función `pintar`. Al tocarla cierra los ojos, se restriega, saluda con la patita y ronronea.
+
+También están **la novia y el novio** (`tools/blender/novia.py` y `novio.py`, con las partes de personaje en `personajes.py`). Vienen en pose y con articulaciones para animarlos: nodos `cabeza`, `brazo-der` y `brazo-izq` en los dos, y `pierna-izq` en él (el ramo va con el brazo derecho de ella; el anillo, que es el mismo, con el izquierdo de cada uno). En la página son dos piezas extra de la colección (`NOVIOS` en `src/data/collection.js`): comparten un pedestal al frente de la mesa y se mueven por capas con `pose` (ver `weddingFigure` en `src/collection/pieces.js`). Él llega el día 5 y ella el 22, donde bailan en la caja de música.
+
 Cómo se optimizan sin que se note (`tools/optimizar-modelos.mjs`): se quitan triángulos solo hasta donde la forma se aleja 0,05 % del original (0,07–0,1 % en los cactus); el relieve fino que se pierde (puntos del tejido, pelaje, espinas) se "hornea" en el mapa de relieve, y en las cosas brillantes (manillas, bolas, relojes) se dejan más triángulos en los bordes. La textura de color queda en 2048 px WebP y las de relieve y brillo en 1024 px. El arbolito de menta es distinto: su textura viene en miles de pedacitos, así que el color se pasa a los vértices (250 000 triángulos). Para volver a optimizarlos (por ejemplo, si cambias un modelo en `Models/`):
 
 ```bash

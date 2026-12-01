@@ -6,6 +6,7 @@
 //   piecePhoto(día)               foto de la pieza de ese día, sea modelo 3D o pieza hecha en código
 //   pieceSpin(día, { frames })    vistas alrededor de la pieza, para girarla con el dedo
 //   buildDayPiece(día)            la pieza de la colección armada (para el visor 3D en vivo)
+//   buildDayPiece(día, def)       una pieza extra de ese día (los novios: NOVIOS en src/data/collection.js)
 import { COLLECTION } from '../data/collection.js';
 
 const URLS = import.meta.glob('../collection/models/*.glb', { query: '?url', import: 'default', eager: true });
@@ -174,12 +175,12 @@ export function pieceModelName(day) {
   return ONE[def.type] ?? null;
 }
 
-// Baja el código y los modelos que necesita la pieza de un día (sin armarla todavía).
+// Baja el código y los modelos que necesita la pieza de un día, o la pieza `def` (sin armarla todavía).
 const prepared = new Map();
-export function prepareDayPiece(day) {
-  if (prepared.has(day)) return prepared.get(day);
+export function prepareDayPiece(day, def = pieceDef(day)) {
+  const key = def ?? day;
+  if (prepared.has(key)) return prepared.get(key);
   const job = (async () => {
-    const def = pieceDef(day);
     if (!def) throw new Error(`No hay pieza para el día ${day}`);
     const [P, { preloadPieceModels }] = await Promise.all([import('../collection/pieces.js'), import('../collection/pieceModels.js')]);
     const names = P.modelsOf(def);
@@ -190,15 +191,15 @@ export function prepareDayPiece(day) {
     }
     return { def, P };
   })();
-  prepared.set(day, job);
-  job.catch(() => prepared.delete(day));
+  prepared.set(key, job);
+  job.catch(() => prepared.delete(key));
   return job;
 }
 
 // La pieza tal como está en la colección (con sus animaciones y su gesto al tocarla).
 // Devuelve { def, piece: { group, height, update(t, speed), tap(ctx) } }.
-export async function buildDayPiece(day) {
-  const { def, P } = await prepareDayPiece(day);
+export async function buildDayPiece(day, def = pieceDef(day)) {
+  const { P } = await prepareDayPiece(day, def);
   const piece = P.buildPiece(def);
   piece.studio?.(); // aquí la luz es de estudio, no la del cuarto
   return { def, piece };

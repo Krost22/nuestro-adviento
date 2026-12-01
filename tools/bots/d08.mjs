@@ -32,6 +32,12 @@ export default async function (h) {
       await sleep(900);
       await h.shot('lugar');
     }
+    // el primero (la muralla) y el último (la Torre) traen foto de verdad: sale grande en una polaroid
+    if (i === 0 || i === 4) {
+      await h.waitFor('.d08-polaroid', 8000);
+      await sleep(1500);
+      await h.shot(i ? 'foto-luces' : 'foto-muralla');
+    }
     await sleep(3600);
   }
   await h.waitSay(/Pon el pin/, 20000);

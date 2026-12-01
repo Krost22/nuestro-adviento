@@ -4,6 +4,7 @@
 //   const giro = await k.piece.spin(el)          la pieza girando dentro de `el`; se gira con el dedo
 //   const visor = await k.piece.viewer(el)       visor 3D en vivo (para el momento firma): se gira con el
 //                                                dedo y, al tocarla, hace su gesto de la colección
+//                                                ({ def }: otra pieza, como uno de los novios)
 // El visor es un segundo lienzo 3D pequeño: se crea al final del regalo y se libera al cerrarlo.
 // Si el celular no puede con WebGL, devuelve null y el juego usa la foto.
 import { piecePhoto, pieceSpin, buildDayPiece, prepareDayPiece, forgetSpins } from '../model3d.js';
@@ -50,7 +51,7 @@ export function installPiece(k) {
   k.piece = {
     photo: (opts = {}) => piecePhoto(opts.day ?? k.day, opts),
     // Descarga y prepara la pieza antes de que haga falta (para que el visor abra al instante)
-    preload: (day = k.day) => prepareDayPiece(day).catch(() => {}),
+    preload: (day = k.day, def) => prepareDayPiece(day, def).catch(() => {}),
 
     async spin(el, { day = k.day, frames = 24, size = 280, pitch = 0.14, auto = 0.07, model = null } = {}) {
       const { frames: imgs, w, h } = await pieceSpin(day, { frames, size, pitch, model });
@@ -97,8 +98,8 @@ export function installPiece(k) {
       };
     },
 
-    async viewer(el, { day = k.day, auto = 0.3, pitch = 0.2, distance = 1, onTap = null } = {}) {
-      const [THREE, { RoomEnvironment }, built] = await Promise.all([import('three'), import('three/addons/environments/RoomEnvironment.js'), buildDayPiece(day)]);
+    async viewer(el, { day = k.day, def, auto = 0.3, pitch = 0.2, distance = 1, onTap = null } = {}) {
+      const [THREE, { RoomEnvironment }, built] = await Promise.all([import('three'), import('three/addons/environments/RoomEnvironment.js'), buildDayPiece(day, def)]);
       if (!k.alive) return null;
       const { piece } = built;
       const canvas = k.el('canvas', 'g-viewer', el);

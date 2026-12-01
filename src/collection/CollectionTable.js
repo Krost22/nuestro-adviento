@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { COLLECTION } from '../data/collection.js';
+import { COLLECTION, NOVIOS } from '../data/collection.js';
 import { buildPiece } from './pieces.js';
 import { mesh } from '../scene/kit.js';
 import { cachedNumberTag, questionTexture, ginghamTexture } from '../scene/textures.js';
@@ -30,6 +30,17 @@ const HEART_TIP = 2.45; // altura de la punta del corazón de hilo (encima de la
 const HEART_SIZE = 1.0; // ancho del corazón
 const HOLD = 'Jalar el hilo';
 
+// ---------- Los novios ----------
+// Comparten un pedestal en el anillo de afuera, entre la matera (día 4) y la casa del balcón (día 5), y el anillo
+// está girado para que ese pedestal quede justo al frente, mirando a la cámara (las piezas miran hacia afuera, así
+// que a los lados de la mesa se verían de perfil y la casa los taparía). Cada uno tiene su
+// cúpula pequeña: él (día 5) a la derecha y ella (día 22) a la izquierda, para que se tomen de la mano.
+const PAIR_X = 0.26; // qué tan lejos del centro del pedestal está cada uno
+const PAIR_DOME = 0.55; // tamaño de su cúpula comparada con la normal
+const OUTER_R = 3.22; // radio del anillo de afuera (15 pedestales contando el de los novios)
+const NOVIO_WAITING = { look: 1, lean: 0.5, hold: 0 }; // él solo, mirando hacia la cúpula de ella
+const NOVIOS_TOGETHER = { look: 0.25, lean: 1, hold: 1 }; // juntos, de la mano
+
 let domeGeo;
 let qTex;
 let pedestalGeo;
@@ -37,7 +48,9 @@ let pedestalMatCache;
 const pedestalMat = () => (pedestalMatCache ??= new THREE.MeshPhysicalMaterial({ color: '#fbf1ec', roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 }));
 
 class Slot {
-  constructor(def, position, rotationY) {
+  // x: corrido a un lado del pedestal · pedestal: si dibuja su pedestal (los novios comparten uno)
+  // size: tamaño de la cúpula, el signo de pregunta, el aro de luz y la zona para tocar
+  constructor(def, position, rotationY, { x = 0, pedestal = true, size = 1 } = {}) {
     this.def = def;
     this.day = def.day;
     this.state = 'locked';
@@ -52,11 +65,13 @@ class Slot {
       [[0, 0], [0.53, 0], [0.56, 0.02], [0.56, 0.075], [0.53, 0.1], [0.5, 0.105], [0, 0.105]].map(([r, y]) => new THREE.Vector2(r, y)),
       64
     );
-    this.group.add(mesh(pedestalGeo, pedestalMat(), { receive: true }));
-    this.group.add(mesh(new THREE.TorusGeometry(0.53, 0.016, 8, 64), goldMaterial(), { pos: [0, 0.1, 0], rot: [Math.PI / 2, 0, 0], cast: false }));
-    // Moneda con el número, al frente del pedestal
+    if (pedestal) {
+      this.group.add(mesh(pedestalGeo, pedestalMat(), { receive: true }));
+      this.group.add(mesh(new THREE.TorusGeometry(0.53, 0.016, 8, 64), goldMaterial(), { pos: [0, 0.1, 0], rot: [Math.PI / 2, 0, 0], cast: false }));
+    }
+    // Moneda con el número, al frente del pedestal (o al frente de su mitad, si lo comparte)
     const coinFace = new THREE.MeshPhysicalMaterial({ map: cachedNumberTag(def.day), roughness: 0.45, clearcoat: 0.6 });
-    const coin = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.016, 40), [goldMaterial(), coinFace, goldMaterial()], { pos: [0, 0.112, 0.4], cast: false });
+    const coin = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.016, 40), [goldMaterial(), coinFace, goldMaterial()], { pos: [x * 0.8, 0.112, x ? 0.37 : 0.4], cast: false });
     coin.rotation.y = Math.PI / 2;
     this.group.add(coin);
 
@@ -66,7 +81,11 @@ class Slot {
     this.domeMat.emissive = new THREE.Color('#ff6fae');
     this.domeMat.emissiveIntensity = 0;
     this.dome = new THREE.Group();
-    this.dome.position.y = 0.1;
+    this.dome.position.set(x, 0.1, 0);
+    this.dome.scale.setScalar(size);
+    this.size = size;
+    this.qY = 0.1 + 0.4 * size; // altura del signo de pregunta
+    this.qS = 0.38 * size;
     const glassDome = mesh(domeGeo, this.domeMat, { scale: [1, 1.7, 1], cast: false });
     const knob = mesh(new THREE.SphereGeometry(0.05, 16, 12), goldMaterial(), { pos: [0, 0.8, 0], cast: false });
     const rim = mesh(new THREE.TorusGeometry(0.46, 0.014, 8, 64), goldMaterial(), { rot: [Math.PI / 2, 0, 0], cast: false });
@@ -78,29 +97,29 @@ class Slot {
       new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({ map: qTex, color: new THREE.Color(1.3, 1.1, 1.2), alphaTest: 0.35, side: THREE.DoubleSide })
     );
-    this.question.scale.setScalar(0.38);
-    this.question.position.y = 0.5;
+    this.question.scale.setScalar(this.qS);
+    this.question.position.set(x, this.qY, 0);
     this.group.add(this.question);
 
     // La pieza
     this.piece = buildPiece(def);
     this.pieceRoot = new THREE.Group();
-    this.pieceRoot.position.y = 0.1;
+    this.pieceRoot.position.set(x, 0.1, 0);
     this.pieceRoot.add(this.piece.group);
     this.group.add(this.pieceRoot);
 
     // Aro de luz para la animación final
     this.ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.56, 0.035, 8, 40),
+      new THREE.TorusGeometry(0.56 * size, 0.035, 8, 40),
       new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, 0.85, 1.3), transparent: true, opacity: 0, depthWrite: false })
     );
     this.ring.rotation.x = Math.PI / 2;
-    this.ring.position.y = 0.11;
+    this.ring.position.set(x, 0.11, 0);
     this.group.add(this.ring);
 
     // Zona invisible para tocar
-    this.hit = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.6, 12), new THREE.MeshBasicMaterial());
-    this.hit.position.y = 0.8;
+    this.hit = new THREE.Mesh(new THREE.CylinderGeometry(0.55 * size, 0.55 * size, 1.6, 12), new THREE.MeshBasicMaterial());
+    this.hit.position.set(x, 0.8, 0);
     this.hit.visible = false;
     this.hit.userData.slot = this;
     this.group.add(this.hit);
@@ -117,8 +136,8 @@ class Slot {
     this.dome.visible = !shown;
     this.question.visible = !shown;
     this.dome.position.y = 0.1;
-    this.dome.scale.setScalar(1);
-    this.question.scale.setScalar(0.38);
+    this.dome.scale.setScalar(this.size);
+    this.question.scale.setScalar(this.qS);
     this.pieceRoot.visible = shown;
     this.pieceRoot.scale.setScalar(shown ? 1 : 0.001);
   }
@@ -126,10 +145,10 @@ class Slot {
   update(t, speed) {
     if (this.state === 'pending') {
       this.domeMat.emissiveIntensity = 0.35 + 0.35 * Math.sin(t * 4 + this.day) + this.glow;
-      this.question.position.y = 0.5 + Math.sin(t * 3 + this.day) * 0.05 + this.qHop;
+      this.question.position.y = this.qY + Math.sin(t * 3 + this.day) * 0.05 + this.qHop;
     } else if (this.state === 'locked') {
       this.domeMat.emissiveIntensity = this.glow;
-      this.question.position.y = 0.5 + Math.sin(t * 1.5 + this.day) * 0.03 + this.qHop;
+      this.question.position.y = this.qY + Math.sin(t * 1.5 + this.day) * 0.03 + this.qHop;
     }
     if (this.pieceRoot.visible) {
       for (const m of this.piece.lights) m.emissiveIntensity = m.userData.base;
@@ -184,7 +203,8 @@ export class CollectionTable {
     this.platform.add(mesh(new THREE.TorusGeometry(4.1, 0.03, 8, 160), goldMaterial(), { pos: [0, 0.03, 0], rot: [Math.PI / 2, 0, 0], cast: false }));
     this.platform.add(mesh(new THREE.TorusGeometry(2.52, 0.02, 6, 120), goldMaterial(), { pos: [0, PLATFORM_TOP + 0.004, 0], rot: [Math.PI / 2, 0, 0], cast: false }));
 
-    // Posiciones: los dos muñecos al centro, 14 piezas en el anillo de afuera y 8 en el de adentro.
+    // Posiciones: los dos muñecos al centro, 14 piezas y el pedestal de los novios en el anillo de afuera
+    // y 8 piezas en el de adentro.
     const forward = new THREE.Vector3(Math.sin(FACING), 0, Math.cos(FACING));
     const right = new THREE.Vector3(Math.cos(FACING), 0, -Math.sin(FACING));
     this.F = forward;
@@ -192,16 +212,22 @@ export class CollectionTable {
     const outer = COLLECTION.filter((d) => d.day >= 2 && d.day <= 15);
     const inner = COLLECTION.filter((d) => d.day >= 16 && d.day <= 23);
     this.slots = [];
-    const place = (def, pos, rot) => {
-      const slot = new Slot(def, pos.setY(PLATFORM_TOP), rot);
+    const place = (def, pos, rot, options) => {
+      const slot = new Slot(def, pos.setY(PLATFORM_TOP), rot, options);
       slot.group.scale.setScalar(SLOT_SCALE);
       this.platform.add(slot.group);
       this.slots.push(slot);
       return slot;
     };
+    const PAIR = 'novios';
+    const front = outer.findIndex((d) => d.day === 5);
+    outer.splice(front, 0, PAIR);
     outer.forEach((def, i) => {
-      const a = FACING + (i / outer.length) * Math.PI * 2;
-      place(def, new THREE.Vector3(Math.sin(a) * 3.15, 0, Math.cos(a) * 3.15), a);
+      const a = FACING + ((i - front) / outer.length) * Math.PI * 2;
+      const pos = new THREE.Vector3(Math.sin(a) * OUTER_R, 0, Math.cos(a) * OUTER_R);
+      if (def !== PAIR) place(def, pos, a);
+      // [0] = el novio (a la derecha, con el pedestal) · [1] = la novia (a la izquierda)
+      else this.novios = NOVIOS.map((d, k) => place(d, pos.clone(), a, { x: k ? -PAIR_X : PAIR_X, pedestal: !k, size: PAIR_DOME }));
     });
     inner.forEach((def, i) => {
       const a = FACING + Math.PI / inner.length + (i / inner.length) * Math.PI * 2;
@@ -564,9 +590,73 @@ export class CollectionTable {
       .call(() => (red.piece.turn(0, 0.6), purple.piece.turn(0, 0.6)), null, '+=1.8');
   }
 
+  // ---------- Los novios ----------
+  // Cómo se paran según quién ha llegado: él solo mira hacia la cúpula de ella; juntos, se toman de la mano.
+  #poseNovios() {
+    const [groom, bride] = this.novios;
+    const gp = groom.piece.pose;
+    const bp = bride.piece.pose;
+    if (!gp || !bp) return;
+    gsap.killTweensOf([gp, bp]);
+    const both = groom.state === 'shown' && bride.state === 'shown';
+    const rest = { look: 0, hold: 0, lean: 0 };
+    Object.assign(gp, both ? NOVIOS_TOGETHER : groom.state === 'shown' ? NOVIO_WAITING : rest);
+    Object.assign(bp, both ? NOVIOS_TOGETHER : rest);
+  }
+
+  // Al aparecer uno de los dos (después de que sube su cúpula)
+  #noviosArrive(slot) {
+    const [groom, bride] = this.novios;
+    const gp = groom.piece.pose;
+    const bp = bride.piece.pose;
+    if (!gp || !bp) return;
+    const other = slot === groom ? bride : groom;
+    if (other.state !== 'shown') {
+      // Él llega solo y se queda mirando la cúpula de ella: alguien va a llegar
+      if (slot === groom) {
+        gsap.to(gp, { ...NOVIO_WAITING, duration: 0.9, delay: 1.3, ease: 'power2.inOut' });
+        gsap.delayedCall(2.1, () => bride.state !== 'shown' && this.#domeHope(bride, 0.7));
+      }
+      return;
+    }
+    // Llega el que faltaba: se voltean a mirarse, se toman de la mano y ladean la cabeza
+    gsap
+      .timeline({ delay: 1.3 })
+      .to([gp, bp], { look: 1, lean: 0.4, hold: 0, duration: 0.6, ease: 'power2.inOut' })
+      .call(() => this.#cue('hello', { slot: bride }))
+      .to([gp, bp], { hold: 1, duration: 0.7, ease: 'power2.inOut' }, '+=0.25')
+      .call(() => {
+        this.#sparkle(groom.group.localToWorld(new THREE.Vector3(0, 0.45, 0.12)), '#ffd27a', 22, 0.6);
+        this.#cue('tie', { slot: bride });
+      })
+      .to([gp, bp], { look: NOVIOS_TOGETHER.look, lean: 1, duration: 0.9, ease: 'power2.inOut' }, '+=0.3');
+  }
+
+  // Al tocar a uno de los novios: su pareja reacciona (o, si ella aún no llega, su cúpula brilla).
+  #noviosTap(slot) {
+    const [groom, bride] = this.novios;
+    const other = slot === groom ? bride : groom;
+    const op = other.piece.pose;
+    if (other.state !== 'shown') {
+      if (slot === groom) gsap.delayedCall(0.5, () => this.#domeHope(bride, 0.8));
+      return;
+    }
+    if (!op) return;
+    gsap.killTweensOf(op, 'lean,bounce');
+    gsap
+      .timeline({ delay: 0.45 })
+      .to(op, { lean: 1.6, bounce: 0.05, duration: 0.25, ease: 'power2.out' })
+      .to(op, { bounce: 0, duration: 0.3, ease: 'bounce.out' })
+      .to(op, { lean: 1, duration: 0.7, ease: 'power2.inOut' }, '+=0.5');
+  }
+
   // Al tocar a uno de los muñecos: jala el hilo, una ola lo recorre y el otro se voltea a saludar.
-  // Devuelve true si el toque era de un muñeco.
+  // Devuelve true si el toque era de un muñeco (los novios hacen su gesto normal: devuelve false).
   tapSlot(slot) {
+    if (this.novios.includes(slot)) {
+      if (!this.finalePlaying) this.#noviosTap(slot);
+      return false;
+    }
     if (!this.dolls.includes(slot)) return false;
     if (this.finalePlaying) return true;
     const [red, purple] = this.dolls;
@@ -644,6 +734,7 @@ export class CollectionTable {
     this.thread.uniforms.uGlow.value = this.together ? 0.14 : 0.08;
     this.#placeDolls(this.together);
     this.#updateLabels();
+    this.#poseNovios();
   }
 
   get pendingDays() {
@@ -664,6 +755,7 @@ export class CollectionTable {
       last = slot.reveal();
       if (slot === this.dolls[0]) this.#growThread();
       else if (slot === this.dolls[1]) this.#tieThread();
+      else if (this.novios.includes(slot)) this.#noviosArrive(slot);
       setTimeout(() => {
         this.confetti.burst(this.slotWorld(slot), { amount: quick ? 0.08 : 0.25, speed: 3.2, spread: 1.0 });
         // La pieza aparece dentro de un remolino de chispas, con una onda de luz en la base.

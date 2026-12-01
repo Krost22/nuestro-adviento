@@ -44,6 +44,9 @@ const MODELS = [
   { out: 'velitas', blender: true, color: 2048, detail: 2048, luz: 1024 },
   { out: 'torre-reloj', blender: true, color: 2048, detail: 2048, luz: 2048 },
   { out: 'casa-balcon', blender: true, color: 2048, detail: 2048, luz: 2048 },
+  { out: 'novia', blender: true, color: 2048, detail: 2048 },
+  { out: 'novio', blender: true, color: 2048, detail: 2048 },
+  { out: 'mishy', blender: true, color: 2048, detail: 2048 },
 ];
 
 const project = process.argv[2];
@@ -304,7 +307,7 @@ async function deBlender(def, file) {
   root.listMeshes().forEach((m) => m.setName('')); // en el juego cada cosa se busca por el nombre de su nodo
   for (const m of root.listMaterials()) {
     const color = m.getBaseColorTexture();
-    if (!color) continue;
+    if (!color || m.getAlphaMode() !== 'OPAQUE') continue; // el velo de la novia usa la transparencia de su textura
     const orm = m.getMetallicRoughnessTexture();
     if (orm) m.setOcclusionTexture(orm); // la sombra de contacto viaja en el rojo
     const { mask, W, H } = await holes(color.getImage());

@@ -1,5 +1,5 @@
 // La colección de la segunda mesa: cada regalo abierto desbloquea la pieza de ese día.
-// TODO lo que dice "provisional" se cambia por lo que vayamos decidiendo juntos.
+// Las frases de `message` se pueden cambiar cuando quieras: dime el día y la frase nueva.
 //
 // - `type`: qué modelo se construye (ver src/collection/pieces.js).
 // - `options`: colores o variantes del modelo.
@@ -10,33 +10,41 @@
 //   bracelets (manillas), loveBottle (botella con foto), flowerBear (oso flor), candyCottage (casita de dulce),
 //   mintTree (arbolito de menta), giftPile (regalos), smileCactus (matera con carita), initialsCactus
 //   (matera E ♥ V), coupleWatches (relojes), knitKirby (Kirby) y groguPlush (Grogu).
-//   Las modeladas en Blender (tools/blender) son: house con balcón, palm, candles y clockTower.
+//   Las modeladas en Blender (tools/blender) son: house con balcón, palm, candles, clockTower y Mishy (cat con `model`).
 //   Para cambiarlas de día, basta mover su línea a otro `day`.
 // - Las piezas de formas simples que salieron para darles campo (lamp, bench, lighthouse, ferrisWheel,
 //   carousel) siguen en pieces.js: se pueden volver a usar poniendo su `type` en cualquier día.
 export const COLLECTION = [
-  { day: 1, type: 'yarnDoll', options: { model: 'rojo', color: '#ec3a30', sheen: '#ffb0a0', crown: false, eyeTilt: 0.38, eyeRound: 0.5 }, name: 'Tu muñequito rojo', message: 'Provisional: escribe aquí la historia de este muñeco ❤️' },
-  { day: 2, type: 'nameBaubles', name: 'Bolas con nombres', message: 'Provisional' },
-  { day: 3, type: 'cat', options: { color: '#fbf6f0', spots: '#e8a87c' }, name: 'Gatito blanco', message: 'Provisional' },
-  { day: 4, type: 'smileCactus', name: 'Matera sonriente', message: 'Provisional' },
-  { day: 5, type: 'house', options: { color: '#f4cf6a', roof: '#a8473a', balcony: true }, name: 'Casa con balcón', message: 'Provisional' },
-  { day: 6, type: 'palm', name: 'Palmera', message: 'Provisional' },
-  { day: 7, type: 'candles', name: 'Velitas', message: 'Provisional: Noche de las Velitas 🕯️' },
-  { day: 8, type: 'clockTower', name: 'Torre del Reloj', message: 'Provisional' },
-  { day: 9, type: 'cat', options: { color: '#f0a24e', spots: '#fbe3c4' }, name: 'Gatito naranja', message: 'Provisional' },
-  { day: 10, type: 'bracelets', options: { model: 'manillas-yin-yang', cushion: '#e9b7c6', gesture: 'spin' }, name: 'Manillas yin‑yang', message: 'Provisional' },
-  { day: 11, type: 'arcade', name: 'Maquinita arcade', message: 'Provisional 🕹️' },
-  { day: 12, type: 'loveBottle', name: 'Amor en una botella', message: 'Provisional' },
-  { day: 13, type: 'coupleWatches', name: 'Relojes de pareja', message: 'Provisional' },
-  { day: 14, type: 'initialsCactus', name: 'Cactus E ♥ V', message: 'Provisional' },
-  { day: 15, type: 'knitKirby', name: 'Kirby tejido', message: 'Provisional 🕹️' },
-  { day: 16, type: 'nativity', name: 'Pesebre', message: 'Provisional: empieza la Novena 🌟' },
-  { day: 17, type: 'flowerBear', name: 'Oso flor', message: 'Provisional' },
-  { day: 18, type: 'candyCottage', name: 'Casita de dulce', message: 'Provisional' },
-  { day: 19, type: 'mintTree', name: 'Arbolito de menta', message: 'Provisional' },
-  { day: 20, type: 'cat', options: { color: '#4a4550', spots: '#f2f2f2' }, name: 'Gatito negro', message: 'Provisional' },
-  { day: 21, type: 'groguPlush', name: 'Grogu de peluche', message: 'Provisional' },
-  { day: 22, type: 'bracelets', options: { model: 'manillas-corazon', cushion: '#f6e7dc', gesture: 'beat' }, name: 'Manillas de corazón', message: 'Provisional' },
-  { day: 23, type: 'giftPile', name: 'Regalitos', message: 'Provisional' },
-  { day: 24, type: 'yarnDoll', options: { model: 'lila', color: '#b39ce6', sheen: '#e6dcff', crown: true, eyeTilt: 0.22, eyeRound: 0.62 }, name: 'Mi muñequito morado', message: 'Provisional: escribe aquí la historia de este muñeco 💜' },
+  { day: 1, type: 'yarnDoll', options: { model: 'rojo', color: '#ec3a30', sheen: '#ffb0a0', crown: false, eyeTilt: 0.38, eyeRound: 0.5 }, name: 'Tu muñequito rojo', message: 'Espera a su pareja hasta el día 24 ❤️' },
+  { day: 2, type: 'nameBaubles', name: 'Bolas con nombres', message: 'Vale por consentirte cada día 🎄' },
+  { day: 3, type: 'cat', options: { model: 'mishy', color: '#a08c70', spots: '#fbf7f1' }, name: 'Mishy', message: 'Vino a cuidar la colección 🐾' },
+  { day: 4, type: 'smileCactus', name: 'Matera sonriente', message: 'Ni mucho ni poquito: con cariño 🌵' },
+  { day: 5, type: 'house', options: { color: '#f4cf6a', roof: '#a8473a', balcony: true }, name: 'Casa con balcón', message: 'Te quiero en todas nuestras ventanas 🏠' },
+  { day: 6, type: 'palm', name: 'Palmera', message: 'Tú, yo y el mar · 20·07·26 🌴' },
+  { day: 7, type: 'candles', name: 'Velitas', message: 'Noche de las Velitas: diez deseos encendidos 🕯️' },
+  { day: 8, type: 'clockTower', name: 'Torre del Reloj', message: 'Donde siempre vamos a ver las luces del centro ✨' },
+  { day: 9, type: 'cat', options: { color: '#f0a24e', spots: '#fbe3c4' }, name: 'Gatito naranja', message: 'El gigante de la lluvia de gatitos 🧡' },
+  { day: 10, type: 'bracelets', options: { model: 'manillas-yin-yang', cushion: '#e9b7c6', gesture: 'spin' }, name: 'Manillas yin‑yang', message: 'Al ritmo de nuestra canción 🤍🖤' },
+  { day: 11, type: 'arcade', name: 'Maquinita arcade', message: '¿Quién quiere más al otro? Empate, siempre 🕹️' },
+  { day: 12, type: 'loveBottle', name: 'Amor en una botella', message: 'Cruzó el mar hasta llegar a tu orilla 🌊' },
+  { day: 13, type: 'coupleWatches', name: 'Relojes de pareja', message: 'Contando nuestro tiempo juntos ⌚' },
+  { day: 14, type: 'initialsCactus', name: 'Cactus E ♥ V', message: 'Hasta las estrellas dicen E ♥ V ✨' },
+  { day: 15, type: 'knitKirby', name: 'Kirby tejido', message: 'Nuestra aventura pixel 🎮' },
+  { day: 16, type: 'nativity', name: 'Pesebre', message: 'Empieza la Novena 🌟' },
+  { day: 17, type: 'flowerBear', name: 'Oso flor', message: 'Me quiere… ¡mucho! 🌼' },
+  { day: 18, type: 'candyCottage', name: 'Casita de dulce', message: 'Glaseado, gomitas y las ventanas encendidas 🍬' },
+  { day: 19, type: 'mintTree', name: 'Arbolito de menta', message: 'Tres palabras colgadas de sus ramas 🌿' },
+  { day: 20, type: 'cat', options: { color: '#4a4550', spots: '#f2f2f2' }, name: 'Gatito negro', message: 'El modelo del fotomatón gatuno 🐾' },
+  { day: 21, type: 'groguPlush', name: 'Grogu de peluche', message: 'Un abrazo que no se enfría 💚' },
+  { day: 22, type: 'bracelets', options: { model: 'manillas-corazon', cushion: '#f6e7dc', gesture: 'beat' }, name: 'Manillas de corazón', message: 'Dos bailarines, una canción y un corazón 💖' },
+  { day: 23, type: 'giftPile', name: 'Regalitos', message: 'Tres vales para cobrar cuando quieras 🎁' },
+  { day: 24, type: 'yarnDoll', options: { model: 'lila', color: '#b39ce6', sheen: '#e6dcff', crown: true, eyeTilt: 0.22, eyeRound: 0.62 }, name: 'Mi muñequito morado', message: 'Por fin junto al rojo, como nosotros 💜' },
+];
+
+// Los novios (modelos de Blender: tools/blender/novio.py y novia.py). Son dos piezas extra que comparten un pedestal,
+// junto a la casa del balcón, y cada uno llega su día: él el 5 (el juego de «el día que te lo pedí», con el anillo
+// en la mano) y ella el 22 (la caja de música, donde bailan juntos). Mientras ella no llega, él mira hacia su cúpula.
+export const NOVIOS = [
+  { day: 5, type: 'groom', name: 'El novio', message: 'El que te lo pidió un 27 de agosto 💍' },
+  { day: 22, type: 'bride', name: 'La novia', message: 'La que dijo que sí 💐' },
 ];

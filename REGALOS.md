@@ -40,9 +40,9 @@ Tamaño: S = sencillo · M = medio · L = grande. Así quedaron los juegos despu
 |---|---|---|---|---|---|---|
 | 1 | El hilo rojo | 💌 Mensaje | jalar | Muñequito rojo | S | 🛠️ |
 | 2 | Tres bolas de la suerte | 🎁 Sorpresa | raspar | Bolas con nombres | M | 🛠️ |
-| 3 | El gatito saboteador | 🎮 Juego | arrastrar | Gatito blanco | M | 🛠️ |
+| 3 | El gatito saboteador | 🎮 Juego | arrastrar | Mishy | M | 🛠️ |
 | 4 | Ni mucho ni poquito | ✨ Experiencia | inclinar | Matera sonriente | S | 🛠️ |
-| 5 | Balcones de memoria | 🎮 Juego | tocar | Casa con balcón | M | 🛠️ |
+| 5 | Balcones de memoria | 🎮 Juego | tocar | Casa con balcón y el novio | M | 🛠️ |
 | 6 | Polaroid al sol | 📸 Recuerdo | agitar | Palmera | S | 🛠️ |
 | 7 | Lleva la llama | 🕯️ Tradición | trazar | Velitas | M | 🛠️ |
 | 8 | ¿Dónde fue? | 📸 Recuerdo | tocar | Torre del Reloj | L | 🛠️ |
@@ -59,7 +59,7 @@ Tamaño: S = sencillo · M = medio · L = grande. Así quedaron los juegos despu
 | 19 | Palabra de menta | 🎮 Juego | tocar | Arbolito de menta | M | 🛠️ |
 | 20 | Fotomatón gatuno | 🎨 Crear | cámara | Gatito negro | L | 🛠️ |
 | 21 | Abrázalo | 💌 Mensaje | mantener | Grogu de peluche | S | 🛠️ |
-| 22 | Dale cuerda | 🎵 Música | girar | Manillas de corazón | M | 🛠️ |
+| 22 | Dale cuerda | 🎵 Música | girar | Manillas de corazón y la novia | M | 🛠️ |
 | 23 | ¿Dónde quedó el corazón? | 🎁 Sorpresa | tocar y rasgar | Regalitos | M | 🛠️ |
 | 24 | Sigue el hilo rojo | 💌 Mensaje | trazar | Muñequito morado | L | 🛠️ |
 
@@ -112,9 +112,9 @@ En total: 6 juegos, 3 experiencias, 3 recuerdos, 3 mensajes, 3 sorpresas, 2 de c
   Secreto: dos toques rápidos a la moneda la lanzan al aire. El detalle está en [PLAN-AAA.md](PLAN-AAA.md#día-2--tres-bolas-de-la-suerte).
 
 ### 3 · El gatito regó nuestra foto
-**🎮 Juego · arrastrar · M** · Pieza: gatito blanco
+**🎮 Juego · arrastrar · M** · Pieza: Mishy
 
-- **Cómo es:** una foto de ustedes en un marco. Entra corriendo el gatito blanco, la tumba y las piezas se riegan. Ella arrastra cada pieza a su lugar; cuando está cerca, encaja sola.
+- **Cómo es:** una foto de ustedes en un marco. Entra corriendo Mishy, la tumba y las piezas se riegan. Ella arrastra cada pieza a su lugar; cuando está cerca, encaja sola.
 - **Al final:** la foto completa cobra vida (se acerca despacio y brilla), y el gatito vuelve y se acuesta encima.
 - **Preparar:** ✅ lista: ustedes dos en crochet con el helado (`Puzzle Images/crochet con helado.jpg`, en el juego como `src/gifts/fotos/d03-rompecabezas.webp`).
 - **En celular:** 12 piezas grandes (3 × 4) que no hay que girar, porque con el dedo es incómodo. Las piezas sueltas esperan abajo, al alcance del pulgar.
@@ -155,6 +155,7 @@ En total: 6 juegos, 3 experiencias, 3 recuerdos, 3 mensajes, 3 sorpresas, 2 de c
 - **En celular:** cuadrícula de 3 × 4 con balcones de 80 px o más. Sin reloj ni presión.
 - **Pista:** «¿Qué tan buena es tu memoria? 🃏»
 - **Versión AAA (26 nov):** tres casas de Cartagena (la rosada, la amarilla de la colección y la lila). Las persianas se abren en 3D; cada pareja (foto y frase) se junta en una postal, tiende una guirnalda y hace crecer la buganvilla, y el cielo pasa del atardecer a la noche. El último recuerdo está detrás del balcón grande, que se abre con una serenata de guitarra; después las ventanas se encienden en ola y ustedes bailan en el balcón. Al final, la casa 3D. Pista sola tras 3 intentos sin pareja. Secreto: tocar un farol 3 veces (luciérnagas). Detalle en [PLAN-AAA.md](PLAN-AAA.md#día-5--balcones-de-memoria).
+- **El novio (1 dic):** después de la casa llega el novio en 3D, con el anillo en la mano (hoy fue «el día que te lo pedí»). Queda en la colección en un pedestal al frente, entre la matera y la casa, mirando la cúpula vacía de la novia, que llega el día 22.
 
 ### 6 · Polaroid de playa
 **📸 Recuerdo · agitar · S** · Pieza: palmera
@@ -317,6 +318,7 @@ En total: 6 juegos, 3 experiencias, 3 recuerdos, 3 mensajes, 3 sorpresas, 2 de c
 - **Preparar:** la melodía: un villancico tradicional o una propia. Si es una canción con derechos, mejor dejarla para el día 10.
 - **En celular:** sirve girar en círculos en cualquier parte cerca de la manivela. La melodía la toca el motor de sonido, sin descargar audio.
 - **Pista:** «Mañana hay que darle cuerda a algo 🎠»
+- **Versión con los novios (1 dic):** la caja de música es 3D (lacada, con molduras doradas, la tapa abierta con su espejo y, en la vitrina del frente, el cilindro con púas que pellizca el peine). En la base giratoria espera el novio junto a una cúpula vacía; con la primera vuelta de la manivela la cúpula sube y llega la novia. Bailan: lento cabecean dormidos, rápido se marean, y al ritmo justo él da pataditas y ella alza el ramo. Al final se juntan al frente, se toman de la mano y sus corazones se unen. La novia queda en la colección junto a él. Si no hay 3D, bailan dos figuritas planas.
 
 ### 23 · Desenvuelve los regalitos
 **🎁 Sorpresa · jalar y rasgar · M** · Pieza: regalitos

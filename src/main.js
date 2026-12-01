@@ -11,7 +11,7 @@ import { fxTime } from './fx/atlas.js';
 import { CollectionTable, COLLECTION_CENTER } from './collection/CollectionTable.js';
 import { createCalendar } from './calendar/calendar.js';
 import { dayData } from './data/days.js';
-import { COLLECTION } from './data/collection.js';
+import { COLLECTION, NOVIOS } from './data/collection.js';
 import { createHud } from './ui/hud.js';
 import { createDebug } from './ui/debug.js';
 import { createPlayer } from './ui/player.js';
@@ -52,6 +52,8 @@ const PIECE_SOUNDS = {
   coupleWatches: 'heartSend',
   knitKirby: 'inflate',
   groguPlush: 'levitate',
+  groom: 'dance',
+  bride: 'blossom',
 };
 // Las manillas suenan distinto según su gesto.
 const soundOf = (def) => (def.type === 'bracelets' ? (def.options?.gesture === 'spin' ? 'charm' : 'heartbeat') : PIECE_SOUNDS[def.type] ?? 'boop');
@@ -112,7 +114,7 @@ async function main() {
   await step(0.06, 'Buscando la fecha');
   const [calendar] = await Promise.all([createCalendar(), loadFonts()]);
   // Modelos 3D de las piezas que pueden aparecer hoy (los de días que no han llegado no se descargan).
-  const piecesReady = preloadPieceModels(COLLECTION.filter((d) => d.day <= calendar.currentDay || calendar.opened.has(d.day)).flatMap(modelsOf));
+  const piecesReady = preloadPieceModels([...COLLECTION, ...NOVIOS].filter((d) => d.day <= calendar.currentDay || calendar.opened.has(d.day)).flatMap(modelsOf));
 
   await step(0.18, 'Encendiendo las luces');
   const stage = await createStage(document.getElementById('app'));

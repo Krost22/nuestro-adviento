@@ -820,6 +820,7 @@ Cada día sigue la misma plantilla:
 
 - **Significa:** el cuidado constante hace bailar lo nuestro.
 - **Hoy:** caja de música plana, manivela, el ritmo justo y los bailarines. Le falta ver el mecanismo, la pieza y un final que se pueda disfrutar.
+- **Estado (1 de diciembre):** la caja ya es 3D, con el mecanismo visible (el cilindro con púas pellizca el peine) y los bailarines son la novia y el novio de la colección: él espera desde el día 5, ella llega con la primera vuelta y al final se toman de la mano. Faltan el trinquete, la cuerda que se tensa y la caja tocando sola.
 - **Los cuatro actos:**
   1. *Presenta.* Una caja de madera y bronce con cúpula de vidrio. La manivela tiene trinquete: suena un clic por diente.
   2. *Desarrolla.* Se ve el cilindro con púas pellizcando el peine, así que la nota que suena también se ve. La cuerda se tensa en un indicador.

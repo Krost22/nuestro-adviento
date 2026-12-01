@@ -5,7 +5,7 @@ const loaders = import.meta.glob('./d*.js');
 export const GAMES = [
   { day: 1, emoji: '💌', title: 'El hilo rojo', gesture: 'jalar', piece: 'Muñequito rojo', size: 'S', color: '#c23a4a', idea: 'Cuatro actos: el moño que cruje, el hilo que suena, la carta con pluma y su muñeco 3D con el hilo amarrado.' },
   { day: 2, emoji: '🪙', title: 'Tres bolas de la suerte', gesture: 'raspar', piece: 'Bolas con nombres', size: 'M', color: '#9aa3b5', idea: 'Boleto de dos caras: bolas que se mecen, lluvia de monedas, vale, virutas, sello y las bolas 3D para leer los nombres.' },
-  { day: 3, emoji: '🐈', title: 'El gatito saboteador', gesture: 'arrastrar', piece: 'Gatito blanco', size: 'M', color: '#d9c7b8', idea: 'Arma la foto (de sepia a color) mientras el gatito hace travesuras; al final, el gatito 3D de la colección.' },
+  { day: 3, emoji: '🐈', title: 'El gatito saboteador', gesture: 'arrastrar', piece: 'Mishy', size: 'M', color: '#d9c7b8', idea: 'Arma la foto (de sepia a color) mientras el gatito hace travesuras; al final, el gatito 3D de la colección.' },
   { day: 4, emoji: '💧', title: 'Ni mucho ni poquito', gesture: 'inclinar', piece: 'Matera sonriente', size: 'S', color: '#e08a5a', idea: 'Riega sin pasarte: el sol seca, llega una mariposa y la matera florece; al final, en 3D y con cosquillas.' },
   { day: 5, emoji: '🏠', title: 'Balcones de memoria', gesture: 'tocar', piece: 'Casa con balcón', size: 'M', color: '#e8b84a', idea: 'Calle de Cartagena: parejas tras persianas 3D, guirnaldas, la noche que cae, serenata y la casa 3D.' },
   { day: 6, emoji: '📸', title: 'Polaroid al sol', gesture: 'agitar', piece: 'Palmera', size: 'S', color: '#3fb3c9', idea: 'Cámara con obturador, revelado por etapas, la palmera 3D que suelta cocos y la nota de atrás.' },
@@ -24,7 +24,7 @@ export const GAMES = [
   { day: 19, emoji: '🔤', title: 'Palabra de menta', gesture: 'tocar', piece: 'Arbolito de menta', size: 'M', color: '#3ccf9f', idea: 'Adivina 3 palabras de ustedes en 6 intentos, con teclado de caramelos.' },
   { day: 20, emoji: '🐾', title: 'Fotomatón gatuno', gesture: 'cámara', piece: 'Gatito negro', size: 'L', color: '#4a4550', idea: 'Cámara con orejitas y bigotes que ella acomoda, y cuenta 3, 2, 1.' },
   { day: 21, emoji: '🧸', title: 'Abrázalo', gesture: 'mantener', piece: 'Peluche', size: 'S', color: '#8fbf7a', idea: 'Mientras lo abraza con el pulgar, suena tu voz; si suelta, hace pucheros.' },
-  { day: 22, emoji: '🎠', title: 'Dale cuerda', gesture: 'girar', piece: 'Manillas de corazón', size: 'M', color: '#d97aa0', idea: 'Gira la manivela al ritmo justo para que la pareja baile.' },
+  { day: 22, emoji: '🎠', title: 'Dale cuerda', gesture: 'girar', piece: 'Manillas de corazón y la novia', size: 'M', color: '#d97aa0', idea: 'Gira la manivela: llega la novia y, al ritmo justo, los novios bailan.' },
   { day: 23, emoji: '🎁', title: '¿Dónde quedó el corazón?', gesture: 'tocar y rasgar', piece: 'Regalitos', size: 'M', color: '#c8a23a', idea: 'Sigue el regalo que se revuelve y después desenvuelve los tres.' },
   { day: 24, emoji: '🧵', title: 'Sigue el hilo rojo', gesture: 'trazar', piece: 'Muñequito morado', size: 'L', color: '#8f6ad6', idea: 'Sigue el hilo por los recuerdos hasta ti; las letras dicen dónde está el regalo.' },
 ];

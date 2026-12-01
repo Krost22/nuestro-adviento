@@ -64,4 +64,12 @@ export default async function (h) {
   await h.shot('casa-3d');
   const m = await h.rect('.d05-medal');
   if (m) await page.tap(m.cx, m.cy);
+  // y llega el novio, con el anillo en la mano
+  await h.waitSay(/anillo/, 20000);
+  await sleep(1200);
+  await h.shot('novio-3d');
+  const n = await h.rect('.d05-medal');
+  if (n) await page.tap(n.cx, n.cy);
+  await sleep(700);
+  await h.shot('novio-risa');
 }
