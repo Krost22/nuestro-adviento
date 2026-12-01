@@ -16,6 +16,7 @@ import { createHud } from './ui/hud.js';
 import { createDebug } from './ui/debug.js';
 import { createPlayer } from './ui/player.js';
 import { Interactions } from './scene/interactions.js';
+import { createKeepsakes, KEEPSAKE_MODELS } from './scene/keepsakes.js';
 import { AudioEngine } from './audio/engine.js';
 import { preloadDolls } from './collection/dolls.js';
 import { preloadPieceModels } from './collection/pieceModels.js';
@@ -114,7 +115,9 @@ async function main() {
   await step(0.06, 'Buscando la fecha');
   const [calendar] = await Promise.all([createCalendar(), loadFonts()]);
   // Modelos 3D de las piezas que pueden aparecer hoy (los de días que no han llegado no se descargan).
-  const piecesReady = preloadPieceModels([...COLLECTION, ...NOVIOS].filter((d) => d.day <= calendar.currentDay || calendar.opened.has(d.day)).flatMap(modelsOf));
+  const loadPieceModels = () => preloadPieceModels([...COLLECTION, ...NOVIOS].filter((d) => d.day <= calendar.currentDay || calendar.opened.has(d.day)).flatMap(modelsOf));
+  const piecesReady = loadPieceModels();
+  const keepsakesReady = preloadPieceModels(KEEPSAKE_MODELS); // el frasco, la radio y las medias
 
   await step(0.18, 'Encendiendo las luces');
   const stage = await createStage(document.getElementById('app'));
@@ -152,13 +155,19 @@ async function main() {
   });
   scene.add(box.group);
   await step(0.7, 'Tejiendo los muñequitos');
-  await Promise.all([dollsReady, piecesReady]);
+  await Promise.all([dollsReady, piecesReady, keepsakesReady]);
   await step(0.8, 'Acomodando la colección');
   const collection = new CollectionTable(scene, { confetti, fireworks, room, lightFx });
   collection.onCue = collectionCue;
   // Todo lo que se puede tocar en el cuarto (cada cosa con su animación)
   const interactions = new Interactions(scene);
-  for (const p of room.props) interactions.add(p.target, p);
+  const keepsakes = createKeepsakes(scene, {
+    audio,
+    calendar,
+    setBusy: (b) => setBusy(b),
+    sparkle: (pos, color, count, speed) => fireworks.sparkle(pos, new THREE.Color(color), count, speed),
+  });
+  for (const p of [...room.props, ...keepsakes.props]) interactions.add(p.target, p);
 
   const panTmp = new THREE.Vector3();
   const panAt = (p) => (p ? THREE.MathUtils.clamp(panTmp.copy(p).project(viewCamera).x * 0.8, -0.8, 0.8) : 0);
@@ -266,7 +275,11 @@ async function main() {
     collection.sync(calendar.opened, calendar.seen, { together: calendar.finaleSeen });
     hud.setStatus(statusText());
     updateSwitch();
+    piecesUpToDate(); // por si se abrió un día que todavía no tocaba (menú de prueba): baja su modelo
   }
+
+  // Baja los modelos de los días abiertos que faltan y cambia sus piezas de repuesto (corazones) por las de verdad.
+  const piecesUpToDate = () => loadPieceModels().then(() => collection.refreshPieces());
 
   // ---------- Cámara ----------
   function calendarPose(kind) {
@@ -471,6 +484,7 @@ async function main() {
       updateSwitch();
       stage.setLens(LENS.collection, 2.2);
       await flyTo(collection.cameraPose(camera), 2.2);
+      await Promise.race([piecesUpToDate(), wait(4000)]); // con internet lento no se queda esperando: cambia cuando llegue
       const revealed = await collection.revealPending((slot) => {
         hud.toast(slot.def.name, 'Nueva pieza en la colección');
         audio.play('reveal', { pan: panOf(slot.group) });
@@ -566,17 +580,24 @@ async function main() {
         const locked = slot.state === 'locked';
         return { kind: 'slot', slot, label: locked ? 'Pronto' : slot.piece.label ?? 'Ver', locked };
       }
-    } else if (!box.isOpen) {
-      if (raycaster.intersectObjects(box.shellPickables, false)[0]) return { kind: 'box', label: 'Abrir' };
-    } else {
+    }
+    const p = interactions.pick(raycaster);
+    const asProp = () => ({ kind: 'prop', item: p.item, point: p.point, label: interactions.labelOf(p.item) });
+    // Lo que está delante de la caja (el frasco) gana si de verdad queda más cerca que ella.
+    const inFront = (hit) => p?.item.front && (!hit || p.distance < hit.distance);
+    if (mode === 'calendar' && !box.isOpen) {
+      const hit = raycaster.intersectObjects(box.shellPickables, false)[0];
+      if (inFront(hit)) return asProp();
+      if (hit) return { kind: 'box', label: 'Abrir' };
+    } else if (mode === 'calendar') {
+      if (inFront(raycaster.intersectObjects(box.compartmentPickables, false)[0])) return asProp();
       const c = pickCompartment();
       if (c) {
         const status = calendar.status(c.day);
         return { kind: 'compartment', compartment: c, label: status === 'locked' ? 'Pronto' : status === 'opened' ? 'Ver' : 'Abrir', locked: status === 'locked' };
       }
     }
-    const p = interactions.pick(raycaster);
-    return p ? { kind: 'prop', item: p.item, point: p.point, label: interactions.labelOf(p.item) } : null;
+    return p ? asProp() : null;
   }
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -652,6 +673,7 @@ async function main() {
     controls.autoRotateSpeed = 0.35;
     fxTime.value = now;
     room.update(now);
+    keepsakes.update(now);
     box.update(now);
     collection.update(now);
     confetti.update(dt, now);
@@ -717,7 +739,7 @@ async function main() {
   createDebug({ calendar, openDay, isBusy: () => busy || player.open });
 
   if (import.meta.env.DEV) {
-    window.__adviento = { box, calendar, camera, controls, scene, collection, stage, room, interactions, audio, fireworks, confetti, lightFx, player, openDay };
+    window.__adviento = { keepsakes, box, calendar, camera, controls, scene, collection, stage, room, interactions, audio, fireworks, confetti, lightFx, player, openDay };
   }
 }
 

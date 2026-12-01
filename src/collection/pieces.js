@@ -6,7 +6,7 @@ import { clockFaceTexture, arcadeScreenTexture, stripeTexture, crochetTexture, s
 import { createRibbonMaterial } from '../box/ribbonMaterial.js';
 import { makeBow } from '../box/bow.js';
 import { riggedDoll } from './dolls.js';
-import { pieceModel, surfacePoints } from './pieceModels.js';
+import { pieceModel, surfacePoints, hasPieceModel } from './pieceModels.js';
 import { createBulbs } from '../scene/bulbs.js';
 import { createGlints } from '../fx/glints.js';
 import { fabric, goldMaterial, satinMaterial } from '../scene/pbr.js';
@@ -1856,6 +1856,9 @@ export function buildPiece(def) {
   const builder = BUILDERS[def.type];
   if (!builder) throw new Error(`No existe el modelo "${def.type}" (día ${def.day})`);
   const piece = builder(def.options ?? {});
+  // Si su modelo 3D todavía no había bajado, salió la de repuesto (un corazón o una de formas simples):
+  // la mesa de la colección la cambia por la de verdad cuando el modelo llegue (ver CollectionTable.refreshPieces).
+  piece.fallback = modelsOf(def).some((name) => !hasPieceModel(name));
   piece.lights ??= [];
   piece.lights.forEach((m) => (m.userData.base = m.userData.base0 = m.emissiveIntensity));
   return piece;

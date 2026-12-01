@@ -18,7 +18,8 @@ export class Interactions {
   // label: texto del cursor (o función que lo devuelve). onTap(ctx): la animación.
   // priority: si dos zonas se cruzan, gana la de mayor prioridad. when(): si está activa ahora.
   // sound: nombre del efecto que suena al tocarlo (ver audio/engine.js).
-  add(target, { label, onTap, pad = 0.15, priority = 1, when = null, sound = null }) {
+  // front: aunque tenga detrás la caja o un regalo, gana si está más cerca de la cámara.
+  add(target, { label, onTap, pad = 0.15, priority = 1, when = null, sound = null, front = false }) {
     target.updateWorldMatrix(true, true);
     const box = new THREE.Box3().setFromObject(target);
     if (box.isEmpty()) return null;
@@ -27,7 +28,7 @@ export class Interactions {
     const proxy = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), proxyMaterial);
     box.getCenter(proxy.position);
     proxy.visible = false;
-    const item = { label, onTap, priority, when, sound, proxy, until: 0 };
+    const item = { label, onTap, priority, when, sound, front, proxy, until: 0 };
     proxy.userData.prop = item;
     this.scene.add(proxy);
     this.items.push(item);
@@ -43,7 +44,7 @@ export class Interactions {
     for (const h of hits) {
       const item = h.object.userData.prop;
       const level = Math.min(1, item.priority);
-      if (!best || level > best.level) best = { item, point: h.point, level };
+      if (!best || level > best.level) best = { item, point: h.point, level, distance: h.distance };
     }
     return best;
   }

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { COLLECTION, NOVIOS } from '../data/collection.js';
-import { buildPiece } from './pieces.js';
+import { buildPiece, modelsOf } from './pieces.js';
+import { hasPieceModel } from './pieceModels.js';
 import { mesh } from '../scene/kit.js';
 import { cachedNumberTag, questionTexture, ginghamTexture } from '../scene/textures.js';
 import { FLOOR_Y } from '../scene/room.js';
@@ -102,10 +103,9 @@ class Slot {
     this.group.add(this.question);
 
     // La pieza
-    this.piece = buildPiece(def);
     this.pieceRoot = new THREE.Group();
     this.pieceRoot.position.set(x, 0.1, 0);
-    this.pieceRoot.add(this.piece.group);
+    this.#mountPiece();
     this.group.add(this.pieceRoot);
 
     // Aro de luz para la animación final
@@ -123,10 +123,23 @@ class Slot {
     this.hit.visible = false;
     this.hit.userData.slot = this;
     this.group.add(this.hit);
+  }
 
+  #mountPiece() {
+    this.piece = buildPiece(this.def);
     this.piece.group.traverse((o) => {
       if (o.isMesh && !o.userData.noShadow) o.castShadow = true;
     });
+    this.pieceRoot.add(this.piece.group);
+  }
+
+  // Cambia la pieza de repuesto por la de verdad (su modelo 3D bajó después de armar la mesa).
+  // El estado (escondida, revelándose o a la vista) vive en pieceRoot, así que no se toca.
+  rebuildPiece() {
+    const old = this.piece.group;
+    gsap.killTweensOf(old.scale);
+    this.pieceRoot.remove(old); // sin dispose: la de repuesto puede compartir geometrías con otras piezas
+    this.#mountPiece();
   }
 
   // locked = día no abierto · pending = abierto pero aún sin ver · shown = ya revelada
@@ -735,6 +748,16 @@ export class CollectionTable {
     this.#placeDolls(this.together);
     this.#updateLabels();
     this.#poseNovios();
+  }
+
+  // Las piezas que se armaron de repuesto porque su modelo no había bajado (un día que se abrió después de cargar
+  // la página, como con el menú de prueba) se cambian por la de verdad si su modelo ya está.
+  // Los muñecos no entran: se cargan siempre al empezar y tienen el hilo amarrado a la mano.
+  refreshPieces() {
+    const ready = this.slots.filter((s) => s.piece.fallback && !this.dolls.includes(s) && modelsOf(s.def).every(hasPieceModel));
+    for (const s of ready) s.rebuildPiece();
+    if (ready.some((s) => this.novios.includes(s))) this.#poseNovios();
+    return ready.length;
   }
 
   get pendingDays() {

@@ -8,6 +8,7 @@ import { tier } from '../scene/stage.js';
 
 const URLS = import.meta.glob('./models/*.glb', { query: '?url', import: 'default', eager: true });
 const cache = new Map();
+const loading = new Map(); // los que están bajando (si se piden otra vez, se espera la misma descarga)
 let loader;
 
 function prepare(scene, name) {
@@ -32,15 +33,19 @@ export function preloadPieceModels(names) {
   return Promise.all(
     [...new Set(names)].map((name) => {
       if (cache.has(name)) return null;
+      if (loading.has(name)) return loading.get(name);
       const url = URLS[`./models/${name}.glb`];
       if (!url) return console.warn(`No existe el modelo "${name}" en src/collection/models.`);
-      return loader
+      const job = loader
         .loadAsync(url)
         .then((gltf) => {
           prepare(gltf.scene, name);
           cache.set(name, gltf.scene);
         })
-        .catch((err) => console.warn(`No se pudo cargar el modelo "${name}"; se usa la pieza hecha con formas simples.`, err));
+        .catch((err) => console.warn(`No se pudo cargar el modelo "${name}"; se usa la pieza hecha con formas simples.`, err))
+        .finally(() => loading.delete(name));
+      loading.set(name, job);
+      return job;
     })
   );
 }

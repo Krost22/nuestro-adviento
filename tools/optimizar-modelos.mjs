@@ -47,6 +47,9 @@ const MODELS = [
   { out: 'novia', blender: true, color: 2048, detail: 2048 },
   { out: 'novio', blender: true, color: 2048, detail: 2048 },
   { out: 'mishy', blender: true, color: 2048, detail: 2048 },
+  { out: 'frasco', blender: true, color: 2048, detail: 1024, luz: 2048 },
+  { out: 'radio', blender: true, color: 2048, detail: 2048, luz: 1024 },
+  { out: 'medias', blender: true, color: 2048, detail: 1024 },
 ];
 
 const project = process.argv[2];

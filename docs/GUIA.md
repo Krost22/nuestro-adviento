@@ -97,6 +97,9 @@ Todo el cuarto reacciona al tocarlo. En computador, el cursor dice qué va a pas
 | Apliques de pared | Se apagan y se encienden |
 | Cuadro | Se balancea en su clavo |
 | Árbol y regalos de abajo | Se sacude con ola de luces / se agitan |
+| Frasco de notas | Salta el corcho y sale el papelito de hoy (uno por día); se pueden repasar los anteriores |
+| Radio | Cambia de villancico: se mueven la aguja y la perilla, y le salen notas al ritmo; al final se apaga |
+| Medias de V y E (en la ventana) | Se mecen y salta lo que se asoma, que cambia cada día |
 | Base de la colección | Da una vuelta como caja de música |
 | Cada pieza de la colección | Su propio gesto (los relojes se mandan un latido, Kirby se infla…) |
 | Los muñecos | Jalan el hilo rojo; la ola llega al otro, que se voltea y saluda |
@@ -168,6 +171,8 @@ La luz de faroles, velas y ventanas también viene horneada (en el mapa emisivo)
 
 También están **la novia y el novio** (`tools/blender/novia.py` y `novio.py`, con las partes de personaje en `personajes.py`). Vienen en pose y con articulaciones para animarlos: nodos `cabeza`, `brazo-der` y `brazo-izq` en los dos, y `pierna-izq` en él (el ramo va con el brazo derecho de ella; el anillo, que es el mismo, con el izquierdo de cada uno). En la página son dos piezas extra de la colección (`NOVIOS` en `src/data/collection.js`): comparten un pedestal al frente de la mesa y se mueven por capas con `pose` (ver `weddingFigure` en `src/collection/pieces.js`). Él llega el día 5 y ella el 22, donde bailan en la caja de música.
 
+**Las cosas del cuarto** que no dependen de los regalos también son de Blender: el frasco de notas (`frasco.py`; los papelitos caen con física de verdad), la radio (`radio.py`) y las medias (`medias.py`; el tejido sale punto por punto de un dibujo, y ahí se cambian las letras y los colores). Comparten `cuarto.py` (cintas, moños, lana, cordel) y en la página viven en `src/scene/keepsakes.js`. Estos tres modelos se descargan siempre.
+
 Cómo se optimizan sin que se note (`tools/optimizar-modelos.mjs`): se quitan triángulos solo hasta donde la forma se aleja 0,05 % del original (0,07–0,1 % en los cactus); el relieve fino que se pierde (puntos del tejido, pelaje, espinas) se "hornea" en el mapa de relieve, y en las cosas brillantes (manillas, bolas, relojes) se dejan más triángulos en los bordes. La textura de color queda en 2048 px WebP y las de relieve y brillo en 1024 px. El arbolito de menta es distinto: su textura viene en miles de pedacitos, así que el color se pasa a los vértices (250 000 triángulos). Para volver a optimizarlos (por ejemplo, si cambias un modelo en `Models/`):
 
 ```bash
@@ -184,7 +189,7 @@ Para rehacer solo algunos, se ponen sus nombres al final (por ejemplo `… optim
 
 Todo el sonido se genera en vivo con Web Audio: no hay archivos de audio que descargar (el motor completo pesa ~7 KB).
 
-- **Música:** "Noche de paz" (Gruber, 1818, dominio público) tocada como caja de música, con acordes suaves. Baja sola durante el gran final.
+- **Música:** arranca con "Noche de paz" (Gruber, 1818) en caja de música, con acordes suaves. En la radio se cambia a otros cinco villancicos, todos de dominio público (`src/audio/songs.js`: notas, acordes, velocidad e instrumento de cada uno), o se apaga; se recuerda para la próxima vez. Baja sola durante el gran final.
 - **Ambiente:** murmullo del cuarto, viento afuera y chasquidos de vela.
 - **Efectos:** cada cosa tiene el suyo (las velas se soplan, el gato maúlla, la torre del reloj da la hora, la arcade suena a videojuego…). Suenan del lado de la pantalla donde está el objeto.
 - **Al entrar** se elige "Entrar" o "Entrar sin sonido" (los navegadores exigen un toque para que suene). El botón de la esquina, o la tecla **M**, silencia o activa el sonido, y se recuerda para la próxima vez.
@@ -211,12 +216,15 @@ Para cambiar un sonido: en `src/audio/engine.js`, cada efecto tiene un nombre (`
 | Sistema de cosas tocables y sus animaciones | `src/scene/interactions.js` (registro), `src/scene/tableDecor.js` y `src/scene/room.js` (cada objeto) |
 | Tamaño de los regalos | `CELL` en `src/box/layout.js` |
 | Decoración de la mesa (velas, tazas, galletas…) | `src/scene/tableDecor.js` |
+| Textos de los papelitos del frasco | `src/data/notas.js` |
+| Frasco, radio y medias (lugar, gestos y lo que se asoma) | `src/scene/keepsakes.js`, `src/ui/nota.js` |
 | Qué pieza de la colección da cada día (nombre y mensaje) | `src/data/collection.js` |
 | Modelos de las piezas | `src/collection/pieces.js` |
 | Mesa de la colección, la historia del hilo y la animación final | `src/collection/CollectionTable.js` |
 | Muñecos con huesos (gestos, caminar, respirar) | `src/collection/dolls.js` |
 | Cómo se ve el hilo de lana (grosor, color, brillo) | `src/collection/yarnThread.js` |
 | Música, ambiente y efectos de sonido | `src/audio/engine.js` |
+| Villancicos de la radio | `src/audio/songs.js` |
 
 ## Menú de prueba (en la página publicada)
 

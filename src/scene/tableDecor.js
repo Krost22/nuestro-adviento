@@ -505,7 +505,7 @@ export function createTableDecor(scene) {
     curveOnTable([[-6.3, -3.1], [-5.3, -3.7], [-4.0, -4.2]]),
     curveOnTable([[-6.4, -0.6], [-5.6, -0.1], [-4.6, -0.5]]),
     curveOnTable([[6.4, -3.3], [5.3, -3.9], [4.1, -4.2]]),
-    curveOnTable([[6.4, 4.2], [5.6, 3.9], [4.8, 4.25]]),
+    curveOnTable([[6.5, 4.2], [5.95, 3.95], [5.35, 4.3]]),
   ]) {
     const b = branch(curve);
     root.add(b);
@@ -522,7 +522,7 @@ export function createTableDecor(scene) {
       spin(p.inner, { axis: 'y', turns: 1, duration: 0.8 });
     }, { priority: 2, sound: 'roll' });
   }
-  for (const [x, z, r] of [[-6.0, -2.1, 0.4], [6.0, -1.5, 2], [4.9, 4.0, 1]]) {
+  for (const [x, z, r] of [[-6.0, -2.1, 0.4], [6.0, -1.5, 2], [5.55, 4.15, 1]]) {
     const h = holly(x, z, r);
     root.add(h.group);
     prop(h.group, 'Sacudir', () => {
@@ -534,7 +534,7 @@ export function createTableDecor(scene) {
   }
 
   // Tazas: los malvaviscos saltan y sale más vapor
-  for (const [x, z, kind, r] of [[-5.5, 1.8, 'reindeer', 0.6], [5.3, -2.4, 'reindeer', 2.4], [5.4, 2.7, 'red', 2.9]]) {
+  for (const [x, z, kind, r] of [[-5.78, 1.98, 'reindeer', 0.6], [5.3, -2.4, 'reindeer', 2.4], [5.4, 2.7, 'red', 2.9]]) {
     const m = mug(x, z, kind, r);
     root.add(m.group);
     updaters.push(m.update);
@@ -561,11 +561,11 @@ export function createTableDecor(scene) {
       spin(sc, { axis: 'x', turns: 1, duration: 0.85 });
     }, { pad: 0.08, priority: 2, sound: 'coin' });
   }
-  root.add(plate(3.9, 3.75, '#c8323f'));
-  const mochiPlate = mochis(3.9, 3.75);
+  root.add(plate(4.4, 3.78, '#c8323f'));
+  const mochiPlate = mochis(4.4, 3.78);
   root.add(mochiPlate.group);
   for (const m of mochiPlate.items) prop(m, 'Apretar', () => squish(m, 0.34), { pad: 0.04, priority: 2, sound: 'squish' });
-  for (const cc of [candyCane(3.2, 3.2, 2.4, stripe), candyCane(-6.15, 3.3, 0.2, stripe), candyCane(2.6, 4.0, 1.2, stripe)]) {
+  for (const cc of [candyCane(3.7, 3.23, 2.4, stripe), candyCane(-6.15, 3.3, 0.2, stripe), candyCane(2.98, 4.28, 1.2, stripe)]) {
     root.add(cc);
     prop(cc, 'Girar', () => {
       hop(cc, 0.25, 0.7);

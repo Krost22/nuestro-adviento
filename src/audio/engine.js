@@ -1,34 +1,16 @@
 // Motor de sonido: todo se sintetiza en vivo con Web Audio (no hay archivos de audio).
-// - Música: caja de música con "Noche de paz" (melodía de 1818, dominio público) + acordes suaves.
+// - Música: "Noche de paz" en caja de música, y los villancicos de la radio (songs.js).
 // - Ambiente: murmullo del cuarto, viento afuera y chasquidos de vela.
 // - Efectos: uno para cada interacción, con paneo izquierda/derecha y reverberación de cuarto.
 
+import { SONGS, eventsOf } from './songs.js';
+
 const MUTE_KEY = 'adviento-2026:sonido';
+const RADIO_KEY = 'adviento-2026:radio';
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 const rand = (a, b) => a + Math.random() * (b - a);
 const MUSIC_LEVEL = 0.36; // volumen de la caja de música (los efectos van más arriba)
 const PENTA = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98, 100];
-
-// "Noche de paz" (Franz Xaver Gruber, 1818) en Do mayor: [nota MIDI, duración en tiempos].
-const MELODY = [
-  [67, 1.5], [69, 0.5], [67, 1], [64, 3],
-  [67, 1.5], [69, 0.5], [67, 1], [64, 3],
-  [74, 2], [74, 1], [71, 3],
-  [72, 2], [72, 1], [67, 3],
-  [69, 2], [69, 1], [72, 1.5], [71, 0.5], [69, 1],
-  [67, 1.5], [69, 0.5], [67, 1], [64, 3],
-  [69, 2], [69, 1], [72, 1.5], [71, 0.5], [69, 1],
-  [67, 1.5], [69, 0.5], [67, 1], [64, 3],
-  [74, 2], [74, 1], [77, 1.5], [74, 0.5], [71, 1],
-  [72, 3], [76, 3],
-  [72, 1.5], [67, 0.5], [64, 1], [67, 1.5], [65, 0.5], [62, 1],
-  [60, 6],
-];
-// Un acorde por compás (3 tiempos)
-const C = [48, 60, 64, 67];
-const G = [43, 59, 62, 65];
-const F = [41, 57, 60, 65];
-const CHORDS = [C, C, C, C, G, G, C, C, F, F, C, C, F, F, C, C, G, G, C, C, C, G, C, C];
 
 export class AudioEngine {
   constructor() {
@@ -37,6 +19,14 @@ export class AudioEngine {
       this.muted = localStorage.getItem(MUTE_KEY) === 'off';
     } catch {
       this.muted = false;
+    }
+    // Canción de la radio: su número en songs.js, o -1 si está apagada. Se recuerda para la próxima vez.
+    this.song = 0;
+    try {
+      const n = parseInt(localStorage.getItem(RADIO_KEY) ?? '0', 10);
+      if (n >= -1 && n < SONGS.length) this.song = n;
+    } catch {
+      // sin almacenamiento
     }
   }
 
@@ -263,6 +253,29 @@ export class AudioEngine {
     this.#noise(out, t, { dur: 0.015, gain: gain * 0.25, type: 'highpass', f: 6000 });
   }
 
+  // Acordeón: dos lengüetas un poquito desafinadas y una octava abajo
+  #reed(out, t, f, { dur = 0.5, gain = 0.05 } = {}) {
+    const ctx = this.ctx;
+    const bq = ctx.createBiquadFilter();
+    bq.type = 'lowpass';
+    bq.frequency.setValueAtTime(1500, t);
+    bq.frequency.linearRampToValueAtTime(2900, t + 0.06);
+    const g = ctx.createGain();
+    this.#env(g.gain, t, { attack: 0.025, peak: gain, hold: Math.max(0.02, dur - 0.09), decay: 0.1 });
+    bq.connect(g).connect(out);
+    for (const [type, mult, amp, cents] of [['sawtooth', 1, 0.5, -8], ['sawtooth', 1, 0.5, 8], ['square', 0.5, 0.22, 0]]) {
+      const o = ctx.createOscillator();
+      const a = ctx.createGain();
+      o.type = type;
+      o.frequency.value = f * mult;
+      o.detune.value = cents;
+      a.gain.value = amp;
+      o.connect(a).connect(bq);
+      o.start(t);
+      o.stop(t + dur + 0.2);
+    }
+  }
+
   // Cuerda pulsada suave (acompañamiento)
   #pluck(out, t, f, { gain = 0.06, decay = 0.9 } = {}) {
     const ctx = this.ctx;
@@ -342,6 +355,37 @@ export class AudioEngine {
   #sounds = {
     // Interfaz
     click: (t, o) => this.#click(o, t, { f: 1500, gain: 0.09 }),
+    // Radio: se mueve la perilla entre emisoras (estática y un silbidito), y se apaga
+    radioTune: (t, o) => {
+      this.#click(o, t, { f: 1200, gain: 0.1 });
+      this.#noise(o, t + 0.02, { dur: 0.5, gain: 0.13, type: 'bandpass', f: 900, f2: 3600, q: 1.1, attack: 0.03 });
+      this.#tone(o, t + 0.06, { f: 520, f2: 1900, glide: 0.3, dur: 0.34, gain: 0.03, attack: 0.05, vib: 30, vibRate: 11 });
+      for (let i = 0; i < 7; i++) this.#noise(o, t + rand(0.05, 0.5), { dur: 0.012, gain: 0.1, type: 'highpass', f: rand(2500, 5000) });
+    },
+    radioOff: (t, o) => {
+      this.#click(o, t, { f: 900, gain: 0.14 });
+      this.#tone(o, t + 0.01, { f: 900, f2: 120, glide: 0.25, dur: 0.3, gain: 0.04 });
+      this.#noise(o, t, { dur: 0.18, gain: 0.08, type: 'bandpass', f: 2200, f2: 500, q: 1 });
+    },
+    // Frasco: salta el corcho, sale el papelito, y se vuelve a tapar
+    cork: (t, o) => {
+      this.#noise(o, t, { dur: 0.06, gain: 0.12, type: 'bandpass', f: 700, q: 2 });
+      this.#pop(o, t + 0.12, { f: 560, gain: 0.34 });
+      this.#tone(o, t + 0.13, { f: 1500, f2: 1100, glide: 0.2, dur: 0.35, gain: 0.04 });
+    },
+    noteOut: (t, o) => {
+      this.#whoosh(o, t, { dur: 0.6, gain: 0.07, from: 500, to: 2400 });
+      [76, 79, 84, 88].forEach((n, i) => this.#tine(o, t + 0.05 + i * 0.1, midi(n), { gain: 0.05, decay: 1.8 }));
+    },
+    corkIn: (t, o) => {
+      this.#thud(o, t, { f: 190, gain: 0.12 });
+      this.#noise(o, t, { dur: 0.1, gain: 0.1, type: 'bandpass', f: 900, f2: 500, q: 2 });
+    },
+    stocking: (t, o) => {
+      this.#noise(o, t, { dur: 0.2, gain: 0.12, type: 'bandpass', f: 500, f2: 900, q: 0.8, attack: 0.04 });
+      this.#jingle(o, t + 0.04, { count: 9, gain: 0.035, dur: 0.5 });
+      [79, 83, 86].forEach((n, i) => this.#tine(o, t + 0.12 + i * 0.09, midi(n), { gain: 0.05, decay: 1.4 }));
+    },
     hover: (t, o) => this.#tone(o, t, { f: 2600, dur: 0.05, gain: 0.025, attack: 0.002 }),
     soundOn: (t, o) => [79, 84].forEach((n, i) => this.#tine(o, t + i * 0.1, midi(n), { gain: 0.07, decay: 1.6 })),
     enter: (t, o) => {
@@ -749,47 +793,94 @@ export class AudioEngine {
     g.linearRampToValueAtTime(MUSIC_LEVEL * level, now + seconds);
   }
 
-  // ---------- Música: caja de música ----------
+  // ---------- Música: las canciones de songs.js ----------
   #startMusic() {
-    const beat = 60 / 66; // 66 tiempos por minuto, como una canción de cuna
-    const events = [];
-    let b = 0;
-    for (const [n, d] of MELODY) {
-      events.push({ beat: b, kind: 'melody', n, d });
-      b += d;
-    }
-    CHORDS.forEach((ch, bar) => {
-      const start = bar * 3;
-      events.push({ beat: start, kind: 'pad', ch });
-      events.push({ beat: start, kind: 'acc', n: ch[0] + 12, gain: 0.05 });
-      events.push({ beat: start + 1, kind: 'acc', n: ch[2], gain: 0.03 });
-      events.push({ beat: start + 2, kind: 'acc', n: ch[3], gain: 0.03 });
-    });
-    events.sort((a, b2) => a.beat - b2.beat);
-    const loopBeats = 72 + 6; // la canción + un respiro
-    let index = 0;
-    let loopStart = this.ctx.currentTime + 2.5;
-    const out = this.#route(this.music, { wet: 0.45 });
-    const schedule = () => {
-      if (!this.ctx || this.ctx.state !== 'running') return;
-      const horizon = this.ctx.currentTime + 0.35;
-      for (;;) {
-        const ev = events[index];
-        const time = loopStart + ev.beat * beat;
-        if (time > horizon) break;
-        if (time > this.ctx.currentTime - 0.05) {
-          if (ev.kind === 'melody') this.#tine(out, time, midi(ev.n + 12), { gain: 0.11, decay: Math.min(3.2, 1.2 + ev.d * 0.6) });
-          else if (ev.kind === 'acc') this.#pluck(out, time, midi(ev.n), { gain: ev.gain, decay: 1.2 });
-          else if (ev.kind === 'pad') ev.ch.forEach((n) => this.#tone(out, time, { type: 'triangle', f: midi(n), dur: beat * 3.2, gain: 0.012, attack: 0.9, filter: { f: 1200 } }));
-        }
-        index++;
-        if (index >= events.length) {
-          index = 0;
-          loopStart += loopBeats * beat;
-        }
+    // Compuerta propia: baja a cero al cambiar de canción (así también se apaga su eco).
+    this.gate = this.ctx.createGain();
+    this.gate.gain.value = 1;
+    this.gate.connect(this.#route(this.music, { wet: 0.45 }));
+    this.#cue(2.5);
+    setInterval(() => this.#schedule(), 60);
+  }
+
+  // Deja lista la canción actual para que empiece dentro de `delay` segundos.
+  #cue(delay) {
+    const song = SONGS[this.song];
+    this.track = song ? { song, ...eventsOf(song), beat: 60 / song.bpm, index: 0, start: this.ctx.currentTime + delay } : null;
+  }
+
+  #schedule() {
+    const tr = this.track;
+    if (!tr || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    for (;;) {
+      const ev = tr.events[tr.index];
+      const time = tr.start + ev.beat * tr.beat;
+      if (time > now + 0.35) break;
+      if (time > now - 0.05) this.#playEvent(tr, ev, time);
+      if (++tr.index >= tr.events.length) {
+        tr.index = 0;
+        tr.start += tr.beats * tr.beat;
       }
-    };
-    setInterval(schedule, 60);
+    }
+  }
+
+  #playEvent({ song, beat }, ev, time) {
+    const out = this.gate;
+    if (ev.kind === 'melody') {
+      const f = midi(ev.n);
+      const sec = ev.d * beat;
+      if (song.voice === 'campanas') {
+        this.#bell(out, time, f, { decay: Math.min(3, 1 + sec), gain: 0.075, ratio: 3.01, index: 1.1 });
+        this.#tone(out, time, { f, dur: Math.min(2.2, 0.6 + sec), gain: 0.045 });
+      } else if (song.voice === 'acordeon') this.#reed(out, time, f, { dur: sec * 0.94, gain: 0.07 });
+      else this.#tine(out, time, f, { gain: 0.11, decay: Math.min(3.2, 1.2 + ev.d * 0.6) });
+    } else if (ev.kind === 'acc') this.#pluck(out, time, midi(ev.n), { gain: ev.gain * (song.voice === 'acordeon' ? 1.5 : 1), decay: 1.2 });
+    else if (ev.kind === 'pad') {
+      if (song.voice === 'acordeon') return;
+      ev.ch.forEach((n) => this.#tone(out, time, { type: 'triangle', f: midi(n), dur: beat * song.beats * 1.07, gain: 0.012, attack: Math.min(0.9, beat), filter: { f: 1200 } }));
+    } else if (song.perc === 'guacharaca') {
+      // raspado largo en el tiempo y dos cortos en el contratiempo
+      const s = (d, dur, gain, f) => this.#noise(out, time + d * beat, { dur, gain, type: 'bandpass', f, f2: f * 1.5, q: 1.4, attack: dur * 0.5 });
+      s(0, 0.09, ev.k % 2 ? 0.03 : 0.045, 3800);
+      s(0.5, 0.035, 0.028, 5200);
+      s(0.75, 0.03, 0.02, 5600);
+    } else if (song.perc === 'cascabel') {
+      for (let i = 0; i < 3; i++) this.#bell(out, time + rand(0, 0.015), rand(4200, 6800), { decay: 0.12, gain: ev.k ? 0.008 : 0.014, ratio: 1.41, index: 3 });
+    }
+  }
+
+  // Cambia la canción de la radio (-1 = apagada).
+  setSong(n) {
+    this.song = n;
+    try {
+      localStorage.setItem(RADIO_KEY, String(n));
+    } catch {
+      // sin almacenamiento
+    }
+    if (!this.gate) return;
+    const now = this.ctx.currentTime;
+    const g = this.gate.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(0, now + 0.18);
+    this.track = null;
+    clearTimeout(this.songTimer);
+    if (n < 0) return;
+    this.songTimer = setTimeout(() => {
+      this.#cue(0.15);
+      const t = this.ctx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(0, t);
+      g.linearRampToValueAtTime(1, t + 0.1);
+    }, 750);
+  }
+
+  // Por dónde va la canción, en tiempos (null si no está sonando): para moverse al ritmo.
+  get musicBeat() {
+    if (!this.track || this.muted || this.ctx.state !== 'running') return null;
+    const b = (this.ctx.currentTime - this.track.start) / this.track.beat;
+    return b >= 0 ? b : null;
   }
 
   // ---------- Ambiente: cuarto, viento y velas ----------
