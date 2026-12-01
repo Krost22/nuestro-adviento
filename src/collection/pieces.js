@@ -11,7 +11,7 @@ import { createBulbs } from '../scene/bulbs.js';
 import { createGlints } from '../fx/glints.js';
 import { fabric, goldMaterial, satinMaterial } from '../scene/pbr.js';
 
-// Modelos de las piezas de la colección. Unas son modelos 3D hechos con Meshy AI (pieceModels.js)
+// Modelos de las piezas de la colección. Unas son modelos 3D hechos con Meshy AI o en Blender (pieceModels.js)
 // y otras están hechas con formas simples.
 // Cada constructor devuelve { group, height, lights, label, update(t, speed), tap(ctx) }:
 // - el frente mira hacia +z y la base está en y = 0 (cabe en un pedestal de ~1 de ancho);
@@ -180,7 +180,7 @@ function knittedDoll({ color = '#e5322b', sheen = '#ff9a8a', crown = false, eyeT
   };
 }
 
-function house({ color, roof, balcony = false }) {
+function simpleHouse({ color, roof, balcony = false }) {
   const g = new THREE.Group();
   const w = 0.78;
   const d = 0.68;
@@ -290,7 +290,7 @@ function lamp() {
   };
 }
 
-function palm() {
+function simplePalm() {
   const g = new THREE.Group();
   const trunk = mat('#a2794f', { rough: 0.9, flat: true });
   for (let i = 0; i < 7; i++) g.add(mesh(cyl(0.06 - i * 0.004, 0.075 - i * 0.004, 0.2, 8), trunk, { pos: [i * i * 0.006, 0.1 + i * 0.18, 0] }));
@@ -319,7 +319,7 @@ function palm() {
   };
 }
 
-function candles() {
+function simpleCandles() {
   const g = new THREE.Group();
   g.add(mesh(cyl(0.45, 0.45, 0.05, 32), GOLD(), { pos: [0, 0.025, 0] }));
   const flames = [];
@@ -348,7 +348,7 @@ function candles() {
   };
 }
 
-function clockTower() {
+function simpleClockTower() {
   const g = new THREE.Group();
   const stone = mat('#ead6a6', { rough: 0.85 });
   const trim = mat('#d4b57d', { rough: 0.85 });
@@ -795,6 +795,246 @@ function fairyLights(points, radius, colors = ['#ffe2a8', '#ff8fbf', '#fff3dc', 
     update(t) {
       bulbs.setBoost(control.emissiveIntensity);
       bulbs.update(t);
+    },
+  };
+}
+
+// ---------- Cartagena: modelos hechos en Blender (tools/blender) ----------
+// Vienen a su tamaño, con el frente hacia +z y la base en y = 0. Lo que se mueve cuelga de un nodo con nombre.
+// La luz de faroles, velas y ventanas viene horneada en el mapa emisivo: prenderla es subir emissiveIntensity.
+
+// Cada pieza usa copias propias de los materiales: así prender esta no prende también la del regalo abierto.
+function blenderModel(name) {
+  const model = pieceModel(name, { fit: false });
+  if (!model) return null;
+  const own = new Map();
+  model.raw.traverse((o) => {
+    if (!o.isMesh) return;
+    if (!own.has(o.material)) own.set(o.material, o.material.clone());
+    o.material = own.get(o.material);
+  });
+  model.find = (node) => model.raw.getObjectByName(node);
+  // Luz de estudio (dentro de los regalos): es mucho más fuerte que la del cuarto, así que se baja lo que la pieza
+  // refleja y lo que brilla sola (`k`) para que no se laven los colores.
+  model.studio = (lights, k) => {
+    for (const m of own.values()) m.color.multiplyScalar(0.42);
+    for (const m of lights) m.userData.base = m.userData.base0 = m.emissiveIntensity *= k;
+  };
+  return model;
+}
+
+// Intensidad de una luz horneada: la de base (que sube al tocar la pieza y en el final) por lo que titile.
+const litUp = (m, flicker = 1, max = Infinity) => (m.emissiveIntensity = Math.min(max, (m.userData.base ?? 1) * flicker));
+
+// Las plantas no llevan textura (su color va en los vértices): un poco de luz propia del color de la hoja hace de
+// translucidez, para que a contraluz no se vean negras. `glow.value` se puede subir para prenderlas con la pieza.
+function leafGlow(material, glow) {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    before?.call(material, shader, renderer);
+    shader.uniforms.uLeaf = glow;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uLeaf;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uLeaf;');
+  };
+  const key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => key + '|hoja';
+  return material;
+}
+
+// Brisa: dobla las hojas según su atributo `_viento` (0 en el tallo, 1 en la punta).
+function breeze(meshes) {
+  const uniforms = { uWindT: { value: 0 }, uWind: { value: 1 } };
+  const install = (material, scale, key) => {
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms, { uInv: { value: 1 / scale } });
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float _viento;\nuniform float uWindT, uWind, uInv;').replace(
+        '#include <begin_vertex>',
+        /* glsl */ `#include <begin_vertex>
+        {
+          float az = atan(position.z, position.x);
+          float w = _viento * uWind * uInv;
+          float sube = sin(uWindT * 1.5 + az * 3.0) * 0.03 + sin(uWindT * 2.7 + az * 7.0) * 0.012;
+          float lado = sin(uWindT * 1.15 + az * 2.0 + 1.0) * 0.03 + sin(uWindT * 3.3 + az * 11.0) * 0.008;
+          float aleteo = sin(uWindT * 6.5 + position.x * 38.0 + position.z * 31.0) * 0.0045;
+          transformed += vec3(-sin(az) * lado, sube + aleteo, cos(az) * lado) * w;
+        }`
+      );
+    };
+    material.customProgramCacheKey = () => key;
+    return material;
+  };
+  for (const o of meshes) {
+    o.material = install(o.material.clone(), o.scale.x, 'brisa');
+    o.customDepthMaterial = install(new THREE.MeshDepthMaterial(), o.scale.x, 'brisa-sombra');
+  }
+  return uniforms;
+}
+
+function palm() {
+  const model = blenderModel('palmera');
+  if (!model) return simplePalm();
+  const g = new THREE.Group();
+  // La copa se mece aparte. El regalo del día 6 cuenta con que la copa sea el primer grupo de la pieza
+  // y con que las mallas que cuelgan directo de ella sean los tres cocos (los tumba uno por uno).
+  const pivot = model.find('copa');
+  const crown = new THREE.Group();
+  crown.position.copy(pivot.position);
+  const leaves = new THREE.Group();
+  for (const o of [...pivot.children]) (o.name.startsWith('coco') ? crown : leaves).add(o);
+  crown.add(leaves);
+  pivot.removeFromParent();
+  g.add(crown, model.group);
+  const plants = [leaves.getObjectByName('hojas'), model.find('pasto')];
+  const wind = breeze(plants);
+  const translucid = { value: 0.1 };
+  for (const o of plants) leafGlow(o.material, translucid);
+  const fx = { sway: 1 };
+  let last = 0;
+  let phase = 0;
+  return {
+    group: g,
+    height: 1.95,
+    label: 'Mecer',
+    studio() {
+      model.studio([], 1);
+      for (const o of plants) o.material.color.multiplyScalar(0.42);
+      translucid.value = 0.02;
+    },
+    update(t) {
+      phase += Math.min(0.05, Math.max(0, t - last)) * (0.75 + 0.35 * fx.sway);
+      last = t;
+      wind.uWindT.value = phase;
+      wind.uWind.value = 0.8 + 0.35 * fx.sway;
+      crown.rotation.z = Math.sin(phase * 1.1) * 0.026 * fx.sway;
+      crown.rotation.x = Math.sin(phase * 0.8) * 0.022 * fx.sway;
+    },
+    tap() {
+      boost(fx, 'sway', 5, 2.6);
+    },
+  };
+}
+
+function candles() {
+  const model = blenderModel('velitas');
+  if (!model) return simpleCandles();
+  const g = new THREE.Group();
+  g.add(model.group);
+  const wax = model.find('velitas').material;
+  wax.emissiveIntensity = 3;
+  const pine = { value: 0.2 };
+  leafGlow(model.find('pino').material, pine);
+  const flames = [];
+  for (let i = 0; i < 5; i++) {
+    const f = createFlame(0.44, { halo: 0.72, bright: 0.5, near: 0.12 });
+    f.group.position.copy(model.find(`mecha-${i}`).position);
+    g.add(f.group);
+    flames.push(f);
+  }
+  const fx = { flare: 1 };
+  return {
+    group: g,
+    height: 0.75,
+    lights: [wax],
+    label: 'Avivar',
+    studio: () => model.studio([wax], 0.1),
+    update(t, speed) {
+      const b = Math.max(speed > 1 ? 1.6 : 1, fx.flare);
+      flames.forEach((f) => {
+        f.setBoost(b);
+        f.update(t);
+      });
+      // la cera se enciende por dentro y titila con las llamas
+      litUp(wax, (0.93 + 0.05 * Math.sin(t * 11.3) * Math.sin(t * 6.1) + 0.03 * Math.sin(t * 2.3)) * (0.55 + 0.45 * b), 5.5);
+      pine.value = 0.07 * wax.emissiveIntensity;
+    },
+    tap(ctx) {
+      boost(fx, 'flare', 2.4, 1.6);
+      ctx?.sparkle(ctx.at(0.6), '#ffc46b', 12, 0.4);
+    },
+  };
+}
+
+function clockTower() {
+  const model = blenderModel('torre-reloj');
+  if (!model) return simpleClockTower();
+  const g = new THREE.Group();
+  g.add(model.group);
+  const walls = model.find('torre').material;
+  const face = model.find('esferas').material;
+  walls.emissiveIntensity = 1.1;
+  const hours = [0, 1, 2, 3].map((i) => model.find(`hora-${i}`));
+  const minutes = [0, 1, 2, 3].map((i) => model.find(`minuto-${i}`));
+  const vane = model.find('veleta');
+  const TURN = Math.PI * 24; // 12 horas, en vueltas del minutero
+  const fx = { extra: 0, vane: 0 };
+  let last = 0;
+  let drift = 0;
+  return {
+    group: g,
+    height: 2.35,
+    lights: [walls, face],
+    label: 'Dar la hora',
+    studio: () => model.studio([walls, face], 0.4),
+    update(t, speed) {
+      const dt = Math.min(0.05, Math.max(0, t - last));
+      last = t;
+      // Marca la hora de verdad; en el gran final corre y después vuelve a su hora
+      if (speed > 1.05) drift += dt * 0.9 * (speed - 1);
+      else drift += (Math.round(drift / TURN) * TURN - drift) * (1 - Math.exp(-dt * 1.5));
+      const now = new Date();
+      const hour = (now.getHours() % 12) + now.getMinutes() / 60 + now.getSeconds() / 3600;
+      const a = hour * Math.PI * 2 + drift + fx.extra;
+      for (const o of minutes) o.rotation.z = -a;
+      for (const o of hours) o.rotation.z = -a / 12;
+      vane.rotation.y = 0.5 + Math.sin(t * 0.35) * 0.5 + Math.sin(t * 0.83) * 0.2 + fx.vane;
+      litUp(walls, 0.97 + 0.03 * Math.sin(t * 1.7));
+      litUp(face);
+    },
+    tap(ctx) {
+      gsap.fromTo(fx, { extra: -TURN }, { extra: 0, duration: 2.6, ease: 'power3.inOut' });
+      gsap.fromTo(fx, { vane: 0 }, { vane: Math.PI * 4, duration: 3, ease: 'power2.out', onComplete: () => (fx.vane = 0) });
+      flash(face, 2.6, 2.4);
+      flash(walls, 2.4, 2.4);
+      gsap.fromTo(g.scale, { y: 0.96 }, { y: 1, duration: 0.8, ease: 'elastic.out(1, 0.3)' });
+      ctx?.sparkle(ctx.at(2.2), '#ffd27a', 16, 0.6);
+    },
+  };
+}
+
+function house(options) {
+  const model = options.balcony ? blenderModel('casa-balcon') : null;
+  if (!model) return simpleHouse(options);
+  const g = new THREE.Group();
+  g.add(model.group);
+  const walls = model.find('casa').material;
+  walls.emissiveIntensity = 1.15;
+  const plants = { value: 0.3 };
+  leafGlow(model.find('plantas').material, plants);
+  // Bombillitos de Navidad colgados del cable del balcón (las mismas medidas de tools/blender/casa_balcon.py)
+  const posts = [-0.335, -0.112, 0.112, 0.335];
+  const points = [];
+  for (let i = 0; i < 3; i++)
+    for (const t of [0.08, 0.25, 0.42, 0.58, 0.75, 0.92]) points.push(new THREE.Vector3(posts[i] + (posts[i + 1] - posts[i]) * t, 0.786 - 0.052 * 4 * t * (1 - t), 0.296));
+  const bulbs = fairyLights(points, 0.0088);
+  g.add(bulbs.bulbs.mesh);
+  return {
+    group: g,
+    height: 1.35,
+    lights: [walls, bulbs.control],
+    label: 'Encender',
+    studio: () => model.studio([walls], 0.45),
+    update(t) {
+      litUp(walls, 0.97 + 0.03 * Math.sin(t * 2.1) * Math.sin(t * 0.9));
+      plants.value = 0.26 * Math.min(2, walls.emissiveIntensity);
+      bulbs.update(t);
+    },
+    tap(ctx) {
+      bulbs.bulbs.chase(1.4);
+      flash(walls, 3, 2.4);
+      flash(bulbs.control, 3, 2.2);
+      squash(g);
+      ctx?.sparkle(ctx.at(0.65, 0.35), '#ff8fc8', 14, 0.6); // pétalos de la buganvilla
     },
   };
 }
@@ -1392,6 +1632,9 @@ const BUILDERS = { yarnDoll, house, cat, lamp, palm, candles, clockTower, arcade
 
 // Modelos 3D que necesita una pieza (para descargarlos antes de construirla).
 const PIECE_MODELS = {
+  palm: ['palmera'],
+  candles: ['velitas'],
+  clockTower: ['torre-reloj'],
   candyCottage: ['casita-dulce'],
   mintTree: ['arbolito-menta'],
   giftPile: ['regalo-dorado', 'regalo-carmesi', 'regalo-plateado'],
@@ -1404,7 +1647,11 @@ const PIECE_MODELS = {
   knitKirby: ['kirby-tejido'],
   groguPlush: ['grogu-peluche'],
 };
-export const modelsOf = (def) => (def.type === 'bracelets' ? [def.options?.model ?? 'manillas-corazon'] : PIECE_MODELS[def.type] ?? []);
+export const modelsOf = (def) => {
+  if (def.type === 'bracelets') return [def.options?.model ?? 'manillas-corazon'];
+  if (def.type === 'house') return def.options?.balcony ? ['casa-balcon'] : [];
+  return PIECE_MODELS[def.type] ?? [];
+};
 
 export function buildPiece(def) {
   const builder = BUILDERS[def.type];

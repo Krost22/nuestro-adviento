@@ -11,3 +11,6 @@ tools/capturas/
 
 # Tráiler: los videos se generan con trailer/render.mjs
 trailer/out/
+
+# Blender: Python guarda sus compilados
+__pycache__/

@@ -199,7 +199,9 @@ export function prepareDayPiece(day) {
 // Devuelve { def, piece: { group, height, update(t, speed), tap(ctx) } }.
 export async function buildDayPiece(day) {
   const { def, P } = await prepareDayPiece(day);
-  return { def, piece: P.buildPiece(def) };
+  const piece = P.buildPiece(def);
+  piece.studio?.(); // aquí la luz es de estudio, no la del cuarto
+  return { def, piece };
 }
 
 // Foto de la pieza del día. Si es un modelo 3D, sale el modelo solo; si es una pieza hecha en código

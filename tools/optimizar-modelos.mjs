@@ -1,4 +1,4 @@
-// Optimiza los modelos de Meshy AI (carpeta Models/) para que pesen poco en la web.
+// Optimiza los modelos de Meshy AI y de Blender (carpeta Models/) para que pesen poco en la web.
 //
 //   node tools/optimizar-modelos.mjs <carpeta del proyecto> [nombre…]
 //
@@ -12,6 +12,9 @@
 //   · `color` y `detail`: tamaño en px de la textura de color y de las de relieve/brillo (por defecto 1024 y 512).
 // - Modelos con la textura hecha pedacitos (el arbolito de menta: 7,6 millones de triángulos): el color se pasa
 //   a los vértices y se descarta la textura; así se puede reducir sin que los colores se dañen.
+// - Modelos hechos en Blender (`blender`, ver tools/blender): ya vienen con los triángulos justos y las texturas
+//   horneadas, así que no se reducen. Se conservan sus nodos (agujas del reloj, copa de la palmera, mechas…), se
+//   rellena el fondo de las texturas, y se comprimen. `luz`: tamaño del mapa emisivo.
 // - Los muñecos (muneco-rojo, muneco-lila) tienen huesos y animaciones: se optimizan aparte (ver README).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,6 +40,10 @@ const MODELS = [
   { out: 'relojes-pareja', error: 0.0005, normals: 0.5, color: 2048, detail: 1024, bake: true },
   { out: 'cactus-matera-carita', error: 0.0007, color: 2048, detail: 1024, bake: true },
   { out: 'cactus-matera-iniciales', error: 0.001, color: 2048, detail: 1024, bake: true },
+  { out: 'palmera', blender: true, color: 2048, detail: 2048 },
+  { out: 'velitas', blender: true, color: 2048, detail: 2048, luz: 1024 },
+  { out: 'torre-reloj', blender: true, color: 2048, detail: 2048, luz: 2048 },
+  { out: 'casa-balcon', blender: true, color: 2048, detail: 2048, luz: 2048 },
 ];
 
 const project = process.argv[2];
@@ -289,6 +296,80 @@ function dilate(data, mask, W, H, steps) {
   }
 }
 
+// ---------- Modelos hechos en Blender ----------
+async function deBlender(def, file) {
+  const doc = await io.read(file);
+  const before = countTris(doc);
+  const root = doc.getRoot();
+  root.listMeshes().forEach((m) => m.setName('')); // en el juego cada cosa se busca por el nombre de su nodo
+  for (const m of root.listMaterials()) {
+    const color = m.getBaseColorTexture();
+    if (!color) continue;
+    const orm = m.getMetallicRoughnessTexture();
+    if (orm) m.setOcclusionTexture(orm); // la sombra de contacto viaja en el rojo
+    const { mask, W, H } = await holes(color.getImage());
+    for (const t of [color, orm, m.getNormalTexture()]) if (t) t.setImage(await fillHoles(t.getImage(), mask, W, H)).setMimeType('image/png');
+  }
+  await doc.transform(
+    dedup(),
+    weld(),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [def.color, def.color], slots: /^baseColorTexture$/, quality: 88 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [def.detail, def.detail], slots: /^normalTexture$/, quality: 88 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [def.orm ?? 1024, def.orm ?? 1024], slots: /^(metallicRoughnessTexture|occlusionTexture)$/, quality: 84 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [def.luz ?? 1024, def.luz ?? 1024], slots: /^emissiveTexture$/, quality: 86 }),
+    prune({ keepLeaves: true, keepAttributes: true }),
+    meshopt({ encoder: MeshoptEncoder, level: 'high', quantizeColor: 12, quantizeTexcoord: 14 })
+  );
+  return { doc, before, after: countTris(doc) };
+}
+
+// Lo que quedó negro del todo en el color es fondo (no pertenece a ninguna cara).
+async function holes(image) {
+  const { data, info } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const mask = new Uint8Array(info.width * info.height);
+  for (let p = 0; p < mask.length; p++) mask[p] = data[p * 3] + data[p * 3 + 1] + data[p * 3 + 2] > 0 ? 1 : 0;
+  return { mask, W: info.width, H: info.height };
+}
+
+// Rellena el fondo con el promedio de lo que tenga cerca: de lejos (mipmaps) no se le mete negro a los bordes.
+async function fillHoles(image, mask, W, H) {
+  const { data } = await sharp(image).removeAlpha().resize(W, H).raw().toBuffer({ resolveWithObject: true });
+  const levels = [{ w: W, h: H, c: new Float32Array(W * H * 3), a: new Float32Array(W * H) }];
+  for (let p = 0; p < W * H; p++) if (mask[p]) (levels[0].a[p] = 1), levels[0].c.set([data[p * 3], data[p * 3 + 1], data[p * 3 + 2]], p * 3);
+  while (levels.at(-1).w > 1) {
+    const s = levels.at(-1);
+    const w = s.w >> 1;
+    const h = s.h >> 1;
+    const d = { w, h, c: new Float32Array(w * h * 3), a: new Float32Array(w * h) };
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const q = y * w + x;
+        for (const i of [0, 1, s.w, s.w + 1]) {
+          const p = y * 2 * s.w + x * 2 + i;
+          d.a[q] += s.a[p];
+          for (let k = 0; k < 3; k++) d.c[q * 3 + k] += s.c[p * 3 + k];
+        }
+        if (d.a[q] > 1) {
+          for (let k = 0; k < 3; k++) d.c[q * 3 + k] /= d.a[q];
+          d.a[q] = 1;
+        }
+      }
+    levels.push(d);
+  }
+  for (let l = levels.length - 2; l >= 0; l--) {
+    const d = levels[l];
+    const s = levels[l + 1];
+    for (let p = 0; p < d.a.length; p++) {
+      if (d.a[p] >= 1) continue;
+      const q = Math.min(s.h - 1, ((p / d.w) | 0) >> 1) * s.w + Math.min(s.w - 1, (p % d.w) >> 1);
+      const r = 1 - d.a[p];
+      for (let k = 0; k < 3; k++) d.c[p * 3 + k] += s.c[q * 3 + k] * r;
+      d.a[p] = 1;
+    }
+  }
+  return sharp(Uint8Array.from(levels[0].c, (v) => Math.max(0, Math.min(255, Math.round(v)))), { raw: { width: W, height: H, channels: 3 } }).png({ compressionLevel: 1 }).toBuffer();
+}
+
 // ---------- Modelos muy densos: color en los vértices ----------
 const srgbToLinear = new Float32Array(256).map((_, i) => {
   const c = i / 255;
@@ -441,7 +522,7 @@ for (const def of MODELS) {
   const file = path.join(project, 'Models', `${def.out}.glb`);
   const t0 = Date.now();
   console.log(`▸ ${def.out}`);
-  const { doc, before, after } = await (def.vertexColors ? vertexColored(def, file) : textured(def, file));
+  const { doc, before, after } = await (def.blender ? deBlender(def, file) : def.vertexColors ? vertexColored(def, file) : textured(def, file));
   const dest = path.join(outDir, `${def.out}.glb`);
   await io.write(dest, doc);
   const mb = (f) => (fs.statSync(f).size / 1048576).toFixed(2);

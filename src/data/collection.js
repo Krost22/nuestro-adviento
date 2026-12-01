@@ -10,6 +10,7 @@
 //   bracelets (manillas), loveBottle (botella con foto), flowerBear (oso flor), candyCottage (casita de dulce),
 //   mintTree (arbolito de menta), giftPile (regalos), smileCactus (matera con carita), initialsCactus
 //   (matera E ♥ V), coupleWatches (relojes), knitKirby (Kirby) y groguPlush (Grogu).
+//   Las modeladas en Blender (tools/blender) son: house con balcón, palm, candles y clockTower.
 //   Para cambiarlas de día, basta mover su línea a otro `day`.
 // - Las piezas de formas simples que salieron para darles campo (lamp, bench, lighthouse, ferrisWheel,
 //   carousel) siguen en pieces.js: se pueden volver a usar poniendo su `type` en cualquier día.

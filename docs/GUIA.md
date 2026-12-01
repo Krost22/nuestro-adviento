@@ -145,6 +145,25 @@ Las cinco más nuevas tienen su propio gesto al tocarlas:
 
 En el gran final las pantallas de los relojes, el corazón del cactus y el rubor de la matera se encienden, y Grogu flota. Para hacerles campo salieron cinco piezas de formas simples (farol, banca del amor, faro, rueda de Chicago y carrusel); siguen en `src/collection/pieces.js`, así que se pueden volver a poner en cualquier día con su `type` (`lamp`, `bench`, `lighthouse`, `ferrisWheel`, `carousel`).
 
+Y cuatro están modeladas en Blender, con medidas y detalles de Cartagena:
+
+| Pieza | Cómo es | Qué hace |
+|---|---|---|
+| Casa con balcón (5) | Casa colonial: portada de piedra y portón con estoperoles, ventanas de reja, balcón corrido con tejadillo, tejas una por una, buganvilla, placa E ♥ V, corona de Navidad y un gatito en el andén | Se prenden sus faroles y ventanas, y una ola recorre los bombillos del balcón |
+| Palmera (6) | Cocotero con cada foliolo modelado, tronco anillado, arena con estrella de mar y conchas | Se mece con la brisa (y en el regalo del día 6 suelta sus tres cocos) |
+| Velitas (7) | Cinco velas con su cera derretida sobre una rodaja de madera, con pino, canela, naranja y bayas | Se avivan: la cera se enciende por dentro |
+| Torre del Reloj (8) | La muralla con sus tres arcos, la portada de piedra con su remate y la torre amarilla con sus cuatro relojes | Marca la hora de verdad; al tocarla da la vuelta completa y gira la veleta |
+
+Cada una se arma con un script de `tools/blender/` (Blender 5.2, sin abrir la ventana), que deja el archivo editable en `Models/blender/<nombre>.blend` y el modelo con sus texturas horneadas en `Models/<nombre>.glb`:
+
+```bash
+blender -b --factory-startup --python tools/blender/casa_balcon.py            # también: palmera, velitas, torre_reloj
+blender -b --factory-startup --python tools/blender/casa_balcon.py -- --vista  # solo fotos de prueba (tools/capturas), sin hornear
+node tools/optimizar-modelos.mjs . casa-balcon                                 # la versión para la página
+```
+
+La luz de faroles, velas y ventanas también viene horneada (en el mapa emisivo), así que se ven prendidas sin gastar luces. Los nodos con nombre (`hora-0`, `copa`, `mecha-0`…) son los que el juego mueve: si se cambian en Blender, hay que conservar esos nombres.
+
 Cómo se optimizan sin que se note (`tools/optimizar-modelos.mjs`): se quitan triángulos solo hasta donde la forma se aleja 0,05 % del original (0,07–0,1 % en los cactus); el relieve fino que se pierde (puntos del tejido, pelaje, espinas) se "hornea" en el mapa de relieve, y en las cosas brillantes (manillas, bolas, relojes) se dejan más triángulos en los bordes. La textura de color queda en 2048 px WebP y las de relieve y brillo en 1024 px. El arbolito de menta es distinto: su textura viene en miles de pedacitos, así que el color se pasa a los vértices (250 000 triángulos). Para volver a optimizarlos (por ejemplo, si cambias un modelo en `Models/`):
 
 ```bash

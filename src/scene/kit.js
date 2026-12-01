@@ -123,7 +123,8 @@ function flameMaterial(phase) {
 }
 
 // Llama de vela que titila, con un halo suave alrededor.
-export function createFlame(size = 1) {
+// halo: tamaño del halo · bright: qué tan fuerte es · near: cuánto se acerca el halo a la cámara (para que no lo corte la vela que tiene debajo).
+export function createFlame(size = 1, { halo = 0.9, bright = 1, near = 0 } = {}) {
   dotTex ??= softDotTexture();
   const group = new THREE.Group();
   const phase = Math.random() * 10;
@@ -133,8 +134,21 @@ export function createFlame(size = 1) {
   const glow = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: dotTex, color: new THREE.Color(1.5, 0.95, 0.45), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
   );
-  glow.scale.setScalar(0.9 * size);
+  glow.scale.setScalar(halo * size);
   glow.position.y = 0.12 * size;
+  if (near) {
+    // Solo cambia la profundidad con la que se compara: el halo se ve del mismo tamaño y en el mismo sitio.
+    glow.material.onBeforeCompile = (shader) => {
+      shader.uniforms.uNear = { value: near };
+      shader.vertexShader = shader.vertexShader.replace('uniform vec2 center;', 'uniform vec2 center;\nuniform float uNear;').replace(
+        'gl_Position = projectionMatrix * mvPosition;',
+        /* glsl */ `gl_Position = projectionMatrix * mvPosition;
+        vec4 cerca = projectionMatrix * vec4(mvPosition.xyz * (1.0 - min(0.5, uNear / length(mvPosition.xyz))), 1.0);
+        gl_Position.z = cerca.z / cerca.w * gl_Position.w;`
+      );
+    };
+    glow.material.customProgramCacheKey = () => 'halo-cerca';
+  }
   group.add(flame, glow);
   let boost = 1;
   return {
@@ -145,8 +159,8 @@ export function createFlame(size = 1) {
     update(t) {
       const f = 0.88 + 0.12 * Math.sin(t * 13 + phase) * Math.sin(t * 7.3 + phase * 2);
       flame.scale.set(0.09 * size * boost, 0.25 * size * boost, 0.09 * size * boost);
-      glow.material.opacity = 0.7 + 0.3 * f;
-      glow.scale.setScalar(0.9 * size * f * boost);
+      glow.material.opacity = (0.7 + 0.3 * f) * bright;
+      glow.scale.setScalar(halo * size * f * (near ? Math.sqrt(boost) : boost));
     },
   };
 }

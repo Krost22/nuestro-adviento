@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { tier } from '../scene/stage.js';
 
-// Modelos 3D de las piezas de la colección (hechos con Meshy AI y optimizados para web; ver README).
+// Modelos 3D de las piezas de la colección (hechos con Meshy AI o en Blender, y optimizados para web; ver README).
 // Solo se descargan los de las piezas que pueden aparecer hoy: los de días futuros no hacen falta.
 
 const URLS = import.meta.glob('./models/*.glb', { query: '?url', import: 'default', eager: true });
@@ -49,15 +49,16 @@ export const hasPieceModel = (name) => cache.has(name);
 
 // Una copia del modelo, apoyada en y = 0, centrada, y del tamaño pedido
 // (cabe dentro de `height` de alto y `width` de ancho). Devuelve null si el modelo no está cargado.
-export function pieceModel(name, { height = Infinity, width = Infinity } = {}) {
+// Con `fit: false` queda tal cual está en el archivo (los de Blender ya vienen a su tamaño y en su puesto).
+export function pieceModel(name, { height = Infinity, width = Infinity, fit = true } = {}) {
   const source = cache.get(name);
   if (!source) return null;
   const model = source.clone(true);
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  const k = Math.min(height / size.y, width / Math.max(size.x, size.z));
-  model.position.set(-center.x, -box.min.y, -center.z);
+  const k = fit ? Math.min(height / size.y, width / Math.max(size.x, size.z)) : 1;
+  if (fit) model.position.set(-center.x, -box.min.y, -center.z);
   const group = new THREE.Group();
   group.add(model);
   group.scale.setScalar(k);
