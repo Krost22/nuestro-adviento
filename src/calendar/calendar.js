@@ -117,17 +117,25 @@ export async function createCalendar() {
   const forced = overrideDate();
   const offset = forced ? 0 : await serverOffsetMs();
   const today = forced ?? colombiaDate(Date.now() + offset);
-  const opened = loadSet(STORAGE_KEY);
-  const seen = loadSet(SEEN_KEY);
-  // Solo cuentan como vistas las piezas de regalos abiertos.
-  for (const d of seen) if (!opened.has(d)) seen.delete(d);
-  let finaleSeen = loadSet(FINALE_KEY).has(1);
 
   // Día de diciembre que ya llegó: 0 = todavía no es diciembre, 24+ = ya pasó Nochebuena.
   let currentDay = 0;
   if (today.y > CONFIG.year || (today.y === CONFIG.year && today.m === 12)) {
     currentDay = today.y > CONFIG.year ? 99 : today.d;
   }
+
+  // Regalos abiertos: los que se terminaron en este navegador y, además, todos los de días que ya pasaron.
+  // Así la colección siempre tiene las piezas de los días anteriores aunque el celular haya perdido lo guardado
+  // (otro navegador, el de WhatsApp o Instagram, Safari que borró los datos, o se salió antes de la tarjeta final).
+  // El de hoy NO entra: ese lo abre ella. Los días pasados se calculan con la fecha, no se guardan,
+  // para que simular una fecha en el menú de prueba no deje marcas.
+  const saved = loadSet(STORAGE_KEY);
+  const opened = new Set(saved);
+  for (let d = 1; d < Math.min(currentDay, 25); d++) opened.add(d);
+  const seen = loadSet(SEEN_KEY);
+  // Solo cuentan como vistas las piezas de regalos abiertos.
+  for (const d of seen) if (!opened.has(d)) seen.delete(d);
+  let finaleSeen = loadSet(FINALE_KEY).has(1);
 
   // Días que faltan para el 1 de diciembre.
   const msPerDay = 86400e3;
@@ -147,7 +155,8 @@ export async function createCalendar() {
     },
     markOpened(day) {
       opened.add(day);
-      saveSet(STORAGE_KEY, opened);
+      saved.add(day);
+      saveSet(STORAGE_KEY, saved);
     },
     // Piezas de la colección que ya se vieron aparecer.
     seen,

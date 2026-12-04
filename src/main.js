@@ -244,12 +244,10 @@ async function main() {
     if (currentDay === 0) return daysToStart === 1 ? 'Mañana se abre el primer regalo' : `Faltan ${daysToStart} días para el primer regalo`;
     if (currentDay > 24) return '¡Feliz Navidad!';
     if (currentDay === 24 && opened.has(24)) return '24 de diciembre · ¡Feliz Nochebuena!';
-    let pending = 0;
-    for (let d = 1; d < currentDay; d++) if (!opened.has(d)) pending++;
-    const extra = pending ? ` · tienes ${pending} sin abrir` : '';
+    // (Los días anteriores ya cuentan como abiertos: solo queda pendiente, a lo sumo, el de hoy.)
     return opened.has(currentDay)
-      ? `${calendar.todayLabel()} · mañana hay otro${extra}`
-      : `${calendar.todayLabel()} · el regalo ${currentDay} te espera${extra}`;
+      ? `${calendar.todayLabel()} · mañana hay otro`
+      : `${calendar.todayLabel()} · el regalo ${currentDay} te espera`;
   }
 
   function hintText() {
