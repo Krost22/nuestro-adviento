@@ -10,55 +10,91 @@
 // canción nunca se calla; la velocidad no sube; tras varios fallos seguidos entra la ayuda automática.
 // Secreto: girar el disco al revés lo rebobina, con sonido de DJ.
 
-// PROVISIONAL: la canción (por ahora Jingle Bells, dominio público), letreros y mensaje final.
-const TEXTO_CANCION = 'Canción de prueba: Jingle Bells (dominio público)';
+// La canción es ORIGINAL (compuesta para este regalo, no es la grabación ni la melodía de otra canción), con la onda
+// de rock and roll de «You're the One That I Want»: La menor, 108 bpm, batería, palmas, bajo caminante y guitarra.
+// PENDIENTE: los letreros que salen durante la canción y el mensaje final (TEXTOS-PENDIENTES.md, día 10).
+const TEXTO_CANCION = 'Nuestra canción · inspirada en «You’re the One That I Want»';
 const LETREROS = [
   { compas: 1, texto: '(aquí va un pedazo de nuestra canción)' },
-  { compas: 6, texto: 'Frase 1 de la canción' },
-  { compas: 11, texto: 'Frase 2 de la canción' },
+  { compas: 5, texto: 'Frase 1 de la canción' },
+  { compas: 9, texto: 'Frase 2 de la canción' },
   { compas: 17, texto: 'Ahora los dos pulgares: un abrazo 🤍🖤' },
   { compas: 21, texto: 'Frase 3 de la canción' },
 ];
 const FRASE_FINAL = 'Cada nota que acertaste es un pedacito de nosotros 💖';
 
-const BPM = 132;
+// ---------- La canción ----------
+// Para cambiar la melodía, cambia solo este bloque: el instrumental, los carriles y el puente se acomodan solos.
+//   Cada compás es una lista de notas [nota MIDI, pulsos]; los pulsos de un compás suman 4.
+//   Nota MIDI: 60 = Do, 62 = Re, 64 = Mi, 65 = Fa, 67 = Sol, 69 = La, 71 = Si, 72 = Do de arriba (+12 = una octava).
+//   null en vez de nota = silencio.
+//   ESTROFA: los primeros compases (los 4 primeros van en un solo carril) · PUENTE: notas largas a dos pulgares
+//   ([grave, aguda], una por compás) · CORO: el final, con todo sonando.
+//   PROGRESION: un acorde por compás, de la lista ACORDES (tantos como compases tengan ESTROFA + PUENTE + CORO).
+const BPM = 108;
+const ESTROFA = [
+  // La pregunta (un solo carril)
+  [[69, 1], [72, 1], [76, 1.5], [74, 0.5]],
+  [[72, 1], [69, 0.5], [67, 0.5], [69, 2]],
+  [[65, 1], [69, 1], [72, 1], [74, 1]],
+  [[71, 1.5], [68, 0.5], [64, 2]],
+  // La respuesta (ya en los dos carriles)
+  [[76, 1], [76, 0.5], [74, 0.5], [72, 1], [69, 1]],
+  [[72, 0.5], [74, 0.5], [76, 1], [null, 1], [81, 1]],
+  [[79, 1], [77, 1], [76, 1], [72, 1]],
+  [[74, 1], [71, 1], [68, 1], [71, 1]],
+  // Subiendo
+  [[69, 1], [72, 1], [77, 2]],
+  [[76, 0.5], [77, 0.5], [76, 1], [72, 2]],
+  [[67, 1], [72, 1], [76, 2]],
+  [[74, 0.5], [76, 0.5], [74, 1], [72, 1], [67, 1]],
+  [[69, 1], [74, 1], [77, 1], [74, 1]],
+  [[72, 1], [74, 1], [77, 1.5], [76, 0.5]],
+  [[76, 1], [71, 1], [68, 1], [71, 1]],
+  [[76, 2], [71, 1], [68, 1]],
+];
+const PUENTE = [
+  [53, 69],
+  [55, 71],
+  [57, 72],
+  [52, 68],
+];
+const CORO = [
+  [[72, 1], [72, 0.5], [74, 0.5], [76, 1], [79, 1]],
+  [[79, 1.5], [76, 0.5], [74, 2]],
+  [[72, 1], [76, 1], [81, 1], [79, 0.5], [76, 0.5]],
+  [[77, 1.5], [76, 0.5], [72, 2]],
+  [[72, 0.5], [74, 0.5], [76, 1], [79, 1], [81, 1]],
+  [[79, 1], [77, 0.5], [76, 0.5], [74, 2]],
+  [[71, 1], [74, 1], [76, 1], [80, 1]],
+  [[81, 4]],
+];
+const PROGRESION = 'Am Am F E Am Am F E F F C C Dm Dm E E F G Am E C G Am F C G E Am'.split(' ');
+// bajo: raíz grave · paso: los cuatro pasos del bajo caminante (semitonos sobre la raíz) · guitarra: el acorde
+const ACORDES = {
+  Am: { bajo: 45, paso: [0, 3, 7, 9], guitarra: [57, 64, 69, 72] },
+  C: { bajo: 48, paso: [0, 4, 7, 9], guitarra: [55, 60, 64, 67] },
+  Dm: { bajo: 50, paso: [0, 3, 7, 9], guitarra: [57, 62, 65, 69] },
+  E: { bajo: 40, paso: [0, 4, 7, 10], guitarra: [56, 59, 64, 68] },
+  F: { bajo: 41, paso: [0, 4, 7, 9], guitarra: [57, 60, 65, 69] },
+  G: { bajo: 43, paso: [0, 4, 7, 9], guitarra: [55, 59, 62, 67] },
+};
+const PUENTE_DESDE = ESTROFA.length; // compás donde empieza el puente
+const CORO_DESDE = PUENTE_DESDE + PUENTE.length;
+if (import.meta.env?.DEV) {
+  [...ESTROFA, ...CORO].forEach((compas, i) => {
+    const suma = compas.reduce((s, [, p]) => s + p, 0);
+    if (suma !== 4) console.warn(`Día 10: el compás ${i + 1} de la melodía suma ${suma} pulsos (deberían ser 4)`);
+  });
+  if (PROGRESION.length !== CORO_DESDE + CORO.length) console.warn('Día 10: PROGRESION no tiene un acorde por compás');
+  for (const a of PROGRESION) if (!ACORDES[a]) console.warn(`Día 10: falta el acorde ${a} en ACORDES`);
+}
+
 const PULSO = 60 / BPM;
 const OCTAVA = 12;
 const VIAJE = 1.7; // segundos que tarda una nota en llegar a la línea
 const VENTANA = 0.12;
 const PERFECTO = 0.05;
-
-// Melodía: [nota MIDI, pulsos]
-const MEL_A = [
-  [[64, 1], [64, 1], [64, 2]],
-  [[64, 1], [64, 1], [64, 2]],
-  [[64, 1], [67, 1], [60, 1.5], [62, 0.5]],
-  [[64, 4]],
-];
-const MEL_B = [
-  [[65, 1], [65, 1], [65, 1.5], [65, 0.5]],
-  [[65, 1], [64, 1], [64, 1], [64, 0.5], [64, 0.5]],
-  [[64, 1], [62, 1], [62, 1], [64, 1]],
-  [[62, 2], [67, 2]],
-];
-const MEL_C = [
-  [[65, 1], [65, 1], [65, 1.5], [65, 0.5]],
-  [[65, 1], [64, 1], [64, 1], [64, 0.5], [64, 0.5]],
-  [[67, 1], [67, 1], [65, 1], [62, 1]],
-  [[60, 4]],
-];
-// El puente: notas largas a dos pulgares (grave a la izquierda, aguda a la derecha)
-const PUENTE = [
-  [55, 64],
-  [53, 65],
-  [54, 66],
-  [55, 67],
-];
-const BAJO = { C: 48, F: 41, D: 50, G: 43 };
-const ACORDES = { C: [60, 64, 67], F: [60, 65, 69], D: [62, 66, 69], G: [59, 62, 67] };
-const PROGRESION = 'C C C C F C D G C C C C F C G C C F D G C C C C F C G C'.split(' ');
-const PUENTE_DESDE = 16; // compás donde empieza el puente
-const CORO_DESDE = 20;
 
 const YY = `<g transform="scale(.6)"><circle r="50" fill="#fffaf5"/><path d="M0 -50 A50 50 0 0 0 0 50 Z" fill="#151515"/><circle cy="-25" r="25" fill="#fffaf5"/><circle cy="25" r="25" fill="#151515"/><circle cy="-25" r="8" fill="#151515"/><circle cy="25" r="8" fill="#fffaf5"/></g>`;
 
@@ -71,6 +107,10 @@ function armarNotas() {
   const melodia = (mel, compas0, unCarril = false) =>
     mel.forEach((compas, i) =>
       compas.forEach(([m, p]) => {
+        if (m === null) {
+          pulso += p;
+          return;
+        }
         if (unCarril) carril = 1;
         else if (previa === null || m > previa) carril = 1;
         else if (m < previa) carril = 0;
@@ -80,18 +120,15 @@ function armarNotas() {
         previa = m;
       })
     );
-  melodia(MEL_A, 0, true);
-  melodia(MEL_B, 4);
-  melodia(MEL_A, 8);
-  melodia(MEL_C, 12);
+  melodia(ESTROFA.slice(0, 4), 0, true);
+  melodia(ESTROFA.slice(4), 4);
   PUENTE.forEach(([lo, hi], i) => {
     notas.push({ m: lo, pulso, carril: 0, compas: PUENTE_DESDE + i, largo: 3.5 });
     notas.push({ m: hi, pulso, carril: 1, compas: PUENTE_DESDE + i, largo: 3.5 });
     pulso += 4;
   });
   previa = null;
-  melodia(MEL_A, CORO_DESDE);
-  melodia(MEL_C, CORO_DESDE + 4);
+  melodia(CORO, CORO_DESDE);
   return notas.map((n) => ({ ...n, estado: 'espera', t: 0, fin: 0, caida: 0 }));
 }
 
@@ -324,21 +361,59 @@ export default async function (k) {
   });
 
   // ---------- Acompañamiento: se programa compás a compás según la racha ----------
+  // Rock and roll: bajo caminante, bombo y caja, guitarra en el 2 y el 4. Con racha de 6 entran las palmas y el
+  // platillo en corcheas; con racha de 12, los adornos de guitarra. En el coro suena todo.
   let nextBar = 0;
+  // (los acordes largos van al centro: el paneo se suelta a los 2,5 s y los cortaría)
+  const rasgueo = (notas, t, gain, decay = 0.35) => notas.forEach((m, j) => k.cuerda(m, { when: t + j * 0.012, gain, decay, brillo: 0.55, pan: decay < 1 ? 0.25 : 0 }));
   const programaCompas = (i, b0) => {
-    const ac = PROGRESION[i];
+    const ac = ACORDES[PROGRESION[i]];
     const lleno = i >= CORO_DESDE;
     const puente = i >= PUENTE_DESDE && i < CORO_DESDE;
-    // base: bajo y acordes (siempre)
-    for (const off of [0, 2]) k.note(BAJO[ac] - (off ? 0 : 0), { type: 'triangle', dur: 0.7, gain: 0.09, when: b0 + off * PULSO });
-    for (const off of [1, 3]) for (const nota of ACORDES[ac]) k.note(nota, { type: 'sine', dur: 1.1, gain: 0.026, when: b0 + off * PULSO });
-    // ritmo: con racha de 6 o en el coro
-    if (racha >= 6 || lleno) for (let s = 0; s < 8; s++) k.note(s % 2 ? 100 : 96, { type: 'square', dur: 0.02, gain: s % 4 === 0 ? 0.012 : 0.006, when: b0 + s * PULSO * 0.5 });
-    // campanitas: con racha de 12 o en el coro
-    if (racha >= 12 || lleno) [0, 1, 2].forEach((j) => k.tine(ACORDES[ac][j] + 24, { gain: 0.03, when: b0 + (j + 0.5) * PULSO, decay: 0.8 }));
-    // el puente: un coro suave
-    if (puente) k.coro(ACORDES[ac], { when: b0, dur: 4 * PULSO, gain: 0.04 });
-    if (lleno && i % 2 === 0) k.coro(ACORDES[ac].map((m) => m - 12), { when: b0, dur: 8 * PULSO, gain: 0.035 });
+    const ultimo = i === BARS - 1;
+    const en = (pulso) => b0 + pulso * PULSO;
+    if (ultimo) {
+      // el final: un solo golpe de todo y que suene
+      k.bateria('crash', { when: en(0), gain: 1.2 });
+      k.bateria('bombo', { when: en(0), gain: 1.2 });
+      k.cuerda(ac.bajo, { when: en(0), gain: 0.2, decay: 2.4, brillo: 0.2 });
+      rasgueo(ac.guitarra, en(0), 0.1, 2.4);
+      k.coro(ac.guitarra.slice(0, 3), { when: en(0), dur: 4 * PULSO, gain: 0.05 });
+      return;
+    }
+    if (puente) {
+      // el abrazo: todo se calma; bajo largo, platillo abierto y un coro suave
+      k.cuerda(ac.bajo, { when: en(0), gain: 0.18, decay: 2.2, brillo: 0.2 });
+      k.bateria('bombo', { when: en(0), gain: 0.8 });
+      k.bateria('abierto', { when: en(0), gain: 0.8 });
+      for (const p of [1, 2, 3]) k.bateria('platillo', { when: en(p), gain: 0.7 });
+      rasgueo(ac.guitarra, en(0), 0.06, 1.6);
+      k.coro(ac.guitarra.slice(0, 3), { when: en(0), dur: 4 * PULSO, gain: 0.04 });
+      // redoble antes del coro
+      if (i === CORO_DESDE - 1) for (let s = 0; s < 4; s++) k.bateria('caja', { when: en(3 + s * 0.25), gain: 0.5 + s * 0.2 });
+      return;
+    }
+    // base (siempre): bajo caminante, bombo en el 1 y el 3, caja y guitarra en el 2 y el 4
+    ac.paso.forEach((sube, p) => {
+      k.cuerda(ac.bajo + sube, { when: en(p), gain: 0.17, decay: 0.7, brillo: 0.2 });
+      k.note(ac.bajo + sube, { type: 'triangle', dur: PULSO * 0.8, gain: 0.05, when: en(p) });
+    });
+    for (const p of [0, 2]) k.bateria('bombo', { when: en(p) });
+    for (const p of [1, 3]) {
+      k.bateria('caja', { when: en(p), gain: lleno ? 1 : 0.7 });
+      rasgueo(ac.guitarra, en(p), 0.07);
+    }
+    if (i === CORO_DESDE) k.bateria('crash', { when: en(0) });
+    // ritmo: palmas y platillo en corcheas
+    if (racha >= 6 || lleno) {
+      for (let s = 0; s < 8; s++) k.bateria('platillo', { when: en(s / 2), gain: s % 2 ? 0.6 : 1 });
+      for (const p of [1, 3]) k.bateria('palmas', { when: en(p), gain: 0.8 });
+    }
+    // adornos de guitarra: una subidita al final de cada dos compases
+    if ((racha >= 12 || lleno) && i % 2 === 1) [0, 1, 2].forEach((j) => k.cuerda(ac.guitarra[j + 1] + 12, { when: en(2.5 + j * 0.5), gain: 0.08, decay: 0.5, brillo: 0.7, pan: -0.3 }));
+    if (lleno && i % 2 === 0) k.coro(ac.guitarra.slice(0, 3).map((m) => m - 12), { when: en(0), dur: 8 * PULSO, gain: 0.03 });
+    // redoble al final de la estrofa, antes del puente
+    if (i === PUENTE_DESDE - 1) for (let s = 0; s < 4; s++) k.bateria('caja', { when: en(3 + s * 0.25), gain: 0.4 + s * 0.15 });
   };
   // la voz suave de "el otro lado": toca cada nota bajito, así la canción nunca se calla
   const programaGuia = () => {
@@ -658,6 +733,6 @@ export default async function (k) {
     emoji: '🎶',
     title: pct >= 0.6 ? '¡Tocaste nuestra canción!' : '¡Nuestra canción, a tu ritmo!',
     message: `Tocaste ${aciertos} de ${TOTAL} notas\n${FRASE_FINAL}`,
-    note: `Cuatro actos: poner la aguja y 4 toquecitos al ritmo (calibración escondida; desfase medido: ${Math.round(beat.offset * 1000)} ms), la canción en un carril y luego en dos, el puente con notas largas a dos pulgares (un abrazo) y el coro con las manillas 3D. Las notas falladas las toca bajito "el otro lado"; tras 6 fallos seguidos entra la ayuda. Secreto: girar el disco al revés. Falta decidir la canción real.`,
+    note: `Cuatro actos: poner la aguja y 4 toquecitos al ritmo (calibración escondida; desfase medido: ${Math.round(beat.offset * 1000)} ms), la canción en un carril y luego en dos, el puente con notas largas a dos pulgares (un abrazo) y el coro con las manillas 3D. Las notas falladas las toca bajito "el otro lado"; tras 6 fallos seguidos entra la ayuda. Secreto: girar el disco al revés. La canción es original, inspirada en «You’re the One That I Want».`,
   });
 }

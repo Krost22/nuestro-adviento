@@ -71,7 +71,7 @@ El mapa está calcado de Google Maps. Lugares de su historia, en orden. Para cad
 - **9b** · Premio si te gana (solo aparece si te gana): "un helado doble 🍦"
 
 ## Día 10 · Al ritmo de nuestra canción
-- **10a** · Qué canción es (yo la paso a notas; dime nombre y artista). Ahora suena Jingle Bells.
+- **10a** · ~~Qué canción es~~ Listo: suena una canción original con la onda de «You're the One That I Want» (rock and roll, La menor). La melodía está al principio de `src/gifts/d10.js` (ESTROFA, PUENTE y CORO) por si la quieres cambiar.
 - **10b** · Letrero del comienzo: "(aquí va un pedazo de nuestra canción)"
 - **10c** · Frase 1 de la canción
 - **10d** · Frase 2 de la canción

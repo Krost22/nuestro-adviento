@@ -16,6 +16,7 @@
 //     x.cuerda / x.tine / x.pan / x.bell / x.pluck / x.bass / x.pad / x.flauta / x.coro / x.shaker / x.jingle /
 //     x.block / x.kick / x.bongo (todos reciben primero el tiempo t), x.eighth (una corchea en segundos)
 //   k.cuerda(midi, { when, gain, decay, brillo, pan })   una cuerda de guitarra pulsada (Karplus-Strong)
+//   k.bateria(tipo, { when, gain, pan })   batería: 'bombo' · 'caja' · 'palmas' · 'platillo' · 'abierto' · 'crash' · 'aro'
 import { rand, clamp } from './util.js';
 
 const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -550,6 +551,44 @@ export function installSound(k, { ctx, bus, audio }) {
   k.cuerda = (m, { when = 0, gain = 0.12, decay = 1.8, brillo = 0.5, pan = 0 } = {}) => {
     if (!ready()) return;
     string(out(pan), Math.max(ctx.currentTime + 0.005, when || 0), m, gain, decay, brillo);
+  };
+
+  // Batería sintetizada (la canción del día 10). tipo: 'bombo' · 'caja' · 'palmas' · 'platillo' (cerrado)
+  // · 'abierto' · 'crash' · 'aro'. gain multiplica el volumen de cada golpe (1 = normal).
+  k.bateria = (tipo, { when = 0, gain = 1, pan = 0 } = {}) => {
+    if (!ready()) return;
+    const d = out(pan);
+    const t = Math.max(ctx.currentTime + 0.005, when || 0);
+    const g = gain;
+    switch (tipo) {
+      case 'bombo':
+        tone(d, t, { f: 130, f2: 48, glide: 0.09, dur: 0.18, gain: 0.16 * g, attack: 0.002 });
+        noise(d, t, { type: 'lowpass', f: 900, dur: 0.012, gain: 0.05 * g });
+        break;
+      case 'caja':
+        tone(d, t, { type: 'triangle', f: 210, f2: 160, glide: 0.04, dur: 0.07, gain: 0.05 * g, attack: 0.001 });
+        noise(d, t, { f: 2200, q: 0.7, dur: 0.14, gain: 0.07 * g, attack: 0.001 });
+        break;
+      case 'palmas':
+        // tres manos que no caen exactamente juntas y la sala que responde
+        for (let i = 0; i < 3; i++) noise(d, t + i * 0.011, { f: 1250, q: 1.4, dur: 0.012, gain: 0.07 * g, attack: 0.001 });
+        noise(d, t + 0.033, { f: 1250, q: 1.1, dur: 0.09, gain: 0.06 * g, attack: 0.001 });
+        break;
+      case 'platillo':
+        noise(d, t, { type: 'highpass', f: 8500, dur: 0.03, gain: 0.022 * g, attack: 0.001 });
+        break;
+      case 'abierto':
+        noise(d, t, { type: 'highpass', f: 7500, dur: 0.22, gain: 0.02 * g, attack: 0.002 });
+        break;
+      case 'crash':
+        noise(d, t, { type: 'highpass', f: 5000, dur: 1.4, gain: 0.03 * g, attack: 0.002 });
+        noise(d, t, { f: 3200, q: 0.6, dur: 0.5, gain: 0.015 * g, attack: 0.002 });
+        break;
+      case 'aro':
+        tone(d, t, { type: 'triangle', f: 820, f2: 640, glide: 0.02, dur: 0.04, gain: 0.04 * g, attack: 0.001 });
+        noise(d, t, { f: 1800, q: 3, dur: 0.012, gain: 0.03 * g });
+        break;
+    }
   };
 
   // Un coro que canta "aah": sierras desafinadas apenas, con vibrato, pasadas por los formantes de la vocal
