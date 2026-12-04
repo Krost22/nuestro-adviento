@@ -30,7 +30,7 @@ Una caja de regalo sobre una mesa navideña. Adentro hay **24 cajitas**, una por
 - 🎮 **24 minijuegos distintos.** Se arrastra, se raspa, se inclina el celular, se traza, se sopla… cada día un gesto nuevo.
 - 🧶 **Una colección.** Cada regalo abierto suma una pieza 3D de crochet a la mesa de la colección.
 - 🔤 **Una frase secreta.** Cada día deja una letra; el 24 se ordenan solas y dicen dónde está el regalo de verdad.
-- 💾 **Nada se pierde.** El avance se guarda en el navegador: si un día no alcanza a entrar, su regalo la espera.
+- 💾 **Nada se pierde.** Cuando un día pasa, su regalo queda abierto solo y su pieza aparece en la colección (se puede volver a jugar cuando quiera). El regalo de hoy sí lo abre ella.
 - 📱 **Hecho para el celular**, y también se ve bien en el computador.
 
 ## 🎄 Los regalos

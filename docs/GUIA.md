@@ -234,7 +234,10 @@ borrar el progreso de ese navegador y salir del modo prueba. Solo dura en esa pe
 fecha real. Lo que se prueba se guarda en ese navegador, así que conviene probar en el tuyo y no en el de ella.
 
 El progreso de ella (regalos abiertos, piezas, recuerdos) vive en el `localStorage` de su navegador. Mientras la
-dirección del sitio no cambie, se conserva aunque subas cambios.
+dirección del sitio no cambie, se conserva aunque subas cambios. Igual, los regalos de los días que ya pasaron cuentan
+siempre como abiertos (se calculan con la fecha en `src/calendar/calendar.js`, no dependen de lo guardado): así su
+colección no queda incompleta si el celular borra los datos o lo abre desde otro navegador. El del día de hoy solo
+cuenta cuando ella lo termina.
 
 ## Publicar en GitHub Pages
 
