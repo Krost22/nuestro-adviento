@@ -21,7 +21,10 @@ const LETREROS = [
   { compas: 17, texto: 'Ahora los dos pulgares: un abrazo 🤍🖤' },
   { compas: 21, texto: 'Frase 3 de la canción' },
 ];
+const TITULO_FINAL = 'Me encanta esa canción porque me recuerda a nosotros';
 const FRASE_FINAL = 'Cada nota que acertaste es un pedacito de nosotros 💖';
+// El botón de la tarjeta final abre la canción de verdad en Apple Music
+const APPLE_MUSIC = 'https://music.apple.com/co/album/youre-the-one-that-i-want/1440844625?i=1440844700';
 
 // ---------- La canción ----------
 // Para cambiar la melodía, cambia solo este bloque: el instrumental, los carriles y el puente se acomodan solos.
@@ -728,11 +731,11 @@ export default async function (k) {
   g.fillText(`${aciertos} / ${TOTAL} ♪`, 150, 270);
   k.souvenir(sv, { label: 'Al ritmo de nuestra canción' });
 
-  const pct = aciertos / TOTAL;
   k.finish({
     emoji: '🎶',
-    title: pct >= 0.6 ? '¡Tocaste nuestra canción!' : '¡Nuestra canción, a tu ritmo!',
+    title: TITULO_FINAL,
     message: `Tocaste ${aciertos} de ${TOTAL} notas\n${FRASE_FINAL}`,
+    actions: [{ label: '🎵 Escucharla en Apple Music', fn: () => window.open(APPLE_MUSIC, '_blank', 'noopener') }],
     note: `Cuatro actos: poner la aguja y 4 toquecitos al ritmo (calibración escondida; desfase medido: ${Math.round(beat.offset * 1000)} ms), la canción en un carril y luego en dos, el puente con notas largas a dos pulgares (un abrazo) y el coro con las manillas 3D. Las notas falladas las toca bajito "el otro lado"; tras 6 fallos seguidos entra la ayuda. Secreto: girar el disco al revés. La canción es original, inspirada en «You’re the One That I Want».`,
   });
 }
