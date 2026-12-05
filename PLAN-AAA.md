@@ -328,7 +328,7 @@ Patrones para `navigator.vibrate` (Android); en iPhone, el experimento del inter
 | 6 | Polaroid al sol | agitar | sensación, narrativa | ~45 | M | 5 dic |
 | 7 | Lleva la llama | trazar | narrativa, relajo | ~70 | M | 6 dic |
 | 8 | ¿Dónde fue? | tocar | descubrimiento, narrativa | ~45 | L | 7 dic |
-| 9 | Lluvia de gatitos | arrastrar | reto, sensación | ~55 | M | 8 dic |
+| 9 | Lluvia de perritos | arrastrar | reto, sensación | ~55 | M | 8 dic |
 | 10 | Al ritmo de nuestra canción | dos pulgares | reto, sensación | ~60 | L | 9 dic |
 | 11 | ¿Quién de los dos? | deslizar | compañía, reto | ~55 | M | 10 dic |
 | 12 | Tráela a la orilla | inclinar | sensación, narrativa | ~65 | M | 11 dic |
@@ -535,8 +535,10 @@ Cada día sigue la misma plantilla:
   - *Para el 90+:* el giro del próximo viaje y el corazón final.
   - *Si sobra tiempo:* el mapa enrollado en el cuarto.
 
-### Día 9 · Lluvia de gatitos
-`arrastrar` · pieza: gatito naranja (pieza hecha en código)
+### Día 9 · Lluvia de perritos
+`arrastrar` · pieza: Yoshi (modelado en Blender, tools/blender/yoshi.py)
+
+> **4 dic:** ahora caen perritos (canela como Yoshi, blanquitos con mancha y negros). Los ovillos son huesitos, los pepinos son jabones (¡baño no!) y el gigante del final es Yoshi, la pieza 3D. Lo de abajo describe la versión con gatitos; la mecánica es la misma.
 
 - **Significa:** alegría pura.
 - **Hoy:** 45 segundos atrapando gatitos con la canasta, ovillos, pepinos y tu récord. Los gatitos son simples, y no hay combos ni oleadas ni se acumula lo atrapado.

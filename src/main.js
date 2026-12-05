@@ -27,6 +27,7 @@ const PIECE_SOUNDS = {
   yarnDoll: 'boop',
   house: 'windowsOn',
   cat: 'meow',
+  dog: 'bark',
   lamp: 'flicker',
   palm: 'gust',
   candles: 'flare',

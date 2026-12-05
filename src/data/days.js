@@ -12,7 +12,7 @@ const TEXTS = {
   6: { teaser: 'Agita el celular y la foto se revela al sol.', hint: 'Mañana vas a tener que agitar algo 📸' },
   7: { teaser: 'Lleva la llama de vela en vela y pide un deseo.', hint: 'Mañana es una noche muy colombiana 🕯️' },
   8: { teaser: 'Nuestros lugares en el mapa de Cartagena.', hint: 'Mañana recorremos la ciudad 🗺️' },
-  9: { teaser: 'Atrapa los gatitos que caen del cielo.', hint: 'Mañana llueven gatitos 🐱' },
+  9: { teaser: 'Atrapa los perritos que caen del cielo… y a Yoshi.', hint: 'Mañana llueven perritos 🐶' },
   10: { teaser: 'Toca nuestra canción al ritmo, con los dos pulgares.', hint: 'Mañana suena algo que conoces muy bien 🎶' },
   11: { teaser: '¿Quién de los dos? A ver si coincidimos.', hint: 'Mañana hay examen sorpresa… de los dos 🕹️' },
   12: { teaser: 'Trae la botella hasta la orilla y destápala.', hint: 'Algo viene flotando por el mar 🌊' },

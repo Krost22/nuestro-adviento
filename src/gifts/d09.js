@@ -1,14 +1,15 @@
-// Día 9 · Lluvia de gatitos — arrastrar
-// Alegría pura. Caen gatitos (blancos, naranjas y negros, como los de la colección) y ella los atrapa con una
+// Día 9 · Lluvia de perritos — arrastrar
+// Alegría pura. Caen perritos (canela como Yoshi, blanquitos con mancha y negros) y ella los atrapa con una
 // canasta que sigue al dedo. Cuatro oleadas de 15 s (PLAN-AAA.md, día 9):
-//   1) Llovizna: gatitos con paragüitas que se mecen.
-//   2) Pepinos: entran los ovillos (valen 3) y los pepinos (asustan). El primer pepino cae en cámara lenta.
-//   3) Lluvia dorada: gatitos dorados (valen 5) y la música al doble.
-//   4) El gigante: cae el gatito naranja de la colección y la canasta se estira para recibirlo (momento firma).
-// Cada gatito sube una nota (combo) y los atrapados se apilan: una montaña de gatos.
-// Sin frustración: la canasta crece si se le escapan muchos, caen menos pepinos si va atrás, el puntaje nunca
+//   1) Llovizna: perritos con paragüitas que se mecen.
+//   2) ¡Baño!: entran los huesitos (valen 3) y los jabones (los asustan: a nadie le gusta el baño). El primer
+//      jabón cae en cámara lenta.
+//   3) Lluvia dorada: perritos dorados (valen 5) y la música al doble.
+//   4) El gigante: cae Yoshi, la pieza 3D de la colección, y la canasta se estira para recibirlo (momento firma).
+// Cada perrito sube una nota (combo) y los atrapados se apilan: una montaña de perritos.
+// Sin frustración: la canasta crece si se le escapan muchos, caen menos jabones si va atrás, el puntaje nunca
 // baja de cero y tu récord solo aparece si ella lo supera.
-// Secreto: tres gatos negros seguidos prenden el modo noche, con ojos que brillan.
+// Secreto: tres perritos negros seguidos prenden el modo noche, con ojos que brillan.
 
 // PROVISIONAL: tu récord y el premio si te gana (solo se nombran si lo supera).
 const RECORD = 60;
@@ -38,14 +39,16 @@ export default async function (k) {
   `);
 
   // ---------- Dibujos ----------
-  const CATS = [
-    { fur: '#fbf6f0', spot: '#e8a87c', black: false },
-    { fur: '#f0a24e', spot: '#fbe3c4', black: false },
-    { fur: '#4a4550', spot: '#2f2b33', black: true },
+  // El primero es como Yoshi: canela, orejas grandes con la punta doblada y su collar rojo.
+  const DOGS = [
+    { fur: '#c07a3e', ear: '#a85f2a', inner: '#e2a98a', muzzle: '#eccb9c', collar: '#c4202c', black: false },
+    { fur: '#fbf6f0', ear: '#c98b5a', inner: '#f2c4b4', muzzle: '#fffaf4', patch: '#d49a68', collar: '#4aa3df', black: false },
+    { fur: '#3e363b', ear: '#2c2629', inner: '#6b5560', muzzle: '#5a4f55', collar: '#f2a93b', black: true },
   ];
-  const GOLD = { fur: '#ffd257', spot: '#fff1b8', black: false, gold: true };
+  const GOLD = { fur: '#ffd257', ear: '#f0b32e', inner: '#fff1b8', muzzle: '#fff4cc', collar: '#e2477f', black: false, gold: true };
+  const YOSHI = DOGS[0];
   let night = 0;
-  const drawCat = (x, y, s, cat, scared, rot, umbrella = 0, t = 0) => {
+  const drawDog = (x, y, s, dog, scared, rot, umbrella = 0, t = 0) => {
     c.save();
     c.translate(x, y);
     c.rotate(rot);
@@ -68,7 +71,7 @@ export default async function (k) {
       c.fill();
       c.restore();
     }
-    if (cat.gold) {
+    if (dog.gold) {
       c.globalCompositeOperation = 'lighter';
       c.fillStyle = 'rgba(255,214,90,.35)';
       c.beginPath();
@@ -76,113 +79,172 @@ export default async function (k) {
       c.fill();
       c.globalCompositeOperation = 'source-over';
     }
-    c.fillStyle = cat.fur;
+    // orejas grandes, paradas, con la puntica doblada hacia adelante (y un respingo cuando se asustan)
+    const perk = scared ? -0.25 : Math.sin(t * 5) * 0.04;
+    for (const sx of [-1, 1]) {
+      c.save();
+      c.translate(sx * 9, -10);
+      c.rotate(sx * perk);
+      c.fillStyle = dog.ear;
+      c.beginPath();
+      c.moveTo(-sx * 4, 0);
+      c.quadraticCurveTo(sx * 2, -19, sx * 12, -20);
+      c.quadraticCurveTo(sx * 15, -8, sx * 10, 5);
+      c.closePath();
+      c.fill();
+      c.fillStyle = dog.inner;
+      c.beginPath();
+      c.moveTo(-sx * 1, -1);
+      c.quadraticCurveTo(sx * 3, -14, sx * 9, -15);
+      c.quadraticCurveTo(sx * 10, -6, sx * 7, 2);
+      c.closePath();
+      c.fill();
+      // la punta doblada
+      c.fillStyle = dog.fur;
+      c.beginPath();
+      c.moveTo(sx * 4, -18);
+      c.quadraticCurveTo(sx * 12, -24, sx * 14, -15);
+      c.quadraticCurveTo(sx * 9, -13, sx * 4, -18);
+      c.fill();
+      c.restore();
+    }
+    // cabeza
+    c.fillStyle = dog.fur;
     c.beginPath();
-    c.moveTo(-17, -6);
-    c.lineTo(-14, -24);
-    c.lineTo(-4, -14);
-    c.moveTo(17, -6);
-    c.lineTo(14, -24);
-    c.lineTo(4, -14);
+    c.ellipse(0, 0, 17, 15.5, 0, 0, Math.PI * 2);
     c.fill();
+    if (dog.patch) {
+      c.fillStyle = dog.patch;
+      c.beginPath();
+      c.ellipse(7, -3, 7.5, 6.5, 0.3, 0, Math.PI * 2);
+      c.fill();
+    }
+    // hocico claro y collar
+    c.fillStyle = dog.muzzle;
     c.beginPath();
-    c.ellipse(0, 0, 19, 16, 0, 0, Math.PI * 2);
+    c.ellipse(0, 6.5, 8.5, 6.5, 0, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = cat.spot;
+    c.fillStyle = dog.collar;
     c.beginPath();
-    c.ellipse(-8, -8, 7, 5, -0.5, 0, Math.PI * 2);
+    if (c.roundRect) c.roundRect(-10, 13, 20, 4, 2);
+    else c.rect(-10, 13, 20, 4);
     c.fill();
-    c.fillStyle = '#ff9fb8';
+    c.fillStyle = '#ffd257';
     c.beginPath();
-    c.moveTo(-13, -10);
-    c.lineTo(-13, -19);
-    c.lineTo(-7, -13);
-    c.moveTo(13, -10);
-    c.lineTo(13, -19);
-    c.lineTo(7, -13);
+    c.arc(0, 18.5, 2, 0, Math.PI * 2);
     c.fill();
-    const glow = cat.black || night > 0;
-    if (glow && night > 0) {
+    if (night > 0) {
       c.globalCompositeOperation = 'lighter';
       c.fillStyle = 'rgba(255,230,120,.5)';
       c.beginPath();
-      c.arc(-7, -1, 7, 0, Math.PI * 2);
-      c.arc(7, -1, 7, 0, Math.PI * 2);
+      c.arc(-6.5, -2, 7, 0, Math.PI * 2);
+      c.arc(6.5, -2, 7, 0, Math.PI * 2);
       c.fill();
       c.globalCompositeOperation = 'source-over';
     }
-    c.fillStyle = glow ? '#ffe27a' : '#2a1520';
+    // ojos grandes y brillantes (asustado: redonditos con la pupila chiquita)
     if (scared) {
+      c.fillStyle = '#fff';
       c.beginPath();
-      c.arc(-7, -1, 4, 0, Math.PI * 2);
-      c.arc(7, -1, 4, 0, Math.PI * 2);
+      c.arc(-6.5, -2, 4.4, 0, Math.PI * 2);
+      c.arc(6.5, -2, 4.4, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#1a100c';
+      c.beginPath();
+      c.arc(-6.5, -2, 1.8, 0, Math.PI * 2);
+      c.arc(6.5, -2, 1.8, 0, Math.PI * 2);
       c.fill();
     } else {
+      if (dog.black && night <= 0) {
+        // en el pelo negro, un bordecito claro para que se vean los ojitos
+        c.fillStyle = 'rgba(255,240,230,.75)';
+        c.beginPath();
+        c.ellipse(-6.5, -2, 4.3, 4.8, 0, 0, Math.PI * 2);
+        c.ellipse(6.5, -2, 4.3, 4.8, 0, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.fillStyle = night > 0 ? '#ffe27a' : '#1a100c';
       c.beginPath();
-      c.ellipse(-7, -1, 2.4, 3.2, 0, 0, Math.PI * 2);
-      c.ellipse(7, -1, 2.4, 3.2, 0, 0, Math.PI * 2);
+      c.ellipse(-6.5, -2, 3.4, 3.9, 0, 0, Math.PI * 2);
+      c.ellipse(6.5, -2, 3.4, 3.9, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#fff';
+      c.beginPath();
+      c.arc(-7.6, -3.4, 1.3, 0, Math.PI * 2);
+      c.arc(5.4, -3.4, 1.3, 0, Math.PI * 2);
       c.fill();
     }
-    c.fillStyle = '#ff7fa5';
+    // nariz negra y boquita
+    c.fillStyle = '#1b1514';
     c.beginPath();
-    c.moveTo(-2.5, 4);
-    c.lineTo(2.5, 4);
-    c.lineTo(0, 7);
+    c.ellipse(0, 3.4, 3.4, 2.5, 0, 0, Math.PI * 2);
     c.fill();
-    c.strokeStyle = cat.black ? 'rgba(255,255,255,.6)' : 'rgba(60,30,30,.45)';
-    c.lineWidth = 1;
+    c.strokeStyle = dog.black ? 'rgba(255,255,255,.55)' : 'rgba(60,30,25,.6)';
+    c.lineWidth = 1.1;
     c.beginPath();
-    for (const sx of [-1, 1]) {
-      c.moveTo(sx * 6, 6);
-      c.lineTo(sx * 20, 4);
-      c.moveTo(sx * 6, 8);
-      c.lineTo(sx * 20, 10);
-    }
+    c.moveTo(0, 5.5);
+    c.lineTo(0, 7.5);
+    c.quadraticCurveTo(-2.5, 10, -5, 8.5);
+    c.moveTo(0, 7.5);
+    c.quadraticCurveTo(2.5, 10, 5, 8.5);
     c.stroke();
+    if (!scared) {
+      // lengüita afuera
+      c.fillStyle = '#ef7d8f';
+      c.beginPath();
+      c.ellipse(0, 10.5, 2.4, 3, 0, 0, Math.PI);
+      c.fill();
+    }
     c.restore();
   };
-  const drawYarn = (x, y, s, rot) => {
+  const drawBone = (x, y, s, rot) => {
     c.save();
     c.translate(x, y);
     c.rotate(rot);
     c.scale(s, s);
-    c.fillStyle = '#e2477f';
+    c.fillStyle = '#f3e6cf';
+    c.strokeStyle = '#c9ae86';
+    c.lineWidth = 1.4;
     c.beginPath();
-    c.arc(0, 0, 15, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.55)';
-    c.lineWidth = 1.6;
-    for (let i = -2; i <= 2; i++) {
-      c.beginPath();
-      c.ellipse(0, 0, 15, Math.abs(i) * 4 + 2, i * 0.5, 0, Math.PI * 2);
-      c.stroke();
+    c.rect(-11, -4, 22, 8);
+    for (const [bx, by] of [[-12, -4], [-12, 4], [12, -4], [12, 4]]) {
+      c.moveTo(bx + 5.5, by);
+      c.arc(bx, by, 5.5, 0, Math.PI * 2);
     }
-    c.strokeStyle = '#e2477f';
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(12, 8);
-    c.quadraticCurveTo(26, 14, 22, 24);
     c.stroke();
+    c.fill();
+    c.fillStyle = '#e2477f'; // cintita rosada, como el juguete de Yoshi
+    c.fillRect(-2, -4.5, 4, 9);
     c.restore();
   };
-  const drawCuke = (x, y, s, rot) => {
+  const drawSoap = (x, y, s, rot, t = 0) => {
     c.save();
     c.translate(x, y);
-    c.rotate(rot + 0.6);
+    c.rotate(rot * 0.4);
     c.scale(s, s);
-    c.fillStyle = '#4f9a3a';
+    c.fillStyle = '#8fd3ff';
     c.beginPath();
-    c.ellipse(0, 0, 22, 8, 0, 0, Math.PI * 2);
+    if (c.roundRect) c.roundRect(-15, -9, 30, 18, 6);
+    else c.rect(-15, -9, 30, 18);
     c.fill();
-    c.fillStyle = '#7cc25e';
-    for (let i = -2; i <= 2; i++) c.fillRect(i * 7 - 1, -3, 2, 2);
+    c.fillStyle = 'rgba(255,255,255,.6)';
+    c.fillRect(-10, -6, 12, 3);
+    // burbujitas que suben
+    c.strokeStyle = 'rgba(255,255,255,.85)';
+    c.lineWidth = 1.3;
+    for (let i = 0; i < 4; i++) {
+      const p = (t * 0.8 + i * 0.25) % 1;
+      c.beginPath();
+      c.arc(-10 + i * 7, -12 - p * 18, 2.5 + i * 0.8, 0, Math.PI * 2);
+      c.stroke();
+    }
     c.restore();
   };
 
   // ---------- Música, actos, HUD ----------
   const MUSIC = { key: 'F', mode: 'mayor', bpm: 116, style: 'juguete' };
   let music = k.music({ ...MUSIC, level: 1 });
-  const acts = k.acts(['Llovizna', 'Pepinos', 'Lluvia dorada', 'El gigante']);
+  const acts = k.acts(['Llovizna', 'Baño', 'Lluvia dorada', 'Yoshi']);
   const hud = k.el('div', 'd09-hud', k.root, `<div class="d09-score">0</div><div class="d09-time"><i></i></div><div class="d09-combo"></div>`);
   const scoreEl = hud.querySelector('.d09-score');
   const timeEl = hud.querySelector('.d09-time i');
@@ -192,7 +254,7 @@ export default async function (k) {
     'div',
     'd09-start',
     k.root,
-    `<h2>Lluvia de gatitos</h2><p>Atrapa los gatitos con la canasta: sigue tu dedo por donde sea.</p><p>Los ovillos valen 3. Los pepinos los asustan… y algo grande cae al final 👀</p>`
+    `<h2>Lluvia de perritos</h2><p>Atrapa los perritos con la canasta: sigue tu dedo por donde sea.</p><p>Los huesitos valen 3. Los jabones los asustan (¡baño no!)… y alguien muy especial cae al final 👀</p>`
   );
   const go = k.el('button', 'g-btn primary', start, '¡Empezar!');
 
@@ -200,7 +262,7 @@ export default async function (k) {
   const basket = { x: cv.w / 2, tx: cv.w / 2, shake: 0, squash: 0, stretch: 0 };
   const items = [];
   const pops = [];
-  const pile = []; // la montaña de gatos atrapados
+  const pile = []; // la montaña de perritos atrapados
   let score = 0;
   let elapsed = 0;
   let running = false;
@@ -208,7 +270,7 @@ export default async function (k) {
   let scaredT = 0;
   let wave = -1;
   let missed = 0;
-  let firstCuke = true;
+  let firstSoap = true;
   let blacks = 0;
   let giant = null;
   let goldenFast = false;
@@ -229,9 +291,9 @@ export default async function (k) {
     comboEl.textContent = n >= 3 ? `×${n}` : '';
     comboEl.style.opacity = n >= 3 ? 1 : 0;
   };
-  // dos montañas, una en cada esquina: filas de 6, 5, 4, 3, 2, 1 (21 gatos cada una)
+  // dos montañas, una en cada esquina: filas de 6, 5, 4, 3, 2, 1 (21 perritos cada una)
   let piled = 0;
-  const pileAdd = (cat) => {
+  const pileAdd = (dog) => {
     piled++;
     const n = pile.length;
     if (n >= 42) return;
@@ -242,14 +304,14 @@ export default async function (k) {
       left -= 6 - row;
       row++;
     }
-    pile.push({ cat, row, col: left, side, rot: rand(-0.3, 0.3), born: performance.now() });
+    pile.push({ dog, row, col: left, side, rot: rand(-0.3, 0.3), born: performance.now() });
   };
 
   const nextWave = (n) => {
     wave = n;
     if (n === 0) acts.go(0, { barrido: false, titulo: 'Llovizna' });
     if (n === 1) {
-      acts.go(1, { barrido: false, titulo: '¡Pepinos!' });
+      acts.go(1, { barrido: false, titulo: '¡Hora del baño!' });
       music.level(2);
     }
     if (n === 2) {
@@ -261,7 +323,7 @@ export default async function (k) {
       k.juice.flash('#ffe27a', { alpha: 0.25 });
     }
     if (n === 3) {
-      acts.go(3, { barrido: false, titulo: '¡Algo grande!' });
+      acts.go(3, { barrido: false, titulo: '¡Ahí viene Yoshi!' });
       goldenFast = false;
       music = k.music({ ...MUSIC, level: 3 });
     }
@@ -269,25 +331,25 @@ export default async function (k) {
 
   const spawn = (W) => {
     const prog = clamp(elapsed / (OLA * 4), 0, 1);
-    const behind = score < elapsed * 0.9; // va atrás: caen menos pepinos
-    let kind = 'cat';
+    const behind = score < elapsed * 0.9; // va atrás: caen menos jabones
+    let kind = 'dog';
     const r = Math.random();
     if (wave >= 1) {
-      const cuke = behind ? 0.06 : 0.12;
-      if (r < cuke) kind = 'cuke';
-      else if (r < cuke + 0.13) kind = 'yarn';
+      const soap = behind ? 0.06 : 0.12;
+      if (r < soap) kind = 'soap';
+      else if (r < soap + 0.13) kind = 'bone';
     }
-    let cat = CATS[Math.floor(Math.random() * 3)];
-    if (wave === 2 && Math.random() < 0.3) cat = GOLD;
-    const umbrella = wave === 0 || (kind === 'cat' && Math.random() < 0.15) ? rand(0.01, 0.99) : 0;
+    let dog = DOGS[Math.floor(Math.random() * 3)];
+    if (wave === 2 && Math.random() < 0.3) dog = GOLD;
+    const umbrella = wave === 0 || (kind === 'dog' && Math.random() < 0.15) ? rand(0.01, 0.99) : 0;
     const base = umbrella ? 120 : 160;
     const vy = (base + prog * 140) * (goldenFast ? 1.25 : 1);
-    items.push({ kind, x: rand(30, W - 30), y: -40, vy, rot: rand(-0.4, 0.4), vr: rand(-1.5, 1.5), cat, t: rand(0, 6), umbrella });
-    if (kind === 'cuke' && firstCuke) {
-      firstCuke = false;
+    items.push({ kind, x: rand(30, W - 30), y: -40, vy, rot: rand(-0.4, 0.4), vr: rand(-1.5, 1.5), dog, t: rand(0, 6), umbrella });
+    if (kind === 'soap' && firstSoap) {
+      firstSoap = false;
       // el primero cae en cámara lenta, para enseñar
       k.juice.slowmo(0.35, 1.4);
-      k.say('¡Pepino! Esquívalo: asusta a los gatos 🥒', { keep: false });
+      k.say('¡Jabón! Esquívalo: a los perritos no les gusta el baño 🛁', { keep: false });
     }
   };
 
@@ -316,9 +378,9 @@ export default async function (k) {
       // el gigante: a mitad de la última oleada
       if (wave === 3 && !giant && elapsed > OLA * 3 + 4) {
         giant = { x: W / 2, y: -140, vy: 70, t: 0, caught: false };
-        k.say('¡Viene el gigante! Recíbelo 🧡', { keep: false });
+        k.say('¡Viene Yoshi! Recíbelo 🐶', { keep: false });
         k.to(basket, { stretch: 0.9, duration: 1.4, ease: 'elastic.out(1, 0.5)' });
-        k.sfx('meow');
+        k.sfx('bark');
       }
       if (!giant) {
         spawnT -= dt;
@@ -333,14 +395,14 @@ export default async function (k) {
     // piso
     c.fillStyle = night > 0 ? 'rgba(255,255,255,.06)' : 'rgba(194,24,91,.08)';
     c.fillRect(0, H - 54, W, 54);
-    // la montaña de gatos
+    // la montaña de perritos
     const ps = Math.min(1, W / 420);
     for (const p of pile) {
       const pop = Math.min(1, (performance.now() - p.born) / 300);
       const dx = 18 * ps + p.col * 21 * ps + p.row * 10.5 * ps;
       const x = p.side ? W - dx : dx;
       const y = H - 30 - p.row * 16 * ps;
-      drawCat(x, y, 0.56 * ps * (0.6 + 0.4 * pop), p.cat, false, p.rot, 0, t);
+      drawDog(x, y, 0.56 * ps * (0.6 + 0.4 * pop), p.dog, false, p.rot, 0, t);
     }
 
     for (let i = items.length - 1; i >= 0; i--) {
@@ -352,18 +414,18 @@ export default async function (k) {
       if (!it.landed && it.y > by - 18 && it.y < by + 14 && Math.abs(x - basket.x) < bw / 2) {
         items.splice(i, 1);
         basket.squash = 1;
-        if (it.kind === 'cat') {
+        if (it.kind === 'dog') {
           const n = k.combo.hit({ gain: 0.08 });
           showCombo(n);
-          const pts = it.cat.gold ? 5 : 1;
+          const pts = it.dog.gold ? 5 : 1;
           addScore(pts);
-          pileAdd(it.cat);
-          if (Math.random() < 0.18) k.sfx('meow', { gain: 0.5 });
+          pileAdd(it.dog);
+          if (Math.random() < 0.18) k.sfx('bark', { gain: 0.45 });
           k.haptic('toque');
-          pops.push({ x, y: by - 30, text: it.cat.gold ? '+5 ✨' : '+1', t: 0, color: it.cat.gold ? '#d99a00' : '#c2185b' });
-          if (it.cat.gold) k.fx.emit('estrella', x, by - 20, { n: 8, size: 14, spread: 50, up: 60 });
-          // secreto: tres gatos negros seguidos
-          blacks = it.cat.black ? blacks + 1 : 0;
+          pops.push({ x, y: by - 30, text: it.dog.gold ? '+5 ✨' : '+1', t: 0, color: it.dog.gold ? '#d99a00' : '#c2185b' });
+          if (it.dog.gold) k.fx.emit('estrella', x, by - 20, { n: 8, size: 14, spread: 50, up: 60 });
+          // secreto: tres perritos negros seguidos
+          blacks = it.dog.black ? blacks + 1 : 0;
           if (blacks >= 3 && night <= 0) {
             blacks = 0;
             night = 8;
@@ -371,10 +433,10 @@ export default async function (k) {
             k.sfx('sparkleUp');
             k.say('¡Modo noche! 🌙 Mira esos ojitos', { keep: false });
           }
-        } else if (it.kind === 'yarn') {
+        } else if (it.kind === 'bone') {
           k.combo.hit({ gain: 0.08 });
           addScore(3);
-          k.material('lana').play(0.7);
+          k.sfx('crunch', { gain: 0.5 });
           k.haptic('toque');
           pops.push({ x, y: by - 30, text: '+3', t: 0, color: '#e2477f' });
         } else {
@@ -385,17 +447,17 @@ export default async function (k) {
           scaredT = 1.2;
           k.sfx('locked', { gain: 0.6 });
           k.haptic('golpe');
-          pops.push({ x, y: by - 30, text: '¡SSS!', t: 0, color: '#3f8a2e' });
+          pops.push({ x, y: by - 30, text: '¡Baño no!', t: 0, color: '#2f86c4' });
         }
         continue;
       }
-      // se le pasó: el gatito cae parado y se va caminando
+      // se le pasó: el perrito cae parado y se va caminando
       if (!it.landed && it.y > H - 40) {
         it.landed = true;
         it.y = H - 40;
         it.vx = it.x < W / 2 ? -90 : 90;
         it.umbrella = 0;
-        if (it.kind === 'cat') {
+        if (it.kind === 'dog') {
           missed++;
           k.combo.reset();
           showCombo(0);
@@ -406,12 +468,12 @@ export default async function (k) {
         it.rot = Math.sin(it.t * 12) * 0.1;
         if (it.x < -40 || it.x > W + 40) items.splice(i, 1);
       }
-      if (it.kind === 'cat') drawCat(x, it.y, 1.15, it.cat, scaredT > 0, it.rot, it.umbrella, it.t);
-      else if (it.kind === 'yarn') drawYarn(x, it.y, 1, it.rot);
-      else drawCuke(x, it.y, 1.1, it.rot);
+      if (it.kind === 'dog') drawDog(x, it.y, 1.15, it.dog, scaredT > 0, it.rot, it.umbrella, it.t);
+      else if (it.kind === 'bone') drawBone(x, it.y, 1.1, it.rot);
+      else drawSoap(x, it.y, 1.1, it.rot, it.t);
     }
 
-    // el gigante (la pieza de la colección)
+    // el gigante: Yoshi (la pieza de la colección)
     if (giant && !giant.caught) {
       giant.t += dt;
       giant.y += giant.vy * dt;
@@ -423,7 +485,7 @@ export default async function (k) {
         c.rotate(Math.sin(giant.t * 2) * 0.08);
         c.drawImage(giantImg, -gs / 2, -gs / 2, gs, (gs * giantImg.height) / giantImg.width);
         c.restore();
-      } else drawCat(gx, giant.y, 4, CATS[1], false, Math.sin(giant.t * 2) * 0.08, 0, t);
+      } else drawDog(gx, giant.y, 4, YOSHI, false, Math.sin(giant.t * 2) * 0.08, 0, t);
       if (giant.y > by - 60) {
         giant.caught = true;
         catchGiant(gx, by);
@@ -453,8 +515,8 @@ export default async function (k) {
     }
     c.fillStyle = '#ff8fb4';
     c.fillRect(-bw / 2 - 4, -12, bw + 8, 10);
-    // unos gatitos asomados en la canasta
-    for (let i = 0; i < Math.min(3, pile.length); i++) drawCat(-bw / 4 + i * (bw / 4), -14, 0.55, pile[pile.length - 1 - i].cat, false, 0, 0, t);
+    // unos perritos asomados en la canasta
+    for (let i = 0; i < Math.min(3, pile.length); i++) drawDog(-bw / 4 + i * (bw / 4), -14, 0.55, pile[pile.length - 1 - i].dog, false, 0, 0, t);
     c.restore();
 
     // números que flotan
@@ -472,7 +534,7 @@ export default async function (k) {
     timeEl.style.transform = `scaleX(${Math.max(0, 1 - elapsed / (OLA * 4))})`;
   });
 
-  // la foto del gatito naranja de la colección (para el gigante)
+  // la foto de Yoshi en 3D, la pieza de la colección (para el gigante)
   k.piece
     .photo()
     .then((ph) => {
@@ -488,10 +550,10 @@ export default async function (k) {
     items.length = 0;
     basket.squash = 1;
     const firma = k.juice.firma({ x, y: by - 60, color: '#ffb066', kinds: ['corazon', 'estrella'] });
-    k.sfx('meow');
+    k.sfx('bark');
     addScore(10);
-    pops.push({ x, y: by - 90, text: '+10 🧡', t: 0, color: '#e07a1f' });
-    for (let i = 0; i < 6; i++) pileAdd(CATS[1]);
+    pops.push({ x, y: by - 90, text: '+10 🐶', t: 0, color: '#e07a1f' });
+    for (let i = 0; i < 6; i++) pileAdd(YOSHI);
     await firma;
     await k.wait(1200);
     onEnd();
@@ -516,25 +578,27 @@ export default async function (k) {
   await ended;
   music.sting('final');
   k.sfx('jingle');
-  // Recuerdo para el 24: la montaña de gatos con su puntaje
+  // Recuerdo para el 24: la montaña de perritos con su puntaje
   const sv = document.createElement('canvas');
   sv.width = 300;
   sv.height = 300;
   const g = sv.getContext('2d');
   g.fillStyle = '#ffe6ef';
   g.fillRect(0, 0, 300, 300);
-  g.drawImage(cv.cv, 0, (cv.cv.height - cv.cv.width) / 2 + cv.cv.width * 0.25, cv.cv.width, cv.cv.width * 0.75, 0, 75, 300, 225);
+  // la parte de abajo, donde quedaron las montañas de perritos y la canasta
+  const sh = Math.min(cv.cv.height, cv.cv.width * 0.75);
+  g.drawImage(cv.cv, 0, cv.cv.height - sh, cv.cv.width, sh, 0, 75, 300, 225);
   g.fillStyle = '#c2185b';
   g.font = '800 46px Manrope, sans-serif';
   g.textAlign = 'center';
-  g.fillText(`${score} 🐱`, 150, 60);
-  k.souvenir(sv, { label: 'Lluvia de gatitos' });
+  g.fillText(`${score} 🐶`, 150, 60);
+  k.souvenir(sv, { label: 'Lluvia de perritos' });
   await k.wait(1200);
   const beat = score > RECORD;
   k.finish({
-    emoji: beat ? '🏆' : '🐱',
-    title: beat ? '¡Me ganaste!' : `¡${score} gatitos!`,
-    message: beat ? `${score} contra mi ${RECORD}.\nTe debo ${PREMIO}. Cóbramelo cuando quieras.` : `Una montaña de ${piled} gatos 🧡\nPuedes volver a jugar las veces que quieras.`,
-    note: 'Cuatro oleadas de 15 s: llovizna con paragüitas, pepinos (el primero en cámara lenta), lluvia dorada con la música al doble y el gatito naranja gigante de la colección. Combo musical y montaña de gatos. El récord y el premio solo aparecen si te gana. Secreto: tres gatos negros seguidos (modo noche). En el calendario: su puntaje queda en la maquinita arcade (prometido).',
+    emoji: beat ? '🏆' : '🐶',
+    title: beat ? '¡Me ganaste!' : `¡${score} perritos!`,
+    message: beat ? `${score} contra mi ${RECORD}.\nTe debo ${PREMIO}. Cóbramelo cuando quieras.` : `Una montaña de ${piled} perritos 🐶\nYoshi te manda un lengüetazo. Puedes volver a jugar las veces que quieras.`,
+    note: 'Cuatro oleadas de 15 s: llovizna con paragüitas, baño (huesitos que valen 3 y jabones que asustan; el primero en cámara lenta), lluvia dorada con la música al doble y Yoshi gigante, la pieza 3D de la colección. Combo musical y montaña de perritos. El récord y el premio solo aparecen si te gana. Secreto: tres perritos negros seguidos (modo noche). En el calendario: su puntaje queda en la maquinita arcade (prometido).',
   });
 }

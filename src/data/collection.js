@@ -10,7 +10,7 @@
 //   bracelets (manillas), loveBottle (botella con foto), flowerBear (oso flor), candyCottage (casita de dulce),
 //   mintTree (arbolito de menta), giftPile (regalos), smileCactus (matera con carita), initialsCactus
 //   (matera E ♥ V), coupleWatches (relojes), knitKirby (Kirby) y groguPlush (Grogu).
-//   Las modeladas en Blender (tools/blender) son: house con balcón, palm, candles, clockTower y Mishy (cat con `model`).
+//   Las modeladas en Blender (tools/blender) son: house con balcón, palm, candles, clockTower, Mishy (cat con `model`) y Yoshi (dog).
 //   Para cambiarlas de día, basta mover su línea a otro `day`.
 // - Las piezas de formas simples que salieron para darles campo (lamp, bench, lighthouse, ferrisWheel,
 //   carousel) siguen en pieces.js: se pueden volver a usar poniendo su `type` en cualquier día.
@@ -23,7 +23,7 @@ export const COLLECTION = [
   { day: 6, type: 'palm', name: 'Palmera', message: 'Tú, yo y el mar · 20·07·26 🌴' },
   { day: 7, type: 'candles', name: 'Velitas', message: 'Noche de las Velitas: diez deseos encendidos 🕯️' },
   { day: 8, type: 'clockTower', name: 'Torre del Reloj', message: 'Donde siempre vamos a ver las luces del centro ✨' },
-  { day: 9, type: 'cat', options: { color: '#f0a24e', spots: '#fbe3c4' }, name: 'Gatito naranja', message: 'El gigante de la lluvia de gatitos 🧡' },
+  { day: 9, type: 'dog', name: 'Yoshi', message: 'El gigante de la lluvia de perritos 🐶' },
   { day: 10, type: 'bracelets', options: { model: 'manillas-yin-yang', cushion: '#e9b7c6', gesture: 'spin' }, name: 'Manillas yin‑yang', message: 'Al ritmo de nuestra canción 🤍🖤' },
   { day: 11, type: 'arcade', name: 'Maquinita arcade', message: '¿Quién quiere más al otro? Empate, siempre 🕹️' },
   { day: 12, type: 'loveBottle', name: 'Amor en una botella', message: 'Cruzó el mar hasta llegar a tu orilla 🌊' },
@@ -46,5 +46,5 @@ export const COLLECTION = [
 // en la mano) y ella el 22 (la caja de música, donde bailan juntos). Mientras ella no llega, él mira hacia su cúpula.
 export const NOVIOS = [
   { day: 5, type: 'groom', name: 'El novio', message: 'El que te lo pidió un 27 de agosto 💍' },
-  { day: 22, type: 'bride', name: 'La novia', message: 'La que dijo que sí 💐' },
+  { day: 22, type: 'bride', name: 'La prometida', message: 'La que dijo que sí 💐' },
 ];

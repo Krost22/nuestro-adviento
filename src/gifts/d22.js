@@ -554,8 +554,8 @@ export default async function (k) {
     k.finish({
       emoji: '💖',
       title: 'Bailamos',
-      message: `${MENSAJE}\nLa novia ya está en tu colección, junto a él 💐`,
-      note: 'La caja de música en 3D: la manivela gira el cilindro con púas y cada púa pellizca su diente del peine. El novio llegó el día 5 y la novia llega hoy, con la primera vuelta. La melodía la toca el motor de sonido; puede ser un villancico o una melodía tuya.',
+      message: `${MENSAJE}\nLa prometida ya está en tu colección, junto a él 💐`,
+      note: 'La caja de música en 3D: la manivela gira el cilindro con púas y cada púa pellizca su diente del peine. El novio llegó el día 5 y la prometida llega hoy, con la primera vuelta. La melodía la toca el motor de sonido; puede ser un villancico o una melodía tuya.',
     });
   };
 

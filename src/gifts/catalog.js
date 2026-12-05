@@ -11,7 +11,7 @@ export const GAMES = [
   { day: 6, emoji: '📸', title: 'Polaroid al sol', gesture: 'agitar', piece: 'Palmera', size: 'S', color: '#3fb3c9', idea: 'Cámara con obturador, revelado por etapas, la palmera 3D que suelta cocos y la nota de atrás.' },
   { day: 7, emoji: '🕯️', title: 'Lleva la llama', gesture: 'trazar', piece: 'Velitas', size: 'M', color: '#e89a3c', idea: 'Raspa el fósforo, 10 velas que revelan la calle y suman capas, el corazón y los farolitos E ♥ V.' },
   { day: 8, emoji: '🗺️', title: '¿Dónde fue?', gesture: 'tocar', piece: 'Torre del Reloj', size: 'L', color: '#4aa3a0', idea: 'Mapa pintado: pin frío o caliente, el próximo viaje y el hilo rojo que dibuja un corazón.' },
-  { day: 9, emoji: '🐱', title: 'Lluvia de gatitos', gesture: 'arrastrar', piece: 'Gatito naranja', size: 'M', color: '#f0a24e', idea: 'Cuatro oleadas: paragüitas, pepinos, lluvia dorada y el gatito naranja gigante de la colección.' },
+  { day: 9, emoji: '🐶', title: 'Lluvia de perritos', gesture: 'arrastrar', piece: 'Yoshi', size: 'M', color: '#c07a3e', idea: 'Cuatro oleadas: paragüitas, baño (huesitos y jabones), lluvia dorada y Yoshi gigante, el perrito 3D de la colección.' },
   { day: 10, emoji: '☯️', title: 'Al ritmo de nuestra canción', gesture: 'tocar con dos pulgares', piece: 'Manillas yin‑yang', size: 'L', color: '#6d5bd0', idea: 'Calibración escondida, uno y dos carriles, el abrazo a dos pulgares y las manillas 3D.' },
   { day: 11, emoji: '🕹️', title: '¿Quién de los dos?', gesture: 'deslizar', piece: 'Maquinita arcade', size: 'M', color: '#d6408a', idea: 'Dentro de la maquinita: moneda, tarjetas con física, el falso daño con empate y la tabla de iniciales.' },
   { day: 12, emoji: '🍾', title: 'Tráela a la orilla', gesture: 'inclinar', piece: 'Amor en una botella', size: 'M', color: '#2f7fb8', idea: 'La botella de la colección por el mar, los arrecifes, la tormenta y los delfines; huellas, corcho y carta.' },
@@ -24,7 +24,7 @@ export const GAMES = [
   { day: 19, emoji: '🔤', title: 'Palabra de menta', gesture: 'tocar', piece: 'Arbolito de menta', size: 'M', color: '#3ccf9f', idea: 'Adivina 3 palabras de ustedes en 6 intentos, con teclado de caramelos.' },
   { day: 20, emoji: '🐾', title: 'Fotomatón gatuno', gesture: 'cámara', piece: 'Gatito negro', size: 'L', color: '#4a4550', idea: 'Cámara con orejitas y bigotes que ella acomoda, y cuenta 3, 2, 1.' },
   { day: 21, emoji: '🧸', title: 'Abrázalo', gesture: 'mantener', piece: 'Peluche', size: 'S', color: '#8fbf7a', idea: 'Mientras lo abraza con el pulgar, suena tu voz; si suelta, hace pucheros.' },
-  { day: 22, emoji: '🎠', title: 'Dale cuerda', gesture: 'girar', piece: 'Manillas de corazón y la novia', size: 'M', color: '#d97aa0', idea: 'Gira la manivela: llega la novia y, al ritmo justo, los novios bailan.' },
+  { day: 22, emoji: '🎠', title: 'Dale cuerda', gesture: 'girar', piece: 'Manillas de corazón y la prometida', size: 'M', color: '#d97aa0', idea: 'Gira la manivela: llega la prometida y, al ritmo justo, la pareja baila.' },
   { day: 23, emoji: '🎁', title: '¿Dónde quedó el corazón?', gesture: 'tocar y rasgar', piece: 'Regalitos', size: 'M', color: '#c8a23a', idea: 'Sigue el regalo que se revuelve y después desenvuelve los tres.' },
   { day: 24, emoji: '🧵', title: 'Sigue el hilo rojo', gesture: 'trazar', piece: 'Muñequito morado', size: 'L', color: '#8f6ad6', idea: 'Sigue el hilo por los recuerdos hasta ti; las letras dicen dónde está el regalo.' },
 ];

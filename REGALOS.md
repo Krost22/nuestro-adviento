@@ -46,7 +46,7 @@ Tamaño: S = sencillo · M = medio · L = grande. Así quedaron los juegos despu
 | 6 | Polaroid al sol | 📸 Recuerdo | agitar | Palmera | S | 🛠️ |
 | 7 | Lleva la llama | 🕯️ Tradición | trazar | Velitas | M | 🛠️ |
 | 8 | ¿Dónde fue? | 📸 Recuerdo | tocar | Torre del Reloj | L | 🛠️ |
-| 9 | Lluvia de gatitos | 🎮 Juego | arrastrar | Gatito naranja | M | 🛠️ |
+| 9 | Lluvia de perritos | 🎮 Juego | arrastrar | Yoshi | M | 🛠️ |
 | 10 | Al ritmo de nuestra canción | 🎵 Música | tocar con dos pulgares | Manillas yin‑yang | L | 🛠️ |
 | 11 | ¿Quién de los dos? | 🎮 Juego | deslizar | Maquinita arcade | M | 🛠️ |
 | 12 | Tráela a la orilla | ✨ Experiencia | inclinar | Amor en una botella | M | 🛠️ |
@@ -59,7 +59,7 @@ Tamaño: S = sencillo · M = medio · L = grande. Así quedaron los juegos despu
 | 19 | Palabra de menta | 🎮 Juego | tocar | Arbolito de menta | M | 🛠️ |
 | 20 | Fotomatón gatuno | 🎨 Crear | cámara | Gatito negro | L | 🛠️ |
 | 21 | Abrázalo | 💌 Mensaje | mantener | Grogu de peluche | S | 🛠️ |
-| 22 | Dale cuerda | 🎵 Música | girar | Manillas de corazón y la novia | M | 🛠️ |
+| 22 | Dale cuerda | 🎵 Música | girar | Manillas de corazón y la prometida | M | 🛠️ |
 | 23 | ¿Dónde quedó el corazón? | 🎁 Sorpresa | tocar y rasgar | Regalitos | M | 🛠️ |
 | 24 | Sigue el hilo rojo | 💌 Mensaje | trazar | Muñequito morado | L | 🛠️ |
 
@@ -187,15 +187,16 @@ En total: 6 juegos, 3 experiencias, 3 recuerdos, 3 mensajes, 3 sorpresas, 2 de c
 - **Pista:** «Mañana recorremos la ciudad 🗺️»
 - **Versión AAA (26 nov):** mapa pintado (acuarela, murallas, olas y barquitos) con la Torre del Reloj de la colección. El pin se arrastra y brilla más entre más cerca; al segundo intento se acomoda solo. El giro: "¿A dónde vamos después?" en un mapa del mundo. El coche de caballos tiende el hilo rojo, que termina en un corazón, y la Torre 3D da la hora. Secreto: tocar el mar 5 veces (delfín). Detalle en [PLAN-AAA.md](PLAN-AAA.md#día-8--dónde-fue).
 
-### 9 · Atrapa gatitos
-**🎮 Juego · arrastrar · M** · Pieza: gatito naranja
+### 9 · Lluvia de perritos
+**🎮 Juego · arrastrar · M** · Pieza: Yoshi
 
-- **Cómo es:** caen gatitos blancos, naranjas y negros (como los de la colección) y ella los atrapa con una canasta rosa. Los ovillos de lana dan puntos extra; los pepinos, que asustan a los gatos, quitan. Dura 45 segundos.
+- **Cómo es:** caen perritos (canela como Yoshi, blanquitos con mancha y negros) y ella los atrapa con una canasta rosa. Los huesitos dan puntos extra; los jabones (¡baño no!) los asustan y quitan. Dura un minuto.
 - **Al final:** su puntaje, su récord y un mensaje. Puede volver a jugar.
 - **Preparar:** el mensaje final.
 - **En celular:** la canasta sigue al dedo en cualquier parte de la pantalla, no hay que atinarle. Si ya dio permiso de movimiento, puede jugar inclinando. Va a la misma velocidad a 30, 60 o 120 cuadros por segundo.
-- **Pista:** «Mañana llueven gatitos 🐱»
-- **Versión AAA (26 nov):** cuatro oleadas de 15 s (llovizna con paragüitas, pepinos con el primero en cámara lenta, lluvia dorada con la música al doble y el gatito naranja gigante de la colección). Combo musical y dos montañas de gatos. La canasta crece si se escapan muchos, el récord y el premio solo aparecen si te gana. Secreto: tres gatos negros seguidos (modo noche). Detalle en [PLAN-AAA.md](PLAN-AAA.md#día-9--lluvia-de-gatitos).
+- **Pista:** «Mañana llueven perritos 🐶»
+- **Versión AAA (26 nov):** cuatro oleadas de 15 s (llovizna con paragüitas, pepinos con el primero en cámara lenta, lluvia dorada con la música al doble y el gatito naranja gigante de la colección). Combo musical y dos montañas de gatos. La canasta crece si se escapan muchos, el récord y el premio solo aparecen si te gana. Secreto: tres gatos negros seguidos (modo noche). Detalle en [PLAN-AAA.md](PLAN-AAA.md#día-9--lluvia-de-perritos).
+- **Con Yoshi (4 dic):** los gatitos pasaron a ser perritos y el gigante del final es Yoshi, el perrito de la casa, modelado en Blender como Mishy (`tools/blender/yoshi.py`): pinscher canela, orejas dobladas, collar rojo con huesitos y su hueso de juguete. Es la pieza del día 9 en la colección; al tocarlo cierra los ojitos, saca la lengua, mueve la cola y da la patita. Los ovillos son huesitos y los pepinos, jabones.
 
 ### 10 · Nuestra canción
 **🎵 Música · girar · M** · Pieza: manillas yin‑yang

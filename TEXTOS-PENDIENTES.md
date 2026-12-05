@@ -66,8 +66,8 @@ El mapa está calcado de Google Maps. Lugares de su historia, en orden. Para cad
 - **8f** · Viajes soñados (el mapa se vuelve del mundo): La nieve en la Patagonia, París, San Andrés, Japón
 - **8g** · La hora que marca la Torre al final: 8:27 · "Las 8 y 27: como el 27 de agosto, el día que empezó todo 💗"
 
-## Día 9 · Lluvia de gatitos
-- **9a** · Tu récord de gatitos atrapados: 60
+## Día 9 · Lluvia de perritos (con Yoshi)
+- **9a** · Tu récord de perritos atrapados: 60
 - **9b** · Premio si te gana (solo aparece si te gana): "un helado doble 🍦"
 
 ## Día 10 · Al ritmo de nuestra canción

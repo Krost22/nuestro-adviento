@@ -22,6 +22,10 @@ export function createNotas(calendar) {
   return {
     hoy,
     salidas,
+    // ¿Queda alguno para otro día?
+    get quedan() {
+      return sigue() !== -1;
+    },
     // Quedan papelitos por salir y el de hoy todavía no ha salido
     get pendiente() {
       return calendar.currentDay > 0 && sigue() !== -1 && !salidas.some((s) => s.f === hoy);
@@ -79,7 +83,7 @@ export function abrirNota(notas, { nueva = false, sound = () => {} } = {}) {
     $('.nota-num').textContent = `Papelito ${i + 1} · ${fecha(s.f)}`;
     $('.nota-texto').textContent = texto(s.n);
     $('.nota-texto').classList.toggle('larga', texto(s.n).length > 110);
-    $('.nota-pie').textContent = s.f === hoy ? (nueva ? 'Mañana sale otro' : 'El de hoy ya salió: mañana hay otro') : 'De los que ya salieron';
+    $('.nota-pie').textContent = s.f !== hoy ? 'De los que ya salieron' : !notas.quedan ? 'Este fue el último' : nueva ? 'Mañana sale otro' : 'El de hoy ya salió: mañana hay otro';
     antes.disabled = i === 0;
     despues.disabled = i === salidas.length - 1;
     const solo = salidas.length < 2;

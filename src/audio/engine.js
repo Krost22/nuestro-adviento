@@ -520,6 +520,14 @@ export class AudioEngine {
       this.#tone(o, t, { type: 'sawtooth', f: 520, f2: 760, glide: 0.18, dur: 0.45, gain: 0.26, attack: 0.04, vib: 14, vibRate: 7, filter: { type: 'bandpass', f: 1300, q: 3 } });
       this.#tone(o, t + 0.22, { type: 'sawtooth', f: 760, f2: 470, glide: 0.25, dur: 0.3, gain: 0.19, filter: { type: 'bandpass', f: 1000, q: 3 } });
     },
+    // Ladrido de perrito pequeño: dos «¡guau!» cortos y agudos
+    bark: (t, o) => {
+      for (const [d, f, g] of [[0, 820, 0.24], [0.2, 900, 0.2]]) {
+        this.#tone(o, t + d, { type: 'sawtooth', f, f2: f * 0.62, glide: 0.11, dur: 0.13, gain: g, attack: 0.008, filter: { type: 'bandpass', f: 1450, q: 2.2 } });
+        this.#tone(o, t + d, { type: 'square', f: f * 0.5, f2: f * 0.33, glide: 0.1, dur: 0.1, gain: g * 0.35, attack: 0.005, filter: { type: 'lowpass', f: 1200 } });
+        this.#noise(o, t + d, { dur: 0.05, gain: g * 0.4, type: 'bandpass', f: 2200, q: 1.5 });
+      }
+    },
     windowsOn: (t, o) => {
       this.#click(o, t, { f: 1100, gain: 0.08 });
       [79, 84, 88].forEach((n, i) => this.#bell(o, t + 0.05 + i * 0.05, midi(n), { decay: 1, gain: 0.05, ratio: 3.01, index: 1 }));

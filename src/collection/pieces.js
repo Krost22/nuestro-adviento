@@ -1116,6 +1116,85 @@ function mishy(name) {
   };
 }
 
+// ---------- Yoshi (tools/blender/yoshi.py) ----------
+// El perrito: pinscher canela con orejas dobladas, collar rojo de huesitos y su hueso de juguete. Viene articulado
+// como Mishy: `cabeza` (con `oreja-izq`, `oreja-der`, `ojos-abiertos`, `ojos-cerrados` y `lengua`), `cola`,
+// `pata-izq` y `juguete`.
+function dog() {
+  const model = blenderModel('yoshi');
+  if (!model) return cat({ color: '#b3713a', spots: '#e3bb8a' });
+  const g = new THREE.Group();
+  const body = new THREE.Group();
+  body.add(model.group);
+  g.add(body);
+  const [head, earL, earR, open, closed, tongue, tail, paw, toy] = ['cabeza', 'oreja-izq', 'oreja-der', 'ojos-abiertos', 'ojos-cerrados', 'lengua', 'cola', 'pata-izq', 'juguete'].map(model.find);
+  closed.visible = false;
+  tongue.visible = false;
+  const soft = { value: 0.1 };
+  const fur = model.find('cuerpo').material;
+  leafGlow(fur, soft);
+  fur.color.setRGB(1.12, 1.12, 0.96); // compensa la luz lila del cuarto: canela como en las fotos
+  const fx = { wag: 1, happy: 0, tilt: 0, paw: 0, hop: 0, perk: 0 };
+  let last = 0;
+  let wag = 0;
+  // Las orejas se mueven solas cada tanto (escuchando)
+  const flick = (t, every, shift) => {
+    const e = (t + shift) % every;
+    return e < 0.35 ? Math.sin((e / 0.35) * Math.PI * 2) * 0.12 : 0;
+  };
+  return {
+    group: g,
+    height: 0.95,
+    label: 'Consentir',
+    studio() {
+      model.studio([], 1);
+      fur.color.setRGB(0.34, 0.33, 0.31);
+      soft.value = 0;
+    },
+    update(t) {
+      wag += Math.min(0.05, Math.max(0, t - last)) * 3.2 * fx.wag;
+      last = t;
+      tail.rotation.y = Math.sin(wag) * (0.18 + 0.22 * Math.min(1, fx.wag / 4));
+      tail.rotation.x = -0.05 * fx.happy;
+      // ladea la cabeza (la cara de «¿qué dijiste?») y respira rapidito
+      head.rotation.z = Math.sin(t * 0.37) * 0.09 + fx.tilt;
+      head.rotation.y = Math.sin(t * 0.51 + 1) * 0.12 * (1 - fx.happy);
+      head.rotation.x = Math.sin(t * 0.7) * 0.025 - fx.happy * 0.08 - fx.perk * 0.06;
+      earL.rotation.z = flick(t, 4.1, 0) - fx.perk * 0.18 + fx.happy * 0.1;
+      earR.rotation.z = -flick(t, 5.7, 1.3) + fx.perk * 0.18 - fx.happy * 0.1;
+      paw.rotation.x = -1.5 * fx.paw;
+      paw.rotation.z = fx.paw * Math.sin(t * 12) * 0.12;
+      body.scale.y = 1 + Math.sin(t * 2.6) * 0.007 + fx.hop * 0.04;
+      body.position.y = fx.hop * 0.06;
+      const shut = fx.happy > 0.4 || t % 3.9 < 0.12;
+      closed.visible = shut;
+      open.visible = !shut;
+      tongue.visible = fx.happy > 0.4;
+    },
+    // Feliz: cierra los ojitos, saca la lengua, mueve la cola a mil, da la patita y le salta el hueso
+    tap(ctx) {
+      gsap.killTweensOf(fx);
+      gsap.killTweensOf([toy.position, toy.rotation]);
+      const y = (toy.userData.y ??= toy.position.y);
+      gsap
+        .timeline()
+        .to(fx, { perk: 1, duration: 0.12 }, 0)
+        .to(fx, { hop: 1, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1 }, 0.05)
+        .to(fx, { perk: 0, happy: 1, duration: 0.2 }, 0.25)
+        .to(fx, { tilt: 0.22, duration: 0.35, ease: 'power2.out' }, 0.35)
+        .to(fx, { tilt: -0.14, duration: 0.5, ease: 'sine.inOut' }, 0.75)
+        .to(fx, { tilt: 0, duration: 0.5, ease: 'power2.out' }, 1.3)
+        .to(fx, { paw: 1, duration: 0.3, ease: 'back.out(2)' }, 0.6)
+        .to(fx, { paw: 0, duration: 0.4, ease: 'power2.inOut' }, 1.8)
+        .to(fx, { happy: 0, duration: 0.35 }, 2.3);
+      boost(fx, 'wag', 6, 2.8);
+      gsap.timeline().to(toy.position, { y: y + 0.16, duration: 0.2, ease: 'power2.out' }, 0.15).to(toy.position, { y, duration: 0.5, ease: 'bounce.out' });
+      gsap.fromTo(toy.rotation, { z: 0 }, { z: Math.PI * 2, duration: 0.7, delay: 0.15, ease: 'power2.out', onComplete: () => (toy.rotation.z = 0) });
+      ctx?.hearts?.(ctx.at(0.85), '#ffb066', 6);
+    },
+  };
+}
+
 // ---------- Los novios (tools/blender/novio.py y novia.py) ----------
 // Comparten un pedestal de la colección (NOVIOS en src/data/collection.js): él a la derecha y ella a la izquierda,
 // así la mano libre de cada uno queda hacia el otro. Vienen articulados (nodos `cabeza`, `brazo-der`, `brazo-izq`
@@ -1824,7 +1903,7 @@ function groguPlush() {
   };
 }
 
-const BUILDERS = { yarnDoll, house, cat, lamp, palm, candles, clockTower, arcade, boat, bench, lighthouse, ferrisWheel, nativity, gingerHouse, miniTree, carousel, heart, gifts, candyCottage, mintTree, giftPile, loveBottle, flowerBear, bracelets, nameBaubles, smileCactus, initialsCactus, coupleWatches, knitKirby, groguPlush, groom, bride };
+const BUILDERS = { yarnDoll, house, cat, dog, lamp, palm, candles, clockTower, arcade, boat, bench, lighthouse, ferrisWheel, nativity, gingerHouse, miniTree, carousel, heart, gifts, candyCottage, mintTree, giftPile, loveBottle, flowerBear, bracelets, nameBaubles, smileCactus, initialsCactus, coupleWatches, knitKirby, groguPlush, groom, bride };
 
 // Modelos 3D que necesita una pieza (para descargarlos antes de construirla).
 const PIECE_MODELS = {
@@ -1844,6 +1923,7 @@ const PIECE_MODELS = {
   coupleWatches: ['relojes-pareja'],
   knitKirby: ['kirby-tejido'],
   groguPlush: ['grogu-peluche'],
+  dog: ['yoshi'],
 };
 export const modelsOf = (def) => {
   if (def.type === 'bracelets') return [def.options?.model ?? 'manillas-corazon'];
