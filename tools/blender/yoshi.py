@@ -40,7 +40,7 @@ LENGUA = material('lengua', liso(0.3, var=0.25, grano=70, hueco=0.2), 0.0)
 CUERO = material('cuero', tela(380, 0.001, (0.5, 0.62)), 0.002)
 METAL = material('metal', liso(0.22, 1.0, 0.15), 0.001)
 HUESO = material('hueso', liso(0.5, var=0.2, grano=80), 0.0)
-OJOS_XZ = [(-0.1, 0.585), (0.1, 0.585)]
+OJOS_XZ = [(-0.097, 0.588), (0.097, 0.588)]
 
 
 def m_iris(n):
@@ -49,7 +49,7 @@ def m_iris(n):
     x, y, z = n.sep(p)
     d = None
     for (cx, cz) in OJOS_XZ:
-        e = n.vec('LENGTH', n.comb(n.mate('DIVIDE', n.mate('SUBTRACT', x, cx), 0.055), 0, n.mate('DIVIDE', n.mate('SUBTRACT', z, cz), 0.058)))
+        e = n.vec('LENGTH', n.comb(n.mate('DIVIDE', n.mate('SUBTRACT', x, cx), 0.05), 0, n.mate('DIVIDE', n.mate('SUBTRACT', z, cz), 0.0535)))
         d = e if d is None else n.mate('MINIMUM', d, e)
     h = n.ruido(p, 80, 4)
     c = n.rampa(n.mate('ADD', d, n.mate('MULTIPLY', n.mate('SUBTRACT', h, 0.5), 0.2)), [(0.0, '#0b0807'), (0.5, '#140e0b'), (0.74, '#3a2418'), (0.9, '#24170f'), (1.0, '#0e0a08')])
@@ -58,69 +58,92 @@ def m_iris(n):
 
 IRIS = material('iris', m_iris, 0.0)
 
-# ---------- Cabeza: cabecita de manzana ----------
-FILAS = [(0.4, 0.004, 0.004), (0.405, 0.07, 0.065), (0.42, 0.125, 0.112), (0.45, 0.175, 0.155), (0.49, 0.212, 0.182), (0.535, 0.232, 0.196), (0.58, 0.236, 0.2), (0.625, 0.226, 0.194), (0.67, 0.2, 0.178),
-         (0.71, 0.158, 0.146), (0.738, 0.104, 0.1), (0.754, 0.045, 0.045), (0.758, 0.004, 0.004)]
-CRANEO = apilada(FILAS, 96, 2.1, 84)
-# Hocico: fino y un poquito caído, que sale del frente de la cara
-BASE_HOC = Vector((0, -0.12, 0.5))
-ANG = math.pi / 2 + 0.2
-M_HOC = T(*BASE_HOC) @ R('X', ANG)
-L_HOC = 0.19
-HOC = mover(apilada([(0.0, 0.084, 0.076), (0.05, 0.076, 0.068), (0.09, 0.064, 0.057), (0.125, 0.052, 0.047), (0.155, 0.042, 0.039), (0.175, 0.033, 0.031), (0.186, 0.02, 0.019), (0.19, 0.004, 0.004)], 64, 2.0, 44), M_HOC)
-PUNTA = M_HOC @ Vector((0, 0, L_HOC))
-ADELANTE = (M_HOC.to_3x3() @ Vector((0, 0, 1))).normalized()
-ARRIBA_H = (M_HOC.to_3x3() @ Vector((0, 1, 0))).normalized()
-MOFLETES = [mover(esfera(1, 0.036, 0.06, 0.03, 30, 18), T(s * 0.04, -0.215, 0.462) @ R('Z', -s * 0.3)) for s in (-1, 1)]
-BARBILLA = mover(esfera(1, 0.034, 0.055, 0.022, 26, 16), T(0, -0.225, 0.432))
+
+# ---------- Formas blandas (metabolas): partes que se funden sin costura ----------
+def blob(elementos, res=0.0045):
+    """elementos: [(centro, semiejes (x, y, z), giro en X)…]. Devuelve la superficie fundida como (vértices, caras)."""
+    mb = bpy.data.metaballs.new('blob')
+    mb.resolution = mb.render_resolution = res
+    mb.threshold = 0.6
+    for (co, ejes, giro) in elementos:
+        el = mb.elements.new(type='ELLIPSOID')
+        el.co = Vector(co)
+        g = max(ejes)
+        el.radius = g / 0.575  # con rigidez 2 y umbral 0,6 la superficie queda a ~57 % del radio (medido)
+        el.size_x, el.size_y, el.size_z = (e / g for e in ejes)
+        el.stiffness = 2.0
+        if giro:
+            el.rotation = Euler((giro, 0, 0)).to_quaternion()
+    ob = bpy.data.objects.new('blob', mb)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    v = [x.co.copy() for x in me.vertices]
+    f = [list(p.vertices) for p in me.polygons]
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(ob)
+    bpy.data.metaballs.remove(mb)
+    return v, f
+
+
+# ---------- Cabeza: cabecita de manzana y un hocico corto que nace de ella ----------
+CABEZA = blob([
+    ((0, 0.0, 0.575), (0.232, 0.2, 0.182), 0),          # cráneo
+    ((0, -0.165, 0.49), (0.062, 0.1, 0.052), -0.18),    # hocico, un poquito caído
+    ((-0.034, -0.205, 0.474), (0.036, 0.05, 0.032), 0),  # almohaditas de los bigotes
+    ((0.034, -0.205, 0.474), (0.036, 0.05, 0.032), 0),
+    ((0, -0.17, 0.448), (0.04, 0.06, 0.026), 0),        # barbilla
+])
+bb = [min(p[i] for p in CABEZA[0]) for i in range(3)], [max(p[i] for p in CABEZA[0]) for i in range(3)]
+print('cabeza', [round(a, 3) for a in bb[0]], [round(a, 3) for a in bb[1]], flush=True)
+
+
 cab = Malla('cabeza-malla')
-cab.poner(CRANEO, PELO, var=P_CABEZA)
-cab.poner(HOC, PELO, var=P_HOCICO)
-for q in (*MOFLETES, BARBILLA):
-    cab.poner(q, PELO, var=P_CLARO)
-cara = Cara(CRANEO)
-hocico = Cara(juntar(HOC, *MOFLETES, BARBILLA))
+cab.poner(CABEZA, PELO, var=P_CABEZA)  # el hocico se distingue al pintar, con un degradado
+cara = Cara(CABEZA)
 LINEA = C('#24160f')
-# Nariz negra brillante, con sus fosas
-NZ = PUNTA - ADELANTE * 0.006 + ARRIBA_H * 0.008
-MN = T(*NZ) @ R('X', ANG - math.pi / 2)
-cab.poner(esfera(1, 0.034, 0.024, 0.025, 30, 20), NARIZ, MN, tinte=C('#1b1514'))
-cab.poner(esfera(1, 0.026, 0.012, 0.012, 22, 14), NARIZ, MN @ T(0, -0.012, 0.012), tinte=C('#3a302c'))
+# Nariz negra brillante, con sus fosas, en la punta del hocico
+PN, NN = cara.en(0, 0.497)
+MN = T(PN.x, PN.y + 0.006, PN.z) @ R('X', -0.22)
+cab.poner(esfera(1, 0.03, 0.02, 0.021, 30, 20), NARIZ, MN, tinte=C('#1b1514'))
+cab.poner(esfera(1, 0.022, 0.01, 0.01, 22, 14), NARIZ, MN @ T(0, -0.011, 0.01), tinte=C('#3a302c'))
 for s in (-1, 1):
-    cab.poner(esfera(1, 0.0085, 0.006, 0.0055, 14, 10), NARIZ, MN @ T(s * 0.012, -0.021, -0.002) @ R('Z', s * 0.5), tinte=C('#050404'))
+    cab.poner(esfera(1, 0.0075, 0.005, 0.0048, 14, 10), NARIZ, MN @ T(s * 0.011, -0.018, -0.002) @ R('Z', s * 0.5), tinte=C('#050404'))
 # boquita: la rayita de la nariz para abajo y la sonrisa
+ZB = PN.z
 for s in (-1, 1):
-    cab.poner(hocico.linea([(0, 0.447), (s * 0.003, 0.432), (s * 0.017, 0.421), (s * 0.038, 0.423), (s * 0.056, 0.433)], 0.0032, 0.0006, 7, 8, 0.5), LISO, tinte=LINEA)
-    for (dx, dz) in ((0.028, 0.462), (0.042, 0.456), (0.034, 0.449)):  # puntitos de los bigotes
-        q, nn = hocico.en(s * dx, dz)
-        cab.poner(esfera(1, 0.0028, 0.0014, 0.0028, 10, 6), LISO, T(*q), tinte=C('#6a4128'))
+    cab.poner(cara.linea([(0, ZB - 0.02), (s * 0.003, ZB - 0.034), (s * 0.016, ZB - 0.043), (s * 0.034, ZB - 0.042), (s * 0.048, ZB - 0.034)], 0.0028, 0.0005, 7, 8, 0.5), LISO, tinte=LINEA)
+    for (dx, dz) in ((0.024, -0.008), (0.038, -0.013), (0.03, -0.02)):  # puntitos de los bigotes
+        q, nn = cara.en(s * dx, ZB + dz)
+        cab.poner(esfera(1, 0.0026, 0.0013, 0.0026, 10, 6), LISO, T(*q), tinte=C('#6a4128'))
 # delineado del ojo, siempre presente
 for i, (x, z) in enumerate(OJOS_XZ):
-    cab.poner(cara.calca(ovalo(x, z, 0.0585, 0.0615, 52, 2.0), 0.0012, 0.002, 8), LISO, tinte=LINEA)
+    cab.poner(cara.calca(ovalo(x, z, 0.0545, 0.058, 52, 2.0), 0.0008, 0.0016, 8), LISO, tinte=LINEA)
 
 ab = Malla('ojos-abiertos')
 ce = Malla('ojos-cerrados')
 for i, (x, z) in enumerate(OJOS_XZ):
     s = -1 if i == 0 else 1
-    rx, rz = 0.053, 0.0565
-    domo = lambda a, b: 0.003 + 0.0085 * max(0.0, 1 - ((a - x) / rx) ** 2 - ((b - z) / rz) ** 2)
-    ab.poner(cara.calca(ovalo(x, z, rx, rz, 52, 2.0), borde=0.004, fn=domo, anillos=12), IRIS)
-    # brillos: uno grande arriba hacia afuera, uno chico abajo y una medialuna de reflejo
-    ab.poner(cara.calca(ovalo(x - s * 0.016, z + 0.02, 0.0145, 0.016, 30), borde=0.0006, fn=lambda a, b: domo(a, b) + 0.0012, anillos=5), OJO, tinte=C('#ffffff'))
-    ab.poner(cara.calca(ovalo(x + s * 0.017, z - 0.024, 0.0065, 0.0072, 20), borde=0.0006, fn=lambda a, b: domo(a, b) + 0.0012, anillos=4), OJO, tinte=C('#fbf6ef'))
-    ab.poner(cara.calca(ovalo(x + s * 0.02, z + 0.012, 0.004, 0.0055, 16), borde=0.0006, fn=lambda a, b: domo(a, b) + 0.0012, anillos=3), OJO, tinte=C('#c9b8aa'))
+    rx, rz = 0.05, 0.0535
+    domo = lambda a, b: 0.0016 + 0.0042 * max(0.0, 1 - ((a - x) / rx) ** 2 - ((b - z) / rz) ** 2)
+    ab.poner(cara.calca(ovalo(x, z, rx, rz, 52, 2.0), borde=0.003, fn=domo, anillos=12), IRIS)
+    # brillos: uno grande arriba hacia afuera, uno chico abajo y uno tenue al lado
+    ab.poner(cara.calca(ovalo(x - s * 0.015, z + 0.019, 0.0135, 0.015, 30), borde=0.0005, fn=lambda a, b: domo(a, b) + 0.001, anillos=5), OJO, tinte=C('#ffffff'))
+    ab.poner(cara.calca(ovalo(x + s * 0.016, z - 0.022, 0.006, 0.0066, 20), borde=0.0005, fn=lambda a, b: domo(a, b) + 0.001, anillos=4), OJO, tinte=C('#fbf6ef'))
+    ab.poner(cara.calca(ovalo(x + s * 0.019, z + 0.011, 0.0038, 0.005, 16), borde=0.0005, fn=lambda a, b: domo(a, b) + 0.001, anillos=3), OJO, tinte=C('#c9b8aa'))
     # párpado de arriba fino (mirada atenta, como en las fotos)
-    ab.poner(cara.linea([(x + 0.058 * math.cos(math.radians(a)), z + 0.0615 * math.sin(math.radians(a))) for a in range(28, 153, 12)], 0.0042, 0.003, 3, 8, 0.3), LISO, tinte=LINEA)
+    ab.poner(cara.linea([(x + 0.0545 * math.cos(math.radians(a)), z + 0.058 * math.sin(math.radians(a))) for a in range(28, 153, 12)], 0.0036, 0.0016, 3, 8, 0.3), LISO, tinte=LINEA)
     # párpado cerrado: del color del pelo, con su arquito feliz
-    ce.poner(cara.calca(ovalo(x, z, 0.068, 0.072, 56, 2.0), borde=0.004, fn=lambda a, b: 0.0005 + 0.012 * max(0.0, 1 - ((a - x) / 0.068) ** 2 - ((b - z) / 0.072) ** 2) ** 0.55, anillos=16), PELO, var=P_CABEZA)
-    ar = [(x - 0.05, z - 0.014), (x - 0.036, z + 0.008), (x - 0.012, z + 0.021), (x + 0.012, z + 0.021), (x + 0.036, z + 0.008), (x + 0.05, z - 0.014)]
-    ce.poner(cara.linea(ar, 0.0056, 0.0115, 7, 9, 0.5), LISO, tinte=LINEA)
+    ce.poner(cara.calca(ovalo(x, z, 0.062, 0.066, 56, 2.0), borde=0.003, fn=lambda a, b: 0.0004 + 0.0075 * max(0.0, 1 - ((a - x) / 0.062) ** 2 - ((b - z) / 0.066) ** 2) ** 0.55, anillos=16), PELO, var=P_CABEZA)
+    ar = [(x - 0.046, z - 0.013), (x - 0.033, z + 0.007), (x - 0.011, z + 0.019), (x + 0.011, z + 0.019), (x + 0.033, z + 0.007), (x + 0.046, z - 0.013)]
+    ce.poner(cara.linea(ar, 0.005, 0.0075, 7, 9, 0.5), LISO, tinte=LINEA)
 
-# Lengüita (se asoma cuando está feliz)
+# Lengüita (se asoma cuando está feliz): sale de la sonrisa
 le = Malla('lengua')
-QL, NL = hocico.en(0, 0.425)
-le.poner(mover(esfera(1, 0.024, 0.014, 0.038, 28, 18), T(QL.x, QL.y + 0.012, QL.z - 0.026) @ R('X', 0.35)), LENGUA, tinte=C('#ef7d8f'))
-le.poner(tubo([(QL.x, QL.y - 0.0, QL.z - 0.005), (QL.x, QL.y - 0.003, QL.z - 0.03), (QL.x, QL.y + 0.0, QL.z - 0.056)], [0.0016, 0.0022, 0.0012], 6), LENGUA, tinte=C('#c95468'))
+QL, NL = cara.en(0, ZB - 0.04)
+le.poner(mover(esfera(1, 0.02, 0.011, 0.03, 28, 18), T(QL.x, QL.y + 0.004, QL.z - 0.022) @ R('X', 0.3)), LENGUA, tinte=C('#ef7d8f'))
+le.poner(tubo([(QL.x, QL.y - 0.005, QL.z - 0.004), (QL.x, QL.y - 0.007, QL.z - 0.024), (QL.x, QL.y - 0.004, QL.z - 0.044)], [0.0014, 0.0019, 0.001], 6), LENGUA, tinte=C('#c95468'))
 
 e_cab = vacio('cabeza', CUELLO)
 
@@ -131,20 +154,62 @@ def colgar(m, padre, pivote, rel=Vector()):
     return ob
 
 
-# ---------- Orejas: grandes, paradas, con la punta doblada hacia adelante ----------
+# ---------- Orejas: lámina curva, grande y parada, con la punta doblada hacia adelante ----------
+def lamina(B, eu, en, L, ancho, grosor, cuenco, doblez, giro, hasta=1.0, frente=0.0, NU=34, NV=18):
+    """Oreja como lámina con grosor. B: base · eu: hacia la punta · en: hacia el frente.
+    ancho(u) y grosor(u): medio ancho y grueso a lo largo (u de 0 a 1) · cuenco: qué tan hundida por delante
+    doblez: en qué parte se dobla y giro: cuánto (radianes, hacia el frente) · hasta: dónde se corta (para la piel
+    de adentro) · frente: cuánto se adelanta toda la lámina."""
+    ev = eu.cross(en).normalized()
+    C_ = Vector(B)
+    filas = []
+    n_u = max(2, round(NU * hasta))
+    for i in range(n_u + 1):
+        u = hasta * i / n_u
+        t = giro * suave((u - doblez) / 0.16)
+        d = eu * math.cos(t) + en * math.sin(t)
+        n = en * math.cos(t) - eu * math.sin(t)
+        filas.append((C_.copy(), n, u))
+        C_ = C_ + d * (L * hasta / n_u)
+    v, f = [], []
+    for capa, signo in ((0, 1), (1, -1)):
+        for (c, n, u) in filas:
+            w = ancho(u)
+            for j in range(NV + 1):
+                a = -1 + 2 * j / NV
+                hondo = -cuenco * (1 - a * a) * math.sin(math.pi * min(1.0, u / 0.85)) ** 0.7
+                v.append(c + ev * (a * w) + n * (frente + hondo + signo * grosor(u) / 2))
+    fila = NV + 1
+    capa = len(filas) * fila
+    for i in range(len(filas) - 1):
+        for j in range(NV):
+            q = i * fila + j
+            f.append([q, q + 1, q + fila + 1, q + fila])
+            f.append([capa + q + fila, capa + q + fila + 1, capa + q + 1, capa + q])
+    for i in range(len(filas) - 1):  # orillas de los lados
+        for j in (0, NV):
+            a, b = i * fila + j, (i + 1) * fila + j
+            f.append([a, b, capa + b, capa + a] if j == 0 else [b, a, capa + a, capa + b])
+    for i, rev in ((0, True), (len(filas) - 1, False)):  # base y punta
+        for j in range(NV):
+            a, b = i * fila + j, i * fila + j + 1
+            f.append([b, a, capa + a, capa + b] if rev else [a, b, capa + b, capa + a])
+    return v, f
+
+
 orejas = []
 for s, nombre in ((-1, 'oreja-der'), (1, 'oreja-izq')):
-    O = Vector((s * 0.15, 0.0, 0.68))
+    B = Vector((s * 0.12, 0.02, 0.645))
+    eu = Vector((s * 0.5, 0.04, 1)).normalized()
+    en = Vector((s * 0.3, -1, 0.0))
+    en = (en - eu * en.dot(eu)).normalized()
+    O = B + eu * 0.05
     m = Malla(nombre + '-malla')
-    # la cara de la oreja mira al frente; donde se dobla, la solapa queda mirando hacia arriba
-    def frente(p, s=s):
-        w = suave((0.004 - p.y) / 0.1)
-        return Vector((s * 0.35, -1, 0.05)).normalized().lerp(Vector((s * 0.25, -0.35, 1)).normalized(), w).normalized()
-    eje = [(s * 0.135, 0.016, 0.655), (s * 0.165, 0.012, 0.72), (s * 0.2, 0.006, 0.785), (s * 0.232, -0.004, 0.835), (s * 0.252, -0.026, 0.865), (s * 0.264, -0.06, 0.866), (s * 0.27, -0.092, 0.846), (s * 0.272, -0.112, 0.826)]
-    m.poner(mechon(eje, [0.118, 0.118, 0.104, 0.084, 0.07, 0.056, 0.036, 0.004], [0.024, 0.021, 0.017, 0.014, 0.012, 0.01, 0.008, 0.003], frente, 32, 8, 1, 0.0), PELO, var=P_OREJA)
-    # por dentro: piel rosadita (solo hasta el doblez) con pelito claro en la orilla
-    eje2 = [(s * 0.142, -0.012, 0.668), (s * 0.17, -0.016, 0.728), (s * 0.202, -0.022, 0.785), (s * 0.228, -0.03, 0.826), (s * 0.244, -0.04, 0.846)]
-    m.poner(mechon(eje2, [0.07, 0.082, 0.07, 0.05, 0.006], [0.007, 0.0075, 0.0065, 0.005, 0.002], frente, 26, 7, 1, 0.0), ROSA, tinte=C('#d0977c'))
+    ancho = lambda u: 0.102 * max(0.0, 1 - u ** 2.8) ** 0.55 + 0.003
+    m.poner(lamina(B, eu, en, 0.33, ancho, lambda u: 0.016 - 0.011 * u, 0.012, 0.6, 1.95), PELO, var=P_OREJA)
+    # piel de adentro: rosadita, hasta antes del doblez
+    adentro = lambda u: 0.076 * max(0.0, 1 - (u / 0.64) ** 2) ** 0.8 * suave(u / 0.12 + 0.3)
+    m.poner(lamina(B + eu * 0.02, eu, en, 0.33, adentro, lambda u: 0.002, 0.012, 0.6, 1.95, hasta=0.6, frente=0.0072 - 0.0001), ROSA, tinte=C('#d0977c'))
     e = vacio(nombre, O - CUELLO, e_cab)
     orejas.append(colgar(m, e, O))
 ob_cab = colgar(cab, e_cab, CUELLO)
@@ -276,11 +341,12 @@ def pintar():
     mez(c * escalon(z, 0.47, 0.43), CREMA)  # debajo de la quijada
 
     # ----- Hocico: más oscurito arriba (el puente), crema en los labios y la barbilla -----
-    h = en(8)
-    mez(h * 0.35, rgb('#a7652f'))
-    lab = escalon(z + (n2 - 0.5) * 0.012, 0.472, 0.452)
+    # (el hocico es parte de la misma malla: se pinta con un degradado, sin bordes)
+    h = en(1, 8) * escalon(y, -0.13, -0.2) * escalon(z, 0.57, 0.52)
+    mez(h * 0.3, rgb('#a7652f'))
+    lab = escalon(z + (n2 - 0.5) * 0.012, 0.486, 0.462)
     mez(h * lab * 0.85, CREMA)
-    mez(h * escalon(ax, 0.03, 0.0) * escalon(z, 0.49, 0.52) * 0.45, rgb('#8b5126'))
+    mez(h * escalon(ax, 0.035, 0.0) * escalon(z, 0.5, 0.535) * 0.4, rgb('#8b5126'))
     mez(en(9) * 0.75, CREMA)
     mez(en(9) * escalon(z, 0.47, 0.5) * 0.5, CLARO)
 
