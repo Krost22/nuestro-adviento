@@ -20,7 +20,7 @@ import FOTO_LUCES from './fotos/d08-luces-del-centro.webp';
 // Los lugares (x, y en el mapa de 400 × 600, calcado de Google Maps: 1 unidad ≈ 6 m), en el orden de su historia.
 // `foto` (opcional): la foto de verdad. Antes de adivinar, la postal muestra un dibujito; la foto es el premio.
 const LUGARES = [
-  { name: 'Las murallas, al atardecer', x: 110, y: 172, emoji: '🌅', memo: 'El atardecer en que te pedí que fueras mi prometida', fecha: '27 ago 2021', foto: FOTO_MURALLA },
+  { name: 'Las murallas, al atardecer', x: 110, y: 172, emoji: '🌅', memo: 'El atardecer en que te pedí que fueras mi novia', fecha: '27 ago 2021', foto: FOTO_MURALLA },
   // PROVISIONAL: los tres del medio (lugar, recuerdo y fecha)
   { name: 'Plaza de la Trinidad, Getsemaní', x: 241, y: 231, emoji: '🫓', memo: 'Las arepas de la plaza a medianoche', fecha: 'abr 2025' },
   { name: 'Castillo de San Felipe', x: 336, y: 200, emoji: '🏰', memo: 'La foto en la que salimos todos sudados', fecha: 'jun 2025' },
