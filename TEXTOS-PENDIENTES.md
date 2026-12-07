@@ -59,11 +59,12 @@ Cada vela que enciende muestra un deseo o un agradecimiento (10 en total, cortos
 ## Día 8 · ¿Dónde fue? (mapa de Cartagena)
 El mapa está calcado de Google Maps. Lugares de su historia, en orden. Para cada uno: nombre del lugar, qué pasó ahí y la fecha (y foto, si hay: sale grande cuando ella acierta).
 - ✅ **8a** · Las murallas, al atardecer (Baluarte de Santo Domingo) · "El atardecer en que te pedí que fueras mi novia" · 27 ago 2021 · con la foto de donde se lo pediste (la misma del día 5)
-- **8b** · Plaza de la Trinidad, Getsemaní · "Las arepas de la plaza a medianoche" · abr 2025
-- **8c** · Castillo de San Felipe · "La foto en la que salimos todos sudados" · jun 2025
-- **8d** · Playa de Bocagrande · "El día del viento loco" · ago 2025
-- ✅ **8e** · Torre del Reloj · "Donde siempre vamos a ver las luces del centro" · cada diciembre · con la foto de las luces
-- **8f** · Viajes soñados (el mapa se vuelve del mundo): La nieve en la Patagonia, París, San Andrés, Japón
+- **8b** · Plaza de la Trinidad, Getsemaní · ✅ foto de la arepa · falta el recuerdo (provisional: "Tú, una arepa y el celular en la mano") y la fecha
+- **8c** · Muelle de los Pegasos · ✅ foto del regalo gigante de luces · falta el recuerdo (provisional: "El regalo gigante de luces (y tus cachitos de reno)") y la fecha (provisional: "diciembre")
+- **8d** · Centro Comercial Bocagrande · ✅ foto de los dos con camiseta clarita · falta el recuerdo (provisional: "Los dos de camiseta clarita, frente a una playa tejida") y la fecha
+- **8e** · Playa de Bocagrande (por Castillogrande, del lado de la bahía) · ✅ foto con el velero · falta el recuerdo (provisional: "El mar quietecito y un velero al fondo") y la fecha
+- ✅ **8f** · Torre del Reloj · "Donde siempre vamos a ver las luces del centro" · cada diciembre · con la foto de las luces
+- ~~Viajes soñados~~: se quitó el giro de "¿A dónde vamos después?" (7 dic)
 - **8g** · La hora que marca la Torre al final: 8:27 · "Las 8 y 27: como el 27 de agosto, el día que empezó todo 💗"
 
 ## Día 9 · Lluvia de perritos (con Yoshi)

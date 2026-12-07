@@ -1,38 +1,37 @@
 // Día 8 · ¿Dónde fue? — tocar (arrastrar el pin)
-// Nuestra historia tiene lugares. Cuatro actos (PLAN-AAA.md, día 8):
+// Nuestra historia tiene lugares. Tres actos (PLAN-AAA.md, día 8):
 //   1) El mapa: Cartagena pintada a mano sobre la costa de verdad (calcada de Google Maps): el Centro amurallado
 //      con sus baluartes y sus luces de diciembre, Getsemaní, San Felipe, Manga, Bocagrande, el sol que se
 //      pone en el mar, olas y barquitos, y la Torre del Reloj de la colección en su sitio.
 //   2) Los recuerdos: sale una postal; ella arrastra el pin, que brilla más entre más cerca (frío o caliente).
 //      Al soltarlo cae con rebote, suena un "tac" y sale una onda en el mapa. Al segundo intento, el pin se
-//      acomoda solo con un "¡casi!". Si el lugar tiene foto de verdad, sale grande en una polaroid.
-//   3) El giro: el último recuerdo es futuro, "¿A dónde vamos después?". El mapa se desenrolla y ella pone el
-//      pin del próximo viaje.
-//   4) El recorrido: el coche de caballos va por todos los lugares en orden tendiendo el hilo rojo, y al
+//      acomoda solo con un "¡casi!". La foto de verdad del lugar sale grande en una polaroid.
+//   3) El recorrido: el coche de caballos va por todos los lugares en orden tendiendo el hilo rojo, y al
 //      alejarse la cámara el hilo dibuja un corazón sobre la ciudad (momento firma). La Torre da la hora.
 // Secreto: tocar el mar 5 veces hace saltar un delfín.
 
 // Las fotos de verdad (los originales están en "Fotos originales"): salen grandes apenas ella clava el pin.
 // La de la muralla es la misma del balcón grande del día 5: el lugar donde se lo pediste.
 import FOTO_MURALLA from './fotos/d05-2021-te-lo-pedi.webp';
+import FOTO_AREPA from './fotos/d08-arepa-getsemani.webp';
+import FOTO_PEGASOS from './fotos/d08-muelle-de-los-pegasos.webp';
+import FOTO_CC_BOCAGRANDE from './fotos/d08-cc-bocagrande.webp';
+import FOTO_PLAYA from './fotos/d08-playa-bocagrande.webp';
 import FOTO_LUCES from './fotos/d08-luces-del-centro.webp';
 
-// Los lugares (x, y en el mapa de 400 × 600, calcado de Google Maps: 1 unidad ≈ 6 m), en el orden de su historia.
-// `foto` (opcional): la foto de verdad. Antes de adivinar, la postal muestra un dibujito; la foto es el premio.
+// Los lugares (x, y en el mapa de 400 × 600, calcado de Google Maps: 1 unidad ≈ 7 m), en el orden de su historia.
+// Las coordenadas salen de las reales (OpenStreetMap), pasadas al mapa con la Torre del Reloj y San Felipe de referencia.
+// `foto`: la foto de verdad. Antes de adivinar, la postal muestra un dibujito; la foto es el premio.
+// `pos` (opcional): qué parte de la foto se ve en el cuadrito de la postal (las fotos verticales se recortan).
+// `fecha` (opcional): si no está, la postal dice "RECUERDO n DE 6".
 const LUGARES = [
   { name: 'Las murallas, al atardecer', x: 110, y: 172, emoji: '🌅', memo: 'El atardecer en que te pedí que fueras mi novia', fecha: '27 ago 2021', foto: FOTO_MURALLA },
-  // PROVISIONAL: los tres del medio (lugar, recuerdo y fecha)
-  { name: 'Plaza de la Trinidad, Getsemaní', x: 241, y: 231, emoji: '🫓', memo: 'Las arepas de la plaza a medianoche', fecha: 'abr 2025' },
-  { name: 'Castillo de San Felipe', x: 336, y: 200, emoji: '🏰', memo: 'La foto en la que salimos todos sudados', fecha: 'jun 2025' },
-  { name: 'Playa de Bocagrande', x: 79, y: 505, emoji: '🏖️', memo: 'El día del viento loco', fecha: 'ago 2025' },
+  // PROVISIONAL: los recuerdos (memo) y las fechas de estos cuatro
+  { name: 'Plaza de la Trinidad, Getsemaní', x: 241, y: 231, emoji: '🫓', memo: 'Tú, una arepa y el celular en la mano', foto: FOTO_AREPA, pos: '50% 30%' },
+  { name: 'Muelle de los Pegasos', x: 179, y: 222, emoji: '🎁', memo: 'El regalo gigante de luces (y tus cachitos de reno)', fecha: 'diciembre', foto: FOTO_PEGASOS, pos: '50% 85%' },
+  { name: 'Centro Comercial Bocagrande', x: 112, y: 485, emoji: '🛍️', memo: 'Los dos de camiseta clarita, frente a una playa tejida', foto: FOTO_CC_BOCAGRANDE, pos: '50% 75%' },
+  { name: 'Playa de Bocagrande', x: 94, y: 584, emoji: '⛵', memo: 'El mar quietecito y un velero al fondo', foto: FOTO_PLAYA, pos: '50% 75%' },
   { name: 'Torre del Reloj', x: 182, y: 194, emoji: '✨', memo: 'Donde siempre vamos a ver las luces del centro', fecha: 'cada diciembre', foto: FOTO_LUCES },
-];
-// PROVISIONAL: los viajes soñados (x, y en el mapa del mundo de 400 × 600)
-const SUENOS = [
-  { name: 'La nieve, en la Patagonia', x: 150, y: 470 },
-  { name: 'París', x: 268, y: 168 },
-  { name: 'San Andrés', x: 118, y: 262 },
-  { name: 'Japón', x: 360, y: 210 },
 ];
 // La hora que da la Torre: las 8 y 27, como el 27 de agosto (mes 8), el día que se lo pediste
 const HORA = { h: 8, m: 27, dice: 'Las 8 y 27: como el 27 de agosto, el día que empezó todo 💗' };
@@ -114,7 +113,7 @@ const MAPA = `
   <g font-family="Caveat, cursive" fill="#5a3a2a" font-weight="700">
     <text x="216" y="124" font-size="19" text-anchor="middle">Centro</text>
     <text x="230" y="260" font-size="15" text-anchor="middle">Getsemaní</text>
-    <text x="114" y="482" font-size="18" text-anchor="middle" transform="rotate(-56 114 482)">Bocagrande</text>
+    <text x="84" y="530" font-size="18" text-anchor="middle" transform="rotate(-56 84 530)">Bocagrande</text>
     <text x="330" y="174" font-size="16" text-anchor="middle">San Felipe</text>
     <text x="364" y="238" font-size="15" text-anchor="middle">La Popa →</text>
     <text x="362" y="362" font-size="18" text-anchor="middle">Manga</text>
@@ -126,20 +125,6 @@ const MAPA = `
   <g class="dolphin" opacity="0"><path d="M-14 0 C-8 -10 8 -10 14 -2 L20 -6 L18 2 L14 1 C8 6 -6 6 -14 0Z" fill="#6f8fb0"/><path d="M-2 -7 l4 -6 l2 6z" fill="#6f8fb0"/></g>
   <g class="route"></g><g class="ripples"></g><g class="pins"></g><g class="cart"></g>
   <rect x="-40" y="-40" width="480" height="680" fill="url(#d08paper)" pointer-events="none"/>
-`;
-const MUNDO = `
-  <rect width="400" height="600" fill="#f3e4c4"/>
-  <rect width="400" height="600" fill="url(#d08sea2)" opacity=".55"/>
-  <defs><radialGradient id="d08sea2" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#a9dcec"/><stop offset="1" stop-color="#6fb5d0"/></radialGradient></defs>
-  <g fill="#e8d3a6" stroke="#a87a4e" stroke-width="2">
-    <path d="M60 120 C110 90 170 110 160 160 C150 200 120 230 140 260 C150 300 120 330 130 370 C140 420 170 450 160 520 C150 560 130 570 120 540 C100 480 110 420 90 380 C70 330 40 280 50 220 C55 180 40 150 60 120Z"/>
-    <path d="M230 100 C270 80 320 90 330 130 C340 170 300 180 280 220 C270 250 300 300 280 340 C260 380 240 360 230 320 C220 280 240 250 230 220 C220 180 200 130 230 100Z"/>
-    <path d="M300 120 C340 110 380 140 385 190 C390 240 360 250 340 240 C320 230 300 200 300 170Z"/>
-  </g>
-  <g font-family="Caveat, cursive" font-weight="700" fill="#5a3a2a">
-    <text x="200" y="50" font-size="30" text-anchor="middle">¿A dónde vamos después?</text>
-  </g>
-  <g class="dreams"></g><g class="route2"></g><g class="pins2"></g>
 `;
 
 export default async function (k) {
@@ -154,9 +139,8 @@ export default async function (k) {
   k.css(`
     .d08 { color:#3b2230; overflow:hidden; background: ${k.craft.css('papel', '#e9d7b0', 60)}; }
     .d08 .g-say { background:rgba(70,40,20,.68); }
-    .d08-map, .d08-world { position:absolute; left:8px; right:8px; top:${mapTop}px; height:${mapBottom - mapTop}px; width:calc(100% - 16px);
+    .d08-map { position:absolute; left:8px; right:8px; top:${mapTop}px; height:${mapBottom - mapTop}px; width:calc(100% - 16px);
       border-radius:6px; box-shadow: 0 10px 26px rgba(70,40,20,.3), inset 0 0 0 2px rgba(120,80,40,.25); touch-action:none; background:#86cde6; }
-    .d08-world { clip-path: inset(0 100% 0 0); }
     .d08-card { position:absolute; left:14px; right:14px; top:58px; height:${qH}px; z-index:5; display:flex; gap:12px; align-items:center; padding:9px;
       border-radius:6px; background:#fffaf0; box-shadow:0 10px 26px rgba(70,40,20,.3); transform-origin:50% 0; }
     .d08-card::after { content:''; position:absolute; right:10px; top:8px; width:30px; height:36px; border:2px dashed #d99aab; border-radius:3px; opacity:.7; }
@@ -188,7 +172,7 @@ export default async function (k) {
 
   // ---------- Música, actos, mensajes ----------
   const music = k.music({ key: 'C', mode: 'mayor', bpm: 90, style: 'caja', level: 1 });
-  const acts = k.acts(['El mapa', 'Los recuerdos', 'Después', 'El recorrido']);
+  const acts = k.acts(['El mapa', 'Los recuerdos', 'El recorrido']);
   acts.go(0, { barrido: false });
   let standing = '';
   let sayTok = 0;
@@ -335,7 +319,6 @@ export default async function (k) {
   let dragging = false;
   let target = null; // { x, y } en el mapa
   let onDrop = null;
-  let curSvg = svg;
   let tickT = 0;
   const OFF = 34; // la punta del pin queda arriba del dedo, para verla
   k.drag(pinEl, {
@@ -349,7 +332,7 @@ export default async function (k) {
     move: (p) => {
       k.set(pinEl, { x: p.x, y: p.y - OFF, rotation: 0 });
       if (!target) return;
-      const m = toMap(p.x, p.y - OFF, curSvg);
+      const m = toMap(p.x, p.y - OFF);
       const d = Math.hypot(m.x - target.x, m.y - target.y);
       const heat = clamp(1 - d / 220, 0, 1);
       halo.setAttribute('opacity', (heat * heat).toFixed(2));
@@ -365,7 +348,7 @@ export default async function (k) {
     end: (p) => {
       dragging = false;
       halo.setAttribute('opacity', '0');
-      const m = toMap(p.x, p.y - OFF, curSvg);
+      const m = toMap(p.x, p.y - OFF);
       const fn = onDrop;
       fn?.(m, p);
     },
@@ -380,18 +363,18 @@ export default async function (k) {
       };
     });
   // el pin cae con rebote donde lo soltó
-  const dropAt = async (m, g = pinsG, s = svg, color = '#e2477f', label = '♥') => {
+  const dropAt = async (m, color = '#e2477f', label = '♥') => {
     k.set(pinEl, { opacity: 0 });
-    const pin = placePin(m.x, m.y, color, label, g);
+    const pin = placePin(m.x, m.y, color, label);
     await k.wait(260);
     k.material('madera').play(0.7);
     k.haptic('clic');
-    ripple(m.x, m.y, color, s === svg ? ripplesG : g);
+    ripple(m.x, m.y, color);
     return pin;
   };
 
   // Para las pruebas automáticas: dónde está el pin y a dónde va
-  k.root.__bot = { pin: () => k.center(pinEl), target: () => target && toScreen(target.x, target.y, curSvg), dream: (i) => toScreen(SUENOS[i].x, SUENOS[i].y, curSvg), off: OFF, medal: () => document.querySelector('.d08-medal') && k.center(document.querySelector('.d08-medal')) };
+  k.root.__bot = { pin: () => k.center(pinEl), target: () => target && toScreen(target.x, target.y), off: OFF, medal: () => document.querySelector('.d08-medal') && k.center(document.querySelector('.d08-medal')) };
 
   // ---------- La postal ----------
   const card = k.el('div', 'd08-card');
@@ -404,6 +387,9 @@ export default async function (k) {
   // la postal de la pregunta lleva un dibujito; la foto de verdad (si hay) es el premio de acertar
   const sketch = (L) => k.photo(L.memo, L.emoji, { w: 300, h: 300, caption: false });
   const photo = (L) => L.foto ?? sketch(L);
+  // las fotos verticales se recortan en el cuadrito: `pos` dice qué parte se ve
+  const crop = (L) => (L.foto && L.pos ? ` style="object-position:${L.pos}"` : '');
+  const fecha = (L, i) => (L.fecha ?? `Recuerdo ${i + 1} de ${LUGARES.length}`).toUpperCase();
   // decodificadas desde el principio, para que salgan al instante
   const fotos = new Map(
     LUGARES.filter((L) => L.foto).map((L) => {
@@ -421,7 +407,7 @@ export default async function (k) {
     const ar = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 1;
     const room = mapBottom - mapTop;
     const pw = Math.round(Math.min(w - 36, 360, (room * 0.86 - 70) * ar + 20));
-    const pol = k.el('div', 'd08-polaroid', k.root, `<p>«${L.memo}»<small>${L.fecha.toUpperCase()}</small></p>`);
+    const pol = k.el('div', 'd08-polaroid', k.root, `<p>«${L.memo}»${L.fecha ? `<small>${L.fecha.toUpperCase()}</small>` : ''}</p>`);
     pol.style.width = `${pw}px`;
     pol.prepend(im);
     const ph = pol.offsetHeight;
@@ -529,10 +515,10 @@ export default async function (k) {
       ln.setAttribute('opacity', '.7');
       routeG.appendChild(ln);
     }
-    // se acerca al lugar y la postal dice dónde fue (y si hay foto de verdad, sale grande)
+    // se acerca al lugar y la postal dice dónde fue (y la foto de verdad sale grande)
     tell(`📍 ${L.name}`);
     zoomTo(L.x, L.y, 1.6, 0.9);
-    const cardIn = showCard(`<img src="${photo(L)}" alt=""><div class="t"><small>${L.fecha.toUpperCase()}</small><b>${L.name}</b><p>«${L.memo}»</p></div>`);
+    const cardIn = showCard(`<img src="${photo(L)}" alt=""${crop(L)}><div class="t"><small>${fecha(L, i)}</small><b>${L.name}</b><p>«${L.memo}»</p></div>`);
     if (L.foto) {
       await k.wait(350);
       await showFoto(L);
@@ -546,50 +532,11 @@ export default async function (k) {
   }
   target = null;
 
-  // ---------- Acto 3: ¿a dónde vamos después? ----------
-  await acts.go(2, { titulo: 'El futuro' });
+  // ---------- Acto 3: el recorrido y el corazón ----------
   k.to(card, { opacity: 0, y: -20, duration: 0.4 });
-  tell('El último recuerdo todavía no ha pasado… 🌍');
-  const world = mkSvg('d08-world', MUNDO);
-  const dreamsG = $('.dreams', world);
-  SUENOS.forEach((s) => {
-    const g = document.createElementNS(NS, 'g');
-    g.innerHTML = `<circle cx="${s.x}" cy="${s.y}" r="9" fill="rgba(226,71,127,.25)" stroke="#e2477f" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${s.x}" y="${s.y + 24}" font-family="Caveat, cursive" font-weight="700" font-size="17" fill="#5a3a2a" text-anchor="middle">${s.name}</text>`;
-    dreamsG.appendChild(g);
-  });
-  // el mapa se desenrolla como un pergamino
-  k.material('papel').play(1);
-  k.sfx('swish');
-  await k.to(world, { clipPath: 'inset(0 0% 0 0)', duration: calm() ? 0.6 : 1.3, ease: 'power2.inOut' });
-  curSvg = world;
-  tell('¿A dónde vamos después? Pon el pin 📍');
-  k.set(pinEl, { opacity: 1 });
-  pinHome();
-  const dlesson = k.teach({
-    verbo: '¡Escoge!',
-    objeto: pinEl,
-    mano: () => ({ x: home.x, y: home.y, icon: '👆', dx: -w * 0.4, dy: -h * 0.25 }),
-    alAtascarse: () => onDrop?.({ x: SUENOS[0].x, y: SUENOS[0].y }, null),
-  });
-  const { m: dm } = await waitDrop();
-  dlesson.done();
-  const dream = SUENOS.reduce((a, b) => (Math.hypot(b.x - dm.x, b.y - dm.y) < Math.hypot(a.x - dm.x, a.y - dm.y) ? b : a));
-  await dropAt({ x: dream.x, y: dream.y }, $('.pins2', world), world, '#f5b82e', '✈');
-  k.fx.emit('estrella', toScreen(dream.x, dream.y, world).x, toScreen(dream.x, dream.y, world).y - 20, { n: 12, size: 18, spread: 70, up: 70 });
-  music.sting('logro');
-  k.haptic('exito');
-  tell(`¡${dream.name}! Prometido ✈️`);
-  await k.wait(2600);
-  // el mapa se vuelve a enrollar
-  k.material('papel').play(0.8);
-  await k.to(world, { clipPath: 'inset(0 0 0 100%)', duration: 1, ease: 'power2.inOut' });
-  world.remove();
-  curSvg = svg;
   pinEl.remove();
   tray.remove();
-
-  // ---------- Acto 4: el recorrido y el corazón ----------
-  await acts.go(3, { barrido: false });
+  await acts.go(2, { barrido: false });
   standing = '';
   sayTok++;
   k.hush();
@@ -741,7 +688,7 @@ export default async function (k) {
   k.finish({
     emoji: '🗺️',
     title: 'Nuestro mapa',
-    message: `Cada rincón de esta ciudad ya tiene algo de nosotros.\nY el próximo: ${dream.name}.`,
-    note: 'Cuatro actos: el mapa pintado con la Torre de la colección, los recuerdos con el pin (frío o caliente; al segundo intento se acomoda solo), el próximo viaje en el mapa del mundo, y el coche de caballos tendiendo el hilo rojo que termina en un corazón; la Torre da la hora. Secreto: tocar el mar 5 veces. Para la versión final: de 5 a 8 lugares con foto, recuerdo y fecha, los viajes soñados y la hora especial.',
+    message: `Cada rincón de esta ciudad ya tiene algo de nosotros.\nY todavía nos faltan muchos por marcar.`,
+    note: 'Tres actos: el mapa pintado con la Torre de la colección, seis recuerdos con su foto de verdad y el pin (frío o caliente; al segundo intento se acomoda solo), y el coche de caballos tendiendo el hilo rojo que termina en un corazón; la Torre da la hora. Secreto: tocar el mar 5 veces.',
   });
 }

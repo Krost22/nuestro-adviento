@@ -520,11 +520,10 @@ Cada día sigue la misma plantilla:
 
 - **Significa:** nuestra historia tiene lugares.
 - **Hoy:** mapa de formas planas, pin, corazones por cercanía y coche de caballos. Le faltan tres cosas: que el mapa se sienta un lugar, que poner el pin no sea seco y una sorpresa.
-- **Los cuatro actos:**
+- **Los actos** (7 dic: se quitó el giro del próximo viaje; quedan tres):
   1. *Presenta.* Un mapa ilustrado a mano: papel viejo, acuarela, murallas, el mar con olas y barquitos, y la Torre del Reloj de la colección en su sitio. Se mueve y se acerca con inercia.
   2. *Desarrolla.* La foto sale como postal. Al arrastrar el pin, brilla más mientras se acerca (frío o caliente). Al soltarlo, cae con rebote, suena un "tac" y sale una onda en el mapa.
-  3. *Giro.* El último recuerdo no es pasado sino futuro: "¿A dónde vamos después?". El mapa se desenrolla más allá de Cartagena y ella pone el pin del próximo viaje.
-  4. *Cierre.* El coche de caballos recorre todos los lugares en orden, trazando el hilo rojo, y la Torre da la hora de una fecha especial.
+  3. *Cierre.* El coche de caballos recorre todos los lugares en orden, trazando el hilo rojo, y la Torre da la hora de una fecha especial.
 - **Momento firma:** al alejarse la cámara, el hilo del recorrido dibuja un corazón sobre la ciudad.
 - **Tacto:** papel al desplazar, el pin al clavarse, cascos de caballo y campanadas.
 - **La pieza:** la Torre del Reloj en el mapa, que da la hora al final.
@@ -532,7 +531,7 @@ Cada día sigue la misma plantilla:
 - **Secreto:** tocar el mar 5 veces hace saltar un delfín.
 - **Qué entra:**
   - *Imprescindible:* el mapa nuevo, el frío-caliente, el pin con física y los lugares reales.
-  - *Para el 90+:* el giro del próximo viaje y el corazón final.
+  - *Para el 90+:* las seis fotos de verdad y el corazón final.
   - *Si sobra tiempo:* el mapa enrollado en el cuarto.
 
 ### Día 9 · Lluvia de perritos
@@ -953,7 +952,7 @@ Un regalo está terminado cuando pasa todo esto:
 1. La canción del día 10: ¿un pedazo de la real, una versión tuya o un villancico?
 2. Tu voz para el día 21: 1 a 2 minutos grabados en un lugar callado.
 3. Las fotos y los textos de cada día (la lista completa está en [REGALOS.md](REGALOS.md#contenido-que-falta)).
-4. Día 8: ¿hay un lugar soñado para el giro de "a dónde vamos después"?
+4. ~~Día 8: ¿hay un lugar soñado para el giro de "a dónde vamos después"?~~ Se quitó el giro (7 dic).
 5. Día 11: las iniciales de los dos para la tabla de récords.
 6. Día 2: de quién son los cuatro nombres de las bolas, para el texto final.
 7. ¿Hacemos las huellas en el cuarto (sección 7)?

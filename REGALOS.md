@@ -185,7 +185,7 @@ En total: 6 juegos, 3 experiencias, 3 recuerdos, 3 mensajes, 3 sorpresas, 2 de c
 - **Preparar:** de 5 a 8 lugares, cada uno con nombre, foto, una o dos líneas de recuerdo y la fecha aproximada.
 - **En celular:** el mapa lo dibujamos nosotros (no Google Maps, que pide claves y más internet). Se mueve con un dedo y se acerca con dos. Las tarjetas salen desde abajo.
 - **Pista:** «Mañana recorremos la ciudad 🗺️»
-- **Versión AAA (26 nov):** mapa pintado (acuarela, murallas, olas y barquitos) con la Torre del Reloj de la colección. El pin se arrastra y brilla más entre más cerca; al segundo intento se acomoda solo. El giro: "¿A dónde vamos después?" en un mapa del mundo. El coche de caballos tiende el hilo rojo, que termina en un corazón, y la Torre 3D da la hora. Secreto: tocar el mar 5 veces (delfín). Detalle en [PLAN-AAA.md](PLAN-AAA.md#día-8--dónde-fue).
+- **Versión AAA (26 nov):** mapa pintado (acuarela, murallas, olas y barquitos) con la Torre del Reloj de la colección. El pin se arrastra y brilla más entre más cerca; al segundo intento se acomoda solo. (7 dic: se quitó el giro de "¿A dónde vamos después?"; ahora son seis lugares, todos con foto de verdad). El coche de caballos tiende el hilo rojo, que termina en un corazón, y la Torre 3D da la hora. Secreto: tocar el mar 5 veces (delfín). Detalle en [PLAN-AAA.md](PLAN-AAA.md#día-8--dónde-fue).
 
 ### 9 · Lluvia de perritos
 **🎮 Juego · arrastrar · M** · Pieza: Yoshi
@@ -415,7 +415,7 @@ Los 24 juegos funcionan con textos y fotos de prueba. Cada archivo tiene su cont
 | 5 | `src/gifts/d05.js` | `PAREJAS`: 6 recuerdos (foto 📷 y frase) y `FINAL` |
 | 6 | `src/gifts/d06.js` | `FOTO` 📷 y `PIE`: la foto de la Polaroid y lo que dice abajo |
 | 7 | `src/gifts/d07.js` | `DESEOS`: 10 deseos o agradecimientos, uno por vela |
-| 8 | `src/gifts/d08.js` | `LUGARES`: de 5 a 8 lugares de Cartagena, con recuerdo y fecha (y foto 📷 si quieres) |
+| 8 | `src/gifts/d08.js` | ✅ seis lugares con foto. Faltan el recuerdo y la fecha de los cuatro del medio (`LUGARES`) |
 | 9 | `src/gifts/d09.js` | `RECORD` (ponlo alcanzable) y `PREMIO` si te gana |
 | 10 | `src/gifts/d10.js` | `TEXTO_CANCION`, `LETREROS` (frases de la canción) y `FRASE_FINAL`. La melodía de prueba es Jingle Bells 🎵 |
 | 11 | `src/gifts/d11.js` | `PREGUNTAS`: 8 preguntas, cada una con tu respuesta (`'tu'` o `'yo'`) |

@@ -1,5 +1,5 @@
 // Bot del día 8 (¿Dónde fue?): toca el mar 5 veces (delfín), arrastra el pin a cada lugar (la primera vez lo
-// suelta lejos para ver el "frío"), escoge el próximo viaje y espera el recorrido; al final toca la Torre.
+// suelta lejos para ver el "frío"), mira cada foto en su polaroid y espera el recorrido; al final toca la Torre.
 // Si el juego cambia, este bot hay que actualizarlo junto con él.
 export default async function (h) {
   const { page, sleep } = h;
@@ -18,7 +18,7 @@ export default async function (h) {
     const p = await bot('b.pin()');
     await h.line({ x: p.x, y: p.y + 22 }, { x: to.x, y: to.y + off }, { steps: 16, step: 16 });
   };
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await h.waitSay(/Arrastra el pin/, 15000);
     await sleep(900);
     if (i === 0) {
@@ -32,20 +32,12 @@ export default async function (h) {
       await sleep(900);
       await h.shot('lugar');
     }
-    // el primero (la muralla) y el último (la Torre) traen foto de verdad: sale grande en una polaroid
-    if (i === 0 || i === 4) {
-      await h.waitFor('.d08-polaroid', 8000);
-      await sleep(1500);
-      await h.shot(i ? 'foto-luces' : 'foto-muralla');
-    }
+    // todos traen foto de verdad: sale grande en una polaroid
+    await h.waitFor('.d08-polaroid', 8000);
+    await sleep(1500);
+    await h.shot(`foto-${['muralla', 'arepa', 'pegasos', 'cc-bocagrande', 'playa', 'luces'][i]}`);
     await sleep(3600);
   }
-  await h.waitSay(/Pon el pin/, 20000);
-  await sleep(500);
-  await h.shot('mundo');
-  await drag(await bot('b.dream(1)'));
-  await sleep(1500);
-  await h.shot('sueno');
   await h.waitFor('.d08-medal', 30000);
   await sleep(600);
   await h.shot('corazon');
