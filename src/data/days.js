@@ -16,7 +16,7 @@ const TEXTS = {
   10: { teaser: 'Toca nuestra canción al ritmo, con los dos pulgares.', hint: 'Mañana suena algo que conoces muy bien 🎶' },
   11: { teaser: '¿Quién de los dos? A ver si coincidimos.', hint: 'Mañana hay examen sorpresa… de los dos 🕹️' },
   12: { teaser: 'Trae la botella hasta la orilla y destápala.', hint: 'Algo viene flotando por el mar 🌊' },
-  13: { teaser: 'Ordena nuestra historia y gira el reloj hasta hoy.', hint: 'Mañana viajamos en el tiempo ⌚' },
+  13: { teaser: 'Un reloj que gira y, adentro, nosotros dos corriendo de la mano.', hint: 'Mañana nos metemos dentro de un reloj ⌚' },
   14: { teaser: 'Une las estrellas del cielo de Cartagena.', hint: 'Mañana mira al cielo ✨' },
   15: { teaser: 'Un jueguito retro donde tú eres la protagonista.', hint: 'Mañana eres la heroína de un videojuego 🕹️' },
   16: { teaser: 'Arma el pesebre y empieza la Novena.', hint: 'Mañana empieza la Novena 🌟' },

@@ -332,7 +332,7 @@ Patrones para `navigator.vibrate` (Android); en iPhone, el experimento del inter
 | 10 | Al ritmo de nuestra canción | dos pulgares | reto, sensación | ~60 | L | 9 dic |
 | 11 | ¿Quién de los dos? | deslizar | compañía, reto | ~55 | M | 10 dic |
 | 12 | Tráela a la orilla | inclinar | sensación, narrativa | ~65 | M | 11 dic |
-| 13 | Ordena nuestra historia | arrastrar y girar | narrativa, descubrimiento | ~40 | L | 12 dic |
+| 13 | Dentro del reloj | tocar | narrativa, descubrimiento | ~40 | L | 12 dic |
 | 14 | Constelación E ♥ V | trazar | expresión, narrativa | ~50 | M | 13 dic |
 | 15 | Nuestra aventura pixel | un botón | reto, fantasía | ~65 | M | 14 dic |
 | 16 | Arma el pesebre | arrastrar | narrativa, relajo | ~55 | M | 15 dic |
@@ -626,7 +626,12 @@ Cada día sigue la misma plantilla:
   - *Para el 90+:* la tormenta, los delfines y las huellas.
   - *Si sobra tiempo:* la botella en la ventana del cuarto.
 
-### Día 13 · Ordena nuestra historia
+### Día 13 · Dentro del reloj
+
+> **7 dic:** ahora es una carrera dentro del reloj (ver REGALOS.md, día 13): los novios corren de la mano en la caja del reloj, que gira como una rueda de hámster; con un toque saltan y juntan estrellas, y él tiene todas menos una. Lo de abajo son los planes anteriores.
+
+> **5 dic:** el juego de ordenar cambió por «El relojero» (ver REGALOS.md, día 13): arreglar un reloj de bolsillo en 3D encajando engranajes, cada uno un momento; arranca, corre hasta hoy y los dos relojes laten juntos. Lo de abajo es el plan anterior.
+
 `arrastrar y girar` · pieza: relojes de pareja (`relojes-pareja.glb`)
 
 - **Significa:** nuestro tiempo, en orden, hasta hoy.

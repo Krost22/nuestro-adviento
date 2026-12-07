@@ -95,15 +95,11 @@ Para cada pregunta: tu respuesta (ella / yo) y un comentario tuyo que sale si no
 ## Día 12 · La botella al mar
 - **12a** · La carta de la botella (unas 60 palabras). Ahora: "Te escribo desde el mar, dentro de una botella que flotó mucho para llegar a ti. Cada día contigo es mi lugar favorito…"
 
-## Día 13 · Ordena nuestra historia
-Seis momentos que ella ordena. Para cada uno: título, emoji y fecha (mes y año).
-- **13a** · 💫 "El día que nos conocimos" · feb 2025
-- **13b** · ☕ "Primera cita" · mar 2025
-- **13c** · 💬 "El primer "te quiero"" · abr 2025
-- **13d** · 🧳 "Primer viaje juntos" · jun 2025
-- **13e** · 🏡 "Conociste a mi familia" · ago 2025
-- **13f** · 🎄 "Nuestra primera Navidad" · dic 2025
-- **13g** · Fecha exacta en que empezó todo (para contar el tiempo juntos): 2025-02-14
+## Día 13 · Dentro del reloj
+La carrera ya no necesita momentos ni fechas (7 dic). Estos textos son míos; cámbialos si quieres:
+- **13a** · Si gana ella: "¡Felicidades! 🎉 Juntaste las 31 y me ganaste"
+- **13b** · Si gana él: "Jeje, vuélvelo a intentar… esta vez gané yo 😜" y "Yo junté 30. Para ganarme necesitas las 31 😏"
+- **13c** · Mensaje final: "Dar vueltas contigo es mi forma favorita de pasar el tiempo."
 
 ## Día 14 · Constelación E ♥ V
 - **14a** · Frases de las estrellas sueltas (4): "Esta es la de tu sonrisa", "Esta es la del café de las 7", "Esta es la de aquella tarde de lluvia", "Esta es la de tu abrazo más largo"

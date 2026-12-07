@@ -50,7 +50,7 @@ Tamaño: S = sencillo · M = medio · L = grande. Así quedaron los juegos despu
 | 10 | Al ritmo de nuestra canción | 🎵 Música | tocar con dos pulgares | Manillas yin‑yang | L | 🛠️ |
 | 11 | ¿Quién de los dos? | 🎮 Juego | deslizar | Maquinita arcade | M | 🛠️ |
 | 12 | Tráela a la orilla | ✨ Experiencia | inclinar | Amor en una botella | M | 🛠️ |
-| 13 | Ordena nuestra historia | 📸 Recuerdo | arrastrar y girar | Relojes de pareja | M | 🛠️ |
+| 13 | Dentro del reloj | 🎮 Juego | tocar | Relojes de pareja | L | 🛠️ |
 | 14 | Constelación E ♥ V | ✨ Experiencia | trazar | Cactus E ♥ V | S | 🛠️ |
 | 15 | Nuestra aventura pixel | 🎮 Juego | tocar | Kirby tejido | L | 🛠️ |
 | 16 | Arma el pesebre | 🕯️ Tradición | arrastrar | Pesebre | M | 🛠️ |
@@ -229,14 +229,24 @@ En total: 6 juegos, 3 experiencias, 3 recuerdos, 3 mensajes, 3 sorpresas, 2 de c
 - **Pista:** «Algo viene flotando por el mar 🌊»
 - **Versión AAA (26 nov):** la botella de la colección flota desde el inicio; inclinar con centro calibrado. Arrecifes con corrientes y medusas que brillan, una tormenta con relámpagos suaves y después delfines. En la orilla aparecen las huellas de quien la esperaba; corcho con tensión y espuma, la carta a mano y la botella 3D. Las corrientes ayudan si se atasca. Secreto: tocar una medusa (canta una nota). Falta tu carta de verdad.
 
-### 13 · Nuestro tiempo
-**📸 Recuerdo · girar · M** · Pieza: relojes de pareja
+### 13 · Dentro del reloj
+**🎮 Juego · tocar · L** · Pieza: relojes de pareja
 
-- **Cómo es:** un reloj grande como los de la colección. Ella gira la corona con el dedo y el tiempo retrocede: la pantalla muestra cada mes con su foto, desde el principio de su historia hasta hoy. Cada mes hace "clic".
-- **Al final:** al llegar a hoy, los dos relojes se sincronizan y laten juntos, como la pieza de la colección, con un mensaje del estilo "mi tiempo favorito es contigo".
-- **Preparar:** la fecha en que empezó todo y de 8 a 12 momentos (foto y una frase cada uno).
-- **En celular:** el giro se mide con el ángulo del dedo alrededor del reloj, así que no hay que atinarle a la corona. En Android cada clic vibra.
-- **Pista nueva:** «Mañana viajamos en el tiempo ⌚»
+- **Desde el 7 dic:** ella abre la tapa (grabada con E ♥ V), los engranajes arrancan y la cámara se mete en el reloj. Adentro están los novios de la colección: la caja del reloj es una rueda de hámster y ellos corren solitos, de la mano. La cámara se queda con ellos (siempre están abajo) y lo que gira es el reloj, con la esfera de fondo.
+- **La carrera:** con un toque saltan los tornillos y engranajes del camino y alcanzan las estrellas altas; las bajitas se atrapan corriendo. Si chocan, se les cae una estrella. Son 31 estrellas en unos 40 segundos y la rueda acelera poco a poco. La primera vez la carrera se frena antes del primer engranaje hasta que ella toca.
+- **¿Quién ganó? (momento firma):** se voltean hacia la cámara y sobre cada uno cuenta su marcador. Él tiene todas menos una (30): si ella juntó las 31 gana, salta con el ramo y sale «¡Felicidades!». Si no: «Jeje, vuélvelo a intentar… esta vez gané yo 😜», con botones de revancha y seguir. Al final, los relojes de verdad de la colección.
+- **Secreto:** tocar 3 veces la corona del reloj cerrado hace correr las manecillas al revés.
+- **Pista nueva:** «Mañana nos metemos dentro de un reloj ⌚»
+
+Lo de abajo es la versión anterior (el relojero de los engranajes):
+
+- **Cómo era (desde el 5 dic, reemplaza a «Ordena nuestra historia»):** un reloj de bolsillo en 3D detenido. Ella abre la tapa (grabada con E ♥ V y la fecha en que empezó todo) y los engranajes caen a una bandeja de terciopelo. Cada engranaje es un momento de su historia y solo encaja en su eje: la silueta de sus huecos está grabada en la platina. Al encajarlo sale el recuerdo con su foto y fecha, y los que ya quedan unidos al barrilete (el del corazón) se mueven como queriendo arrancar.
+- **Giro:** con el último engranaje arranca el volante, suena el tic-tac, el reloj se da la vuelta y las manecillas corren desde el día que se conocieron hasta hoy, con el contador de días y los momentos pasando.
+- **Al final (momento firma):** llega el otro reloj, lila; los segunderos se buscan, se alinean y laten juntos como un corazón (con vibración de latido). Después se ven los relojes de verdad de la colección. Mensaje: «Mi tiempo favorito es contigo».
+- **Sin frustración:** si un engranaje no va en un eje, vuelve solito a la bandeja; al segundo intento brilla su eje, y si pasa un rato sin moverse, brilla el eje de uno que falta. El engranaje sube por encima del dedo para que se vea dónde cae.
+- **Secreto:** tocar 5 veces el barrilete hace andar el reloj al revés («el día antes de conocernos»).
+- **Preparar:** la fecha en que empezó todo y los 6 momentos (título, emoji, mes y año; foto si hay).
+- **Pista nueva:** «Mañana arreglamos un reloj ⌚»
 
 ### 14 · Constelación E ♥ V
 **✨ Experiencia · trazar · S** · Pieza: cactus E ♥ V
@@ -420,7 +430,7 @@ Los 24 juegos funcionan con textos y fotos de prueba. Cada archivo tiene su cont
 | 10 | `src/gifts/d10.js` | `TEXTO_CANCION`, `LETREROS` (frases de la canción) y `FRASE_FINAL`. La melodía de prueba es Jingle Bells 🎵 |
 | 11 | `src/gifts/d11.js` | `PREGUNTAS`: 8 preguntas, cada una con tu respuesta (`'tu'` o `'yo'`) |
 | 12 | `src/gifts/d12.js` | `CARTA`: la carta de la botella (unas 60 palabras) |
-| 13 | `src/gifts/d13.js` | `MOMENTOS`: 6 momentos en orden (título, emoji, fecha) e `INICIO`: la fecha en que empezó todo |
+| 13 | `src/gifts/d13.js` | ✅ nada obligatorio. Si quieres, los textos del resultado (ver TEXTOS-PENDIENTES.md) |
 | 14 | `src/gifts/d14.js` | `FRASES` de las estrellas sueltas, `FECHA` especial y `MENSAJE` |
 | 15 | `src/gifts/d15.js` | `RECORD` y `PREMIO` |
 | 16 | `src/gifts/d16.js` | `FRASES`: una por figura del pesebre |
