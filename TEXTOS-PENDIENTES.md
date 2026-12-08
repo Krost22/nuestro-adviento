@@ -68,8 +68,9 @@ El mapa está calcado de Google Maps. Lugares de su historia, en orden. Para cad
 - **8g** · La hora que marca la Torre al final: 8:27 · "Las 8 y 27: como el 27 de agosto, el día que empezó todo 💗"
 
 ## Día 9 · Lluvia de perritos (con Yoshi)
-- **9a** · Tu récord de perritos atrapados: 60
-- **9b** · Premio si te gana (solo aparece si te gana): "un helado doble 🍦"
+- ✅ **9a** · Tu récord de perritos atrapados: 134
+- ✅ **9b** · Premio si te gana (solo aparece si te gana): "Te voy a dar besitos toda la vida"
+- ✅ **9c** · Si no te gana: "Inténtalo de nuevo a ver si me ganas jeje"
 
 ## Día 10 · Al ritmo de nuestra canción
 - **10a** · ~~Qué canción es~~ Listo: suena una canción original con la onda de «You're the One That I Want» (rock and roll, La menor). La melodía está al principio de `src/gifts/d10.js` (ESTROFA, PUENTE y CORO) por si la quieres cambiar.

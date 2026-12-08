@@ -11,9 +11,10 @@
 // baja de cero y tu récord solo aparece si ella lo supera.
 // Secreto: tres perritos negros seguidos prenden el modo noche, con ojos que brillan.
 
-// PROVISIONAL: tu récord y el premio si te gana (solo se nombran si lo supera).
-const RECORD = 60;
-const PREMIO = 'un helado doble 🍦';
+// Tu récord y el premio si te gana (solo se nombran si lo supera); si no, el reto para que vuelva a intentarlo.
+const RECORD = 134;
+const PREMIO = 'Te voy a dar besitos toda la vida';
+const RETO = 'Inténtalo de nuevo a ver si me ganas jeje';
 const OLA = 15; // segundos por oleada
 
 export default async function (k) {
@@ -598,7 +599,7 @@ export default async function (k) {
   k.finish({
     emoji: beat ? '🏆' : '🐶',
     title: beat ? '¡Me ganaste!' : `¡${score} perritos!`,
-    message: beat ? `${score} contra mi ${RECORD}.\nTe debo ${PREMIO}. Cóbramelo cuando quieras.` : `Una montaña de ${piled} perritos 🐶\nYoshi te manda un lengüetazo. Puedes volver a jugar las veces que quieras.`,
+    message: beat ? `${score} contra mi ${RECORD}.\n${PREMIO}` : `Una montaña de ${piled} perritos 🐶\n${RETO}`,
     note: 'Cuatro oleadas de 15 s: llovizna con paragüitas, baño (huesitos que valen 3 y jabones que asustan; el primero en cámara lenta), lluvia dorada con la música al doble y Yoshi gigante, la pieza 3D de la colección. Combo musical y montaña de perritos. El récord y el premio solo aparecen si te gana. Secreto: tres perritos negros seguidos (modo noche). En el calendario: su puntaje queda en la maquinita arcade (prometido).',
   });
 }
