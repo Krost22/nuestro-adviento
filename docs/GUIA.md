@@ -132,7 +132,7 @@ npx @gltf-transform/cli optimize Models/muneco-rojo.glb src/collection/models/mu
 
 ### Piezas con modelos 3D
 
-Trece piezas de la colección usan los modelos de Meshy AI de la carpeta `Models/`: bolas con nombres (día 2), matera sonriente (4), manillas yin‑yang (10), amor en una botella (12), relojes de pareja (13), cactus E ♥ V (14), Kirby tejido (15), oso flor (17), casita de dulce (18), arbolito de menta (19), Grogu de peluche (21), manillas de corazón (22) y regalitos (23). Para cambiar una de día, se mueve su línea en `src/data/collection.js`.
+Doce piezas de la colección usan los modelos de Meshy AI de la carpeta `Models/`: bolas con nombres (día 2), matera sonriente (4), amor en una botella (12), relojes de pareja (13), cactus E ♥ V (14), Kirby tejido (15), oso flor (17), casita de dulce (18), arbolito de menta (19), Grogu de peluche (21), manillas de corazón (22) y regalitos (23). Para cambiar una de día, se mueve su línea en `src/data/collection.js`.
 
 Cada original está en `Models/<nombre>.glb` y su versión para la página en `src/collection/models/<nombre>.glb` (el mismo nombre). Los originales pesan 846 MB; los de la página, 21 MB. Solo se descargan los de las piezas que ya pueden aparecer ese día.
 
@@ -148,7 +148,7 @@ Las cinco más nuevas tienen su propio gesto al tocarlas:
 
 En el gran final las pantallas de los relojes, el corazón del cactus y el rubor de la matera se encienden, y Grogu flota. Para hacerles campo salieron cinco piezas de formas simples (farol, banca del amor, faro, rueda de Chicago y carrusel); siguen en `src/collection/pieces.js`, así que se pueden volver a poner en cualquier día con su `type` (`lamp`, `bench`, `lighthouse`, `ferrisWheel`, `carousel`).
 
-Y cuatro están modeladas en Blender, con medidas y detalles de Cartagena:
+Y otras están modeladas en Blender; estas cuatro, con medidas y detalles de Cartagena:
 
 | Pieza | Cómo es | Qué hace |
 |---|---|---|
@@ -168,6 +168,8 @@ node tools/optimizar-modelos.mjs . casa-balcon                                 #
 La luz de faroles, velas y ventanas también viene horneada (en el mapa emisivo), así que se ven prendidas sin gastar luces. Los nodos con nombre (`hora-0`, `copa`, `mecha-0`…) son los que el juego mueve: si se cambian en Blender, hay que conservar esos nombres.
 
 **Mishy** (día 3, `tools/blender/mishy.py`) reemplaza al gatito blanco: atigrada, con pecho y patitas blancas, ojos verdes, su collar con placa y su ratoncito. Las rayas se pintan en la función `pintar`. Al tocarla cierra los ojos, se restriega, saluda con la patita y ronronea.
+
+**Las manillas yin‑yang** (día 10, `tools/blender/manillas_yin_yang.py`) reemplazan a las de Meshy: dos manillas tejidas en macramé (nudo cobra, nudito por nudito), la blanca con una esfera de ónix negro y la negra con una de howlita blanca con sus vetas grises, cada una con su nudo corredizo y sus dos colitas. Nodos `manilla-blanca` y `manilla-negra`. Los colores del hilo y de las piedras están arriba del script (`BLANCO`, `NEGRO`, `m_onix`, `m_howlita`).
 
 **Yoshi** (día 9, `tools/blender/yoshi.py`) es el perrito de la casa, hecho igual que Mishy: pinscher canela con las orejas grandes de punta doblada, ojos negros brillantes, collar rojo con huesitos y su hueso de juguete. Nodos: `cabeza` (con `oreja-izq`, `oreja-der`, `ojos-abiertos`, `ojos-cerrados` y `lengua`), `cola`, `pata-izq` y `juguete`. En la colección es el tipo `dog`; al tocarlo cierra los ojitos, saca la lengua, mueve la cola y da la patita (y ladra). En el día 9 caen perritos y él es el gigante del final.
 

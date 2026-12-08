@@ -7,10 +7,11 @@
 // - Los días 1 y 24 son los dos muñecos de crochet que se regalaron (rojo y morado):
 //   están en el centro y se reencuentran en la animación final.
 // - Las piezas hechas con los modelos 3D de la carpeta Models/ son: nameBaubles (bolas con nombres),
-//   bracelets (manillas), loveBottle (botella con foto), flowerBear (oso flor), candyCottage (casita de dulce),
+//   bracelets (manillas de corazón), loveBottle (botella con foto), flowerBear (oso flor), candyCottage (casita de dulce),
 //   mintTree (arbolito de menta), giftPile (regalos), smileCactus (matera con carita), initialsCactus
 //   (matera E ♥ V), coupleWatches (relojes), knitKirby (Kirby) y groguPlush (Grogu).
-//   Las modeladas en Blender (tools/blender) son: house con balcón, palm, candles, clockTower, Mishy (cat con `model`) y Yoshi (dog).
+//   Las modeladas en Blender (tools/blender) son: house con balcón, palm, candles, clockTower, Mishy (cat con `model`), Yoshi (dog)
+//   y las manillas yin‑yang (bracelets del día 10).
 //   Para cambiarlas de día, basta mover su línea a otro `day`.
 // - Las piezas de formas simples que salieron para darles campo (lamp, bench, lighthouse, ferrisWheel,
 //   carousel) siguen en pieces.js: se pueden volver a usar poniendo su `type` en cualquier día.
