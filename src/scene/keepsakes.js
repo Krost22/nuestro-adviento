@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { wobble, hop } from './interactions.js';
+import { jarGlass } from './kit.js';
 import { pieceModel } from '../collection/pieceModels.js';
 import { createNotas, abrirNota } from '../ui/nota.js';
 import { SONGS } from '../audio/songs.js';
@@ -22,23 +23,6 @@ function ownModel(name) {
     o.material = own.get(o.material);
   });
   return { group: model.group, find: (n) => model.raw.getObjectByName(n) };
-}
-
-// Vidrio de frasco: casi invisible de frente, más claro en las orillas, y con sus reflejos bien marcados.
-function jarGlass() {
-  const m = new THREE.MeshPhysicalMaterial({ color: '#cfe0ea', roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.7, transparent: true, depthWrite: false });
-  m.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      `float rim = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.6);
-      vec3 shine = totalSpecular + (outgoingLight - totalDiffuse - totalSpecular);
-      outgoingLight = max(shine, 0.0) + totalDiffuse * (0.05 + 0.55 * rim);
-      diffuseColor.a = clamp(0.04 + 0.42 * rim + dot(max(shine, 0.0), vec3(0.3)), 0.0, 0.95);
-      #include <opaque_fragment>`
-    );
-  };
-  m.customProgramCacheKey = () => 'jar-glass';
-  return m;
 }
 
 // Notas musicales y corazoncitos que salen de la radio.

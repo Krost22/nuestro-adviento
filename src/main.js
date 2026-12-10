@@ -2,6 +2,7 @@ import './style.css';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { createStage } from './scene/stage.js';
+import { isMobile } from './scene/quality.js';
 import { createRoom, FLOOR_Y, ROOM } from './scene/room.js';
 import { GiftBox } from './box/GiftBox.js';
 import { Confetti } from './fx/confetti.js';
@@ -231,8 +232,9 @@ async function main() {
     }
   }
   focusShadows('calendar');
-  const tickShadows = () => {
-    if (++shadowTick % 2 === 0) shadowLights[shadowFocus].shadow.needsUpdate = true;
+  // Las sombras se rehacen 30 veces por segundo: un cuadro sí y uno no (o todos, cuando ya se dibuja a 30).
+  const tickShadows = (everyFrame = false) => {
+    if (everyFrame || ++shadowTick % 2 === 0) shadowLights[shadowFocus].shadow.needsUpdate = true;
   };
   const setBusy = (b) => {
     busy = b;
@@ -663,8 +665,20 @@ async function main() {
   }
 
   const { clamp } = THREE.MathUtils;
+  // En el celular, cuando nadie toca la pantalla y nada se está moviendo, se dibuja a 30 cuadros por segundo
+  // en vez de 60: la mitad del trabajo (menos batería y menos calor). Con cualquier toque vuelve a 60.
+  // (Lo que se mueve solo —velas, muñecos, el vaivén de la cámara— va lento: a 30 se ve igual.)
+  let awakeUntil = 0;
+  const wake = () => (awakeUntil = performance.now() + 2500);
+  if (isMobile) for (const type of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown']) addEventListener(type, wake, { capture: true, passive: true });
+  const lastView = new THREE.Vector3();
+  const lastTarget = new THREE.Vector3();
+  let drawnAt = 0;
   let last = performance.now() / 1000;
-  const frame = () => {
+  const frame = (time) => {
+    const calm = isMobile && performance.now() > awakeUntil && !busy && !box.isAnimating && !confetti.active && !fireworks.active;
+    if (calm && time - drawnAt < 28) return;
+    drawnAt = time;
     const now = performance.now() / 1000;
     const dt = Math.min(0.05, now - last);
     last = now;
@@ -682,8 +696,13 @@ async function main() {
     camera.position.x = clamp(camera.position.x, ROOM.minX + 0.8, ROOM.maxX - 0.8);
     camera.position.z = clamp(camera.position.z, ROOM.minZ + 0.8, ROOM.maxZ - 0.8);
     camera.position.y = clamp(camera.position.y, FLOOR_Y + 1, FLOOR_Y + ROOM.height - 1);
-    tickShadows();
-    stage.render(now, dt);
+    // Si la cámara se mueve sola (un viaje hacia una pieza, una animación), se vuelve a 60 enseguida.
+    // (El giro lento de cuando nadie toca nada no cuenta.)
+    if (!controls.autoRotate && (camera.position.distanceToSquared(lastView) > 1e-8 || controls.target.distanceToSquared(lastTarget) > 1e-8)) wake();
+    lastView.copy(camera.position);
+    lastTarget.copy(controls.target);
+    tickShadows(calm);
+    stage.render(now, dt, calm);
   };
   renderer.setAnimationLoop(frame);
   // Mientras hay un regalo abierto el cuarto no se dibuja (ahorra batería; en iPhone la memoria es justa).

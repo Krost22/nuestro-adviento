@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { tier } from '../scene/stage.js';
 
-// Modelos 3D de las piezas de la colección (hechos con Meshy AI o en Blender, y optimizados para web; ver README).
+// Modelos 3D de las piezas de la colección (hechos en Blender y optimizados para web; ver tools/blender y README).
 // Solo se descargan los de las piezas que pueden aparecer hoy: los de días futuros no hacen falta.
 
 const URLS = import.meta.glob('./models/*.glb', { query: '?url', import: 'default', eager: true });
@@ -11,7 +11,57 @@ const cache = new Map();
 const loading = new Map(); // los que están bajando (si se piden otra vez, se espera la misma descarga)
 let loader;
 
-function prepare(scene, name) {
+// En el celular (nivel 'low') las texturas de más de 1024 px se bajan a 1024 al cargarlas: cada una ocupa
+// así la cuarta parte de la memoria de video (con las 24 piezas, de unos 770 MB a unos 340 MB), y en una pantalla de
+// celular no se nota. Las de 1024 o menos (caritas, letras, nombres, la foto) quedan intactas.
+const MAX_TEXTURE = tier.name === 'low' ? 1024 : Infinity;
+const SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
+const capped = new WeakSet();
+
+// Una copia más pequeña de la imagen. (Como la que arma GLTFLoader: sin premultiplicar ni convertir colores.)
+async function shrinkImage(image, width, height) {
+  const options = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
+  try {
+    const small = await createImageBitmap(image, { ...options, resizeWidth: width, resizeHeight: height, resizeQuality: 'high' });
+    if (small.width === width) return small;
+    small.close(); // (el navegador no supo achicarla)
+  } catch {
+    // se hace con un lienzo
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, width, height);
+  try {
+    const small = await createImageBitmap(canvas, options);
+    canvas.width = canvas.height = 0; // (en iPhone los lienzos tienen un límite de memoria: no se guardan)
+    return small;
+  } catch {
+    return canvas;
+  }
+}
+
+export async function capTextures(material, max = MAX_TEXTURE) {
+  for (const slot of SLOTS) {
+    const texture = material[slot];
+    const image = texture?.image;
+    if (!image?.width || capped.has(texture.source)) continue;
+    capped.add(texture.source);
+    const k = max / Math.max(image.width, image.height);
+    if (!(k < 1)) continue;
+    const small = await shrinkImage(image, Math.round(image.width * k), Math.round(image.height * k));
+    if (!small) continue;
+    image.close?.(); // (la original, cuatro veces más grande, se suelta)
+    texture.image = small; // (si la comparten varios materiales, les cambia a todos)
+    texture.needsUpdate = true;
+  }
+}
+
+async function prepare(scene, name) {
+  const materials = new Set();
   scene.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true;
@@ -20,12 +70,15 @@ function prepare(scene, name) {
     if (m.map) m.map.anisotropy = 8;
     // En equipos lentos se quita el relieve fino: ahorra memoria y casi no se nota en piezas pequeñas.
     if (tier.name === 'low' && m.normalMap) {
+      m.normalMap.image?.close?.();
       m.normalMap.dispose();
       m.normalMap = null;
     }
     m.envMapIntensity = 1.4;
     m.name = name;
+    materials.add(m);
   });
+  for (const m of materials) await capTextures(m);
 }
 
 export function preloadPieceModels(names) {
@@ -38,8 +91,8 @@ export function preloadPieceModels(names) {
       if (!url) return console.warn(`No existe el modelo "${name}" en src/collection/models.`);
       const job = loader
         .loadAsync(url)
-        .then((gltf) => {
-          prepare(gltf.scene, name);
+        .then(async (gltf) => {
+          await prepare(gltf.scene, name);
           cache.set(name, gltf.scene);
         })
         .catch((err) => console.warn(`No se pudo cargar el modelo "${name}"; se usa la pieza hecha con formas simples.`, err))

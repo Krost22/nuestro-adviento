@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mat, mesh, GOLD, createFlame, heartShape, starShape, extrude } from '../scene/kit.js';
+import { mat, mesh, GOLD, createFlame, heartShape, starShape, extrude, jarGlass } from '../scene/kit.js';
 import { clockFaceTexture, arcadeScreenTexture, stripeTexture, crochetTexture, softDotTexture, heartGlowTexture, watchScreenTexture } from '../scene/textures.js';
 import { createRibbonMaterial } from '../box/ribbonMaterial.js';
 import { makeBow } from '../box/bow.js';
@@ -11,7 +11,7 @@ import { createBulbs } from '../scene/bulbs.js';
 import { createGlints } from '../fx/glints.js';
 import { fabric, goldMaterial, satinMaterial } from '../scene/pbr.js';
 
-// Modelos de las piezas de la colección. Unas son modelos 3D hechos con Meshy AI o en Blender (pieceModels.js)
+// Modelos de las piezas de la colección. Unas son modelos 3D hechos en Blender (pieceModels.js y tools/blender)
 // y otras están hechas con formas simples.
 // Cada constructor devuelve { group, height, lights, label, update(t, speed), tap(ctx) }:
 // - el frente mira hacia +z y la base está en y = 0 (cabe en un pedestal de ~1 de ancho);
@@ -783,7 +783,7 @@ function gifts() {
   };
 }
 
-// ---------- Piezas con modelo 3D (Meshy AI) ----------
+// ---------- Piezas con modelo 3D (hechas en Blender) ----------
 // Si el modelo no cargó (o es de un día que todavía no llega), se usa una pieza de formas simples.
 
 // Lucecitas pegadas a un modelo. `control` se comporta como un material con brillo:
@@ -1353,8 +1353,8 @@ function mintTree() {
   const lights = fairyLights(points, 0.02);
   sway.add(lights.bulbs.mesh);
   sway.add(createGlints(points.filter((_, i) => i % 2 === 0), { size: 0.17, rate: 0.55, bright: 1.8 }));
-  // El dulce de la punta brilla como una estrella
-  const star = createGlints([new THREE.Vector3(0, H + 0.02, 0)], { size: 0.5, rate: 0.5, always: 0.55, bright: 1.6, color: '#ffe9c4' });
+  // La menta grande de la punta brilla como una estrella (el punto, delante de su centro, sale de tools/blender/arbolito_menta.py)
+  const star = createGlints([model.point(0, 1.212, 0.0335)], { size: 0.5, rate: 0.5, always: 0.55, bright: 1.6, color: '#ffe9c4' });
   sway.add(star);
   return {
     group: g,
@@ -1384,6 +1384,7 @@ function giftPile() {
   ].map(([name, fit, [x, z], turn]) => {
     const m = pieceModel(name, fit);
     if (!m) return null;
+    noShadow(m.raw.getObjectByName('letrero')); // la etiqueta del dorado es una calcomanía
     m.group.position.set(x, 0, z);
     m.group.rotation.y = turn;
     return m.group;
@@ -1413,6 +1414,14 @@ function loveBottle() {
   const sea = new THREE.MeshPhysicalMaterial({ color: '#3f9fc4', roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 });
   g.add(mesh(cyl(0.5, 0.5, 0.04, 48), sea, { pos: [0, 0.02, 0], receive: true }));
   g.add(mesh(new THREE.TorusGeometry(0.33, 0.012, 6, 48), mat('#eafcff', { rough: 0.4 }), { pos: [0, 0.041, 0], rot: [Math.PI / 2, 0, 0], cast: false }));
+  // El vidrio es transparente (como el del frasco de notas): adentro se ven la arena, las conchitas y la carta.
+  const glass = model.raw.getObjectByName('vidrio');
+  if (glass) {
+    glass.material = jarGlass('#d3ece6');
+    noShadow(glass); // el vidrio casi no hace sombra: la que se ve es la de la arena y lo de adentro
+    glass.receiveShadow = false;
+    glass.renderOrder = 2;
+  }
   const float = new THREE.Group();
   float.add(model.group);
   g.add(float);
@@ -1497,8 +1506,12 @@ function bracelets({ model: name = 'manillas-corazon', cushion = '#f6e7dc', gest
   spinner.add(model.group);
   tilt.add(spinner);
   g.add(tilt);
-  // Brillitos en los dijes
-  const glints = createGlints([new THREE.Vector3(0, 0.07, 0.06), new THREE.Vector3(-0.1, 0.07, 0.1), new THREE.Vector3(0.1, 0.07, 0.1), new THREE.Vector3(0, 0.07, -0.08)], { size: 0.2, rate: 0.5, bright: 1.8 });
+  // Brillitos en los dijes (puntos del archivo; los imprime el script de cada modelo en tools/blender)
+  const CHARMS = {
+    'manillas-corazon': [[0, 0.058, 0.33], [-0.176, 0.102, 0.378], [0.176, 0.102, 0.378], [-0.248, 0.05, 0.413], [0.248, 0.05, 0.413], [-0.109, 0.05, 0.334], [0.109, 0.05, 0.334]],
+    'manillas-yin-yang': [[-0.468, 0.15, 0.46], [0.468, 0.15, 0.466]],
+  };
+  const glints = createGlints((CHARMS[name] ?? [[0, 0.07, 0.06]]).map(([x, y, z]) => model.point(x, y, z)), { size: 0.2, rate: 0.5, bright: 1.8 });
   spinner.add(glints);
   return {
     group: g,
@@ -1531,6 +1544,7 @@ function nameBaubles() {
   const model = pieceModel('bolas-plateadas', { height: 0.92, width: 0.94 });
   if (!model) return miniTree();
   model.materials.forEach((m) => (m.envMapIntensity = 3.4)); // la plata vive de sus reflejos
+  noShadow(model.raw.getObjectByName('nombres')); // los nombres son una calcomanía pegada a las bolas
   const g = new THREE.Group();
   const spin = new THREE.Group();
   spin.add(model.group);
@@ -1592,6 +1606,14 @@ function stick(obj, at, normal, lift = 0.02) {
   return obj;
 }
 
+// Las calcomanías (con su propia textura, para que se vean nítidas) van pegaditas a la pieza: si hicieran
+// sombra, la pieza quedaría manchada debajo de ellas.
+function noShadow(decal) {
+  if (!decal) return;
+  decal.castShadow = false;
+  decal.userData.noShadow = true; // (la mesa de la colección le prende la sombra a todo lo demás)
+}
+
 let heartGlowTex;
 let blushTex;
 let screenTex;
@@ -1611,13 +1633,14 @@ function smileCactus() {
   const g = new THREE.Group();
   const wiggle = new THREE.Group(); // se sacude desde la base, de la risa
   wiggle.add(model.group);
+  noShadow(model.raw.getObjectByName('carita')); // la carita es una calcomanía pegada a la matera
   g.add(wiggle);
   // Rubor sobre los cachetes pintados
   blushTex ??= softDotTexture();
   const cheeks = [
-    [[-0.238, -0.304, 0.625], [-0.296, -0.049, 0.954]],
-    [[0.248, -0.308, 0.619], [0.32, -0.052, 0.946]],
-  ].map(([at, n]) => stick(glowPlane(blushTex, '#ff4f8a', 0.34, { add: false }), at, n, 0.03));
+    [[-0.112, 0.196, 0.258], [-0.396, -0.091, 0.914]],
+    [[0.112, 0.196, 0.258], [0.396, -0.091, 0.914]],
+  ].map(([at, n]) => stick(glowPlane(blushTex, '#ff4f8a', 0.135, { add: false }), at, n, 0.012));
   model.raw.add(...cheeks);
   const blush = glowControl();
   const fx = { giggle: 0 };
@@ -1681,17 +1704,21 @@ function initialsCactus() {
   if (!model) return palm();
   const g = new THREE.Group();
   g.add(model.group);
-  const HEART = [0.05, -0.335, 0.69];
-  const glowHeart = stick(glowPlane(heartGlow(), '#ff5a7a', 0.68, { strength: 1.4 }), HEART, [-0.044, -0.07, 0.997], 0.05);
+  noShadow(model.raw.getObjectByName('iniciales')); // la E ♥ V es una calcomanía pegada a la matera
+  const HEART = [0, 0.212, 0.252]; // el corazón pintado entre la E y la V
+  const glowHeart = stick(glowPlane(heartGlow(), '#ff5a7a', 0.23, { strength: 1.4 }), HEART, [0, -0.08, 0.997], 0.02);
   model.raw.add(glowHeart);
   const flower = cactusFlower();
-  flower.group.position.set(0.05, 0.83, -0.01); // en la punta del cactus grande, entre las espinas
-  flower.group.rotation.x = 0.22; // un poquito hacia el frente, para que se vea abierta
-  model.raw.add(flower.group);
+  const bud = new THREE.Group(); // en la punta del cactus grande, entre las espinas
+  bud.position.set(0.02, 0.737, 0);
+  bud.rotation.x = 0.22; // un poquito hacia el frente, para que se vea abierta
+  bud.scale.setScalar(0.42); // la flor está hecha a la medida del juego; el archivo de la matera es más chiquito
+  bud.add(flower.group);
+  model.raw.add(bud);
   const love = glowControl();
   const fx = { beat: 0, bloom: 0 };
   const H = model.size.y;
-  const front = model.point(HEART[0], HEART[1], HEART[2] + 0.06);
+  const front = model.point(HEART[0], HEART[1], HEART[2] + 0.025);
   return {
     group: g,
     height: H + 0.12,
@@ -1746,8 +1773,8 @@ function coupleWatches() {
   screenTex ??= watchScreenTexture();
   // (centro del vidrio de cada reloj y hacia dónde mira; los dos están girados un poquito hacia adentro)
   const screens = [
-    [[-0.249, 0.011, 0.418], [0.417, 0.107, 0.903]],
-    [[0.371, -0.005, 0.42], [-0.258, 0.103, 0.961]],
+    [[-0.411, 0.212, 0.019], [0.408, 0, 0.913]],
+    [[0.411, 0.212, 0.019], [-0.408, 0, 0.913]],
   ].map(([at, n]) => {
     const s = new THREE.Group();
     const ui = glowPlane(screenTex, '#ffffff', 0.4, { strength: 1.3 });
@@ -1758,14 +1785,14 @@ function coupleWatches() {
     return { ui, beat };
   });
   // Brillitos en los biseles
-  model.raw.add(createGlints([new THREE.Vector3(-0.3, 0.22, 0.42), new THREE.Vector3(0.4, 0.21, 0.42), new THREE.Vector3(-0.12, -0.18, 0.44)], { size: 0.16, rate: 0.5, bright: 2 }));
+  model.raw.add(createGlints([new THREE.Vector3(-0.515, 0.339, 0.098), new THREE.Vector3(0.515, 0.339, 0.098), new THREE.Vector3(0.283, 0.085, -0.006)], { size: 0.16, rate: 0.5, bright: 2 }));
 
   // El corazón que viaja de un reloj al otro
   const courier = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartGlow(), color: new THREE.Color('#ff7aa6').multiplyScalar(1.8), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   courier.scale.setScalar(0.26);
   courier.visible = false;
   model.raw.add(courier);
-  const path = [new THREE.Vector3(-0.249, 0.05, 0.47), new THREE.Vector3(0.06, 0.75, 0.62), new THREE.Vector3(0.371, 0.05, 0.47)];
+  const path = [new THREE.Vector3(-0.391, 0.252, 0.065), new THREE.Vector3(0, 0.9, 0.3), new THREE.Vector3(0.391, 0.252, 0.065)];
   const fly = { p: 0 };
   const along = () => {
     const q = 1 - fly.p;
@@ -1821,14 +1848,15 @@ function knitKirby() {
   hover.position.y = SEAT;
   const waddle = new THREE.Group(); // se balancea en su puesto
   const puff = new THREE.Group(); // se infla desde el centro de la barriga
-  const belly = model.point(0, -0.36, 0).y;
+  noShadow(model.raw.getObjectByName('cara')); // los ojos, la boquita y los cachetes son una calcomanía
+  const belly = model.point(0, 0.3, 0).y;
   puff.position.y = belly;
   model.group.position.y = -belly;
   puff.add(model.group);
   waddle.add(puff);
   hover.add(waddle);
   g.add(hover);
-  const mouth = model.point(0, -0.46, 0.5);
+  const mouth = model.point(0, 0.272, 0.248);
   const fx = { waddle: 1 };
   let last = 0;
   let phase = 0;

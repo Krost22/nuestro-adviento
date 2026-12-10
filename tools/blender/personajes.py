@@ -458,4 +458,55 @@ def rgb(h):
     return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
 
 
+# ---------- Formas blandas (metabolas): partes que se funden sin costura ----------
+def blob(elementos, res=0.005, umbral=0.6):
+    """elementos: [(centro, semiejes (x, y, z), giro (x, y, z)[, resta])…]: elipsoides que se funden sin costura;
+    con resta=True el elipsoide se come la forma (para hundir un borde). Devuelve la superficie (vértices, caras)."""
+    mb = bpy.data.metaballs.new('blob')
+    mb.resolution = mb.render_resolution = res
+    mb.threshold = umbral
+    for e in elementos:
+        co, ejes, giro = e[:3]
+        el = mb.elements.new(type='ELLIPSOID')
+        el.co = Vector(co)
+        g = max(ejes)
+        el.radius = g / 0.575  # con rigidez 2 y umbral 0,6 la superficie queda a ~57 % del radio (medido)
+        el.size_x, el.size_y, el.size_z = (x / g for x in ejes)
+        el.stiffness = 2.0
+        if giro:
+            el.rotation = Euler(giro).to_quaternion()
+        el.use_negative = len(e) > 3 and bool(e[3])
+    ob = bpy.data.objects.new('blob', mb)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    v = [x.co.copy() for x in me.vertices]
+    f = [list(p.vertices) for p in me.polygons]
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(ob)
+    bpy.data.metaballs.remove(mb)
+    return v, f
+
+
+def reducir(parte, ratio):
+    """Menos triángulos en una superficie suave (la textura horneada guarda el detalle fino)."""
+    me = bpy.data.meshes.new('r')
+    me.from_pydata([tuple(p) for p in parte[0]], [], parte[1])
+    ob = bpy.data.objects.new('r', me)
+    bpy.context.scene.collection.objects.link(ob)
+    md = ob.modifiers.new('d', 'DECIMATE')
+    md.ratio = ratio
+    md.use_collapse_triangulate = True
+    bpy.context.view_layer.update()
+    ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    m2 = ev.to_mesh()
+    v = [x.co.copy() for x in m2.vertices]
+    f = [list(q.vertices) for q in m2.polygons]
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(ob)
+    bpy.data.meshes.remove(me)
+    return v, f
+
+
 guardar_imagen = _guardar

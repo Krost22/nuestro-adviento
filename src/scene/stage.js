@@ -264,10 +264,12 @@ export async function createStage(container) {
       gsap.fromTo(kick, { exposure: 1 + amount }, { exposure: 1, duration, ease: 'power2.out', overwrite: 'auto', onUpdate: () => grade && (grade.uniforms.get('exposure').value = kick.exposure) }),
     setExposure: (v) => grade && (grade.uniforms.get('exposure').value = v),
     onResize: (fn) => listeners.push(fn),
-    render(t, dt) {
+    // calm: se está dibujando a 30 cuadros por segundo a propósito (ver main.js); eso no cuenta como lentitud.
+    render(t, dt, calm = false) {
       updateViewCamera(t, dt);
       composer.render(dt);
-      watchPerformance(dt);
+      if (!calm) watchPerformance(dt);
+      else frames = acc = 0;
     },
   };
 }

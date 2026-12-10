@@ -5,8 +5,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import rojoUrl from './models/muneco-rojo.glb?url';
 import lilaUrl from './models/muneco-lila.glb?url';
+import { capTextures } from './pieceModels.js';
 
-// Los dos muñecos de crochet que se regalaron, modelados con huesos (Meshy AI).
+// Los dos muñecos de crochet que se regalaron, modelados con huesos en Blender (tools/blender/munecos.py).
 // Caminan con la animación del modelo; saludar, jalar el hilo, respirar y mirar alrededor
 // se hacen moviendo los huesos en código.
 // Lados: +1 = mano izquierda del muñeco, -1 = mano derecha (el muñeco mira hacia +z).
@@ -22,7 +23,12 @@ export function preloadDolls() {
     Object.entries(MODELS).map(([key, url]) =>
       loader
         .loadAsync(url)
-        .then((gltf) => (loaded[key] = gltf))
+        .then(async (gltf) => {
+          const materials = new Set();
+          gltf.scene.traverse((o) => o.isMesh && materials.add(o.material));
+          for (const m of materials) await capTextures(m); // en el celular, a 1024 px
+          loaded[key] = gltf;
+        })
         .catch((err) => console.warn(`No se pudo cargar el muñeco "${key}"; se usa el tejido a mano.`, err))
     )
   );
@@ -120,15 +126,19 @@ export function riggedDoll({ model, sheen = '#ffffff' } = {}) {
   };
   const firstChildBone = (b) => b?.children.find((c) => c.isBone);
 
-  // Material de lana: la textura del modelo + relieve de los puntos + pelusa (sheen)
+  // Material de lana: las texturas horneadas en Blender (color, relieve de los puntos y sombra de los pliegues)
+  // + pelusa (sheen). Si el modelo no trae relieve, se saca de la textura de color.
   root.traverse((o) => {
     if (!o.isMesh) return;
-    const map = o.material.map;
+    const from = o.material;
+    const map = from.map;
     if (map) map.anisotropy = 8;
     o.material = new THREE.MeshPhysicalMaterial({
       map,
-      normalMap: map?.image ? normalFromAlbedo(map.image) : null,
-      normalScale: new THREE.Vector2(0.75, 0.75),
+      normalMap: from.normalMap ?? (map?.image ? normalFromAlbedo(map.image) : null),
+      normalScale: from.normalMap ? from.normalScale.clone() : new THREE.Vector2(0.75, 0.75),
+      aoMap: from.aoMap ?? null,
+      aoMapIntensity: from.aoMapIntensity ?? 1,
       roughness: 0.92,
       sheen: 1,
       sheenColor: new THREE.Color(sheen),

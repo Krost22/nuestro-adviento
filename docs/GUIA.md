@@ -27,7 +27,9 @@ La calidad se elige sola según el equipo (alta en computador, media o baja en c
 
 - **Alta:** oclusión ambiental (N8AO), desenfoque de profundidad, bloom, aberración cromática, sombras de 4096 px.
 - **Media:** igual, con menos muestras y sombras de 2048 px.
-- **Baja:** sin oclusión ni desenfoque.
+- **Baja:** sin oclusión ni desenfoque. Las piezas no llevan mapa de relieve y sus texturas de más de 1024 px se achican a 1024 al cargarlas (`src/collection/pieceModels.js`): con las 24 piezas la memoria de video de las texturas baja de unos 770 MB a unos 340 MB, y en la pantalla de un celular no se nota.
+
+En el celular, cuando nadie toca la pantalla y nada se está moviendo (ni la cámara, ni la caja, ni el confeti), el cuarto se dibuja a 30 cuadros por segundo en vez de 60: la mitad del trabajo, menos batería y menos calor. Con cualquier toque vuelve a 60 (ver `frame` en `src/main.js`). Esos ratos a 30 no cuentan para bajar la calidad.
 
 Para que vaya fluido: el vidrio se simula con reflejos (el vidrio con refracción obligaba a dibujar la escena dos veces), solo se recalculan las sombras de la mesa que se está mirando (30 veces por segundo), las cosas diminutas no proyectan sombra y las cajitas no se dibujan mientras la caja está cerrada.
 
@@ -108,17 +110,18 @@ Los regalos del calendario tienen un "imán": si el dedo cae cerca de uno (no ju
 
 ### Los muñecos y el hilo rojo
 
-Los dos muñecos de crochet son modelos 3D con huesos (hechos con Meshy AI). Caminan con su propia animación; saludar, jalar el hilo, respirar y mirar alrededor se hacen moviendo los huesos en código.
+Los dos muñecos de crochet están modelados en Blender (`tools/blender/munecos.py`), con huesos y su propia caminata. Caminan con esa animación; saludar, jalar el hilo, respirar y mirar alrededor se hacen moviendo los huesos en código.
 
 - **Desde el día 1:** el hilo sale de la mano del muñeco rojo (ella) y se pierde enrollado dentro de la cúpula vacía donde llegará el morado (él). Al terminar de salir, la cúpula brilla: alguien la está esperando.
 - **Al tocar un muñeco:** jala el hilo, una ola lo recorre y el otro se voltea y le saluda. Si él todavía no ha llegado, la cúpula vacía responde con un brillo.
 - **El 24:** cuando aparece el morado, la punta del hilo se levanta, lo busca y se le amarra en la muñeca. Se saludan.
 - **En el gran final:** caminan el uno hacia el otro, el hilo se levanta y forma un corazón brillante en el aire, un pulso de luz viaja por el hilo de ella hacia él y al final se amarra en un moñito entre los dos. Desde ahí se quedan juntos.
 
-Los modelos originales son `Models/muneco-rojo.glb` y `Models/muneco-lila.glb` (7,7 MB). Los que usa la página están optimizados en `src/collection/models/` con el mismo nombre (0,84 MB en total: texturas WebP de 1024 px y geometría comprimida). Si cambian los modelos, se pueden optimizar igual con (por ejemplo, para el rojo):
+El script arma uno a la vez (`--cual=rojo` o `--cual=lila`) y lo deja en `Models/muneco-rojo.glb` o `Models/muneco-lila.glb`, con el esqueleto, la caminata y las texturas horneadas. Los huesos se llaman como los de Mixamo (`Hips`, `Spine`, `Head`, `LeftArm`…), que son los que busca `src/collection/dolls.js`. La versión para la página sale con el mismo optimizador de las demás piezas, que conserva los huesos y la caminata:
 
 ```bash
-npx @gltf-transform/cli optimize Models/muneco-rojo.glb src/collection/models/muneco-rojo.glb --compress meshopt --texture-compress webp --texture-size 1024
+blender -b --factory-startup --python tools/blender/munecos.py -- --cual=rojo   # y --cual=lila
+node --max-old-space-size=12000 tools/optimizar-modelos.mjs . muneco-rojo muneco-lila
 ```
 
 ### Efectos especiales
@@ -132,9 +135,26 @@ npx @gltf-transform/cli optimize Models/muneco-rojo.glb src/collection/models/mu
 
 ### Piezas con modelos 3D
 
-Doce piezas de la colección usan los modelos de Meshy AI de la carpeta `Models/`: bolas con nombres (día 2), matera sonriente (4), amor en una botella (12), relojes de pareja (13), cactus E ♥ V (14), Kirby tejido (15), oso flor (17), casita de dulce (18), arbolito de menta (19), Grogu de peluche (21), manillas de corazón (22) y regalitos (23). Para cambiar una de día, se mueve su línea en `src/data/collection.js`.
+Todos los modelos 3D de la página están hechos en Blender. Estas doce piezas eran modelos de Meshy AI y se rehicieron desde cero, con el modelo anterior como guía de forma, medidas y colores:
 
-Cada original está en `Models/<nombre>.glb` y su versión para la página en `src/collection/models/<nombre>.glb` (el mismo nombre). Los originales pesan 846 MB; los de la página, 21 MB. Solo se descargan los de las piezas que ya pueden aparecer ese día.
+| Pieza | Script (`tools/blender/`) | Cómo es |
+|---|---|---|
+| Bolas con nombres (2) | `bolas_nombres.py` | Cuatro bolas de plata espejo apiladas, cada una con su coronita y un nombre escrito en escarcha |
+| Matera sonriente (4) | `cactus_carita.py` | Matera blanca con carita, piedritas rosadas, cactus orejas de conejo y un corazón de piedra lila |
+| Amor en una botella (12) | `amor_en_botella.py` | Botella de vidrio con arena rosada, conchitas y una carta adentro, tapa de corcho y nuestra foto colgada al frente |
+| Relojes de pareja (13) | `relojes_pareja.py` | Uno plateado con correa blanca y otro de oro rosa con correa lila; las pantallas las enciende el juego |
+| Cactus E ♥ V (14) | `cactus_iniciales.py` | Matera azul cielo con «E ♥ V», piedritas de mármol y un cactus de bola con su hijito |
+| Kirby tejido (15) | `kirby_tejido.py` | Amigurumi rosado con gorro de dormir verde, pies rojos y la carita bordada |
+| Oso flor (17) | `oso_flor.py` | Girasol tejido con la carita de un osito en el centro, su tallo y dos hojas |
+| Casita de dulce (18) | `casita_dulce.py` | Casita de galleta con glaseado que chorrea, techo de escamas rojas y dulces en el caballete |
+| Arbolito de menta (19) | `arbolito_menta.py` | Pino de agujas adornado con chupetes, mentas, bolas y bastones de caramelo |
+| Grogu de peluche (21) | `grogu_peluche.py` | Felpa verde menta, orejotas, ojos grandes y su batica salmón con cuello de borrego |
+| Manillas de corazón (22) | `manillas_corazon.py` | Una roja y una negra de macramé que se unen por un corazón dorado de imán |
+| Regalitos (23) | `regalos.py` (`--cual=dorado`, `carmesi` o `plateado`) | La caja dorada que dice «Merry Christmas», la de cinta carmesí y la del moño azul |
+
+Para cambiar una de día, se mueve su línea en `src/data/collection.js`. Varios scripts imprimen al final puntos que usa `src/collection/pieces.js` (dónde late el corazón del cactus, dónde brilla la menta del arbolito, el centro de cada pantalla de los relojes…): si se cambia la forma en Blender, hay que pasar esos números.
+
+Cada original está en `Models/<nombre>.glb` (pesado: no se sube a GitHub) y su versión para la página en `src/collection/models/<nombre>.glb` (el mismo nombre). Solo se descargan los de las piezas que ya pueden aparecer ese día.
 
 Las cinco más nuevas tienen su propio gesto al tocarlas:
 
@@ -177,7 +197,7 @@ También están **la novia y el novio** (`tools/blender/novia.py` y `novio.py`, 
 
 **Las cosas del cuarto** que no dependen de los regalos también son de Blender: el frasco de notas (`frasco.py`; los papelitos caen con física de verdad), la radio (`radio.py`) y las medias (`medias.py`; el tejido sale punto por punto de un dibujo, y ahí se cambian las letras y los colores). Comparten `cuarto.py` (cintas, moños, lana, cordel) y en la página viven en `src/scene/keepsakes.js`. Estos tres modelos se descargan siempre.
 
-Cómo se optimizan sin que se note (`tools/optimizar-modelos.mjs`): se quitan triángulos solo hasta donde la forma se aleja 0,05 % del original (0,07–0,1 % en los cactus); el relieve fino que se pierde (puntos del tejido, pelaje, espinas) se "hornea" en el mapa de relieve, y en las cosas brillantes (manillas, bolas, relojes) se dejan más triángulos en los bordes. La textura de color queda en 2048 px WebP y las de relieve y brillo en 1024 px. El arbolito de menta es distinto: su textura viene en miles de pedacitos, así que el color se pasa a los vértices (250 000 triángulos). Para volver a optimizarlos (por ejemplo, si cambias un modelo en `Models/`):
+Cómo se optimizan sin que se note (`tools/optimizar-modelos.mjs`): los modelos ya salen de Blender con los triángulos justos, así que no se les quita ninguno. Se rellena el fondo de las texturas (para que de lejos no se les meta negro en los bordes), la textura de color queda en WebP de 2048 px (1024 en los regalitos carmesí y plateado) y las de relieve, brillo y luz en 1024 px, y la geometría se comprime con meshopt. Se conservan los nombres de los nodos y los huesos y la caminata de los muñecos. Las agujas del arbolito traen su color en los vértices y se guardan con 8 bits por color: pesa 400 KB menos y se ve igual. Para volver a optimizarlos (por ejemplo, si cambias un modelo en `Models/`):
 
 ```bash
 npm install --no-save @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp
