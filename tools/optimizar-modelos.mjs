@@ -44,8 +44,8 @@ const MODELS = [
   { out: 'regalo-dorado', color: 2048, detail: 1024 },
   { out: 'regalo-carmesi', color: 1024, detail: 1024 },
   { out: 'regalo-plateado', color: 1024, detail: 1024 },
-  { out: 'muneco-rojo', color: 2048, detail: 1024 }, // (los muñecos traen huesos y su caminata: se conservan)
-  { out: 'muneco-lila', color: 2048, detail: 1024 },
+  { out: 'muneco-rojo', color: 1024, detail: 1024 }, // (los muñecos traen huesos y su caminata: se conservan)
+  { out: 'muneco-lila', color: 1024, detail: 1024 },
   { out: 'frasco', color: 2048, detail: 1024, luz: 2048 },
   { out: 'radio', color: 2048, detail: 2048, luz: 1024 },
   { out: 'medias', color: 2048, detail: 1024 },

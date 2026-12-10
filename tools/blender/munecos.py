@@ -22,7 +22,7 @@ NOMBRE = f'muneco-{CUAL}'
 ROJO = CUAL == 'rojo'
 empezar(1 if ROJO else 24)
 
-COLOR = C('#dc2a1e') if ROJO else C('#b496d8')
+COLOR = C('#e0260a') if ROJO else C('#b496d8')  # rojo anaranjado, como el muñeco original en la luz del juego
 BLANCO = C('#f7f4ee')
 PUNTO, VUELTA = 0.03, 0.026  # ancho y alto de un punto de crochet
 HC = 1.29                    # centro de la cabeza
