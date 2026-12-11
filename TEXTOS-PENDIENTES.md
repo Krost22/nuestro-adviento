@@ -154,6 +154,7 @@ Tres vales, uno por ronda ganada. El tercero anuncia el día 24.
 - **23a** · "Vale por un día de «sí a todo»"
 - **23b** · "Vale por una cita sorpresa (yo planeo todo)"
 - **23c** · "Mañana es el gran día. Ten el celular cargado 😉"
+- **23d** · Lo que dice la llavecita que sale en la última caja (pista para mañana): "Guárdala: mañana abre lo último 🗝️"
 
 ## Día 24 · Sigue el hilo rojo
 - **24a** · La carta final (unas 80 palabras). Ahora repasa los recuerdos del mes y termina con "Y ahora sí: ve a buscar tu regalo".
