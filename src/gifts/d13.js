@@ -1190,6 +1190,41 @@ export default async function (k) {
     k.sfx('reveal');
     await k.wait(4200);
   }
+  // Recuerdo para el 24: la carrera, con su marcador
+  await k.souvenirCard({
+    linea: `Tú ${mias} ⭐ · Yo ${MIAS} ⭐`,
+    fondo: ['#2b1d3f', '#7a5aa6'],
+    label: gane ? 'Dentro del reloj: ¡me ganaste!' : 'Dentro del reloj',
+    dibujo: (g, S) => {
+      // la esfera del reloj; las estrellitas grandes son las que ella juntó
+      const cx = S * 0.36;
+      const cy = S * 0.4;
+      g.strokeStyle = 'rgba(255,233,180,.9)';
+      g.lineWidth = 6;
+      g.beginPath();
+      g.arc(cx, cy, S * 0.26, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(255,248,232,.12)';
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#ffd36e';
+      const llenas = Math.round((mias / TOTAL) * 12);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+        g.beginPath();
+        g.arc(cx + Math.cos(a) * S * 0.21, cy + Math.sin(a) * S * 0.21, i < llenas ? 6 : 2.5, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.strokeStyle = '#fff3dc';
+      g.lineWidth = 4;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(cx, cy);
+      g.lineTo(cx, cy - S * 0.15);
+      g.moveTo(cx, cy);
+      g.lineTo(cx + S * 0.1, cy + S * 0.04);
+      g.stroke();
+    },
+  });
   k.finish(
     gane
       ? {

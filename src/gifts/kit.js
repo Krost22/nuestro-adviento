@@ -464,6 +464,61 @@ export function openGift(host, def, opts = {}) {
   };
   cleanups.push(() => souvenirUrl && setTimeout(() => URL.revokeObjectURL(souvenirUrl), 1000));
 
+  // Recuerdo armado: la foto de la pieza del día (si llega a tiempo) sobre un fondo de su color, con una
+  // línea escrita a mano abajo. `dibujo(c, lado)` pinta antes lo que ella hizo (su trazo, su puntaje…).
+  //   await k.souvenirCard({ linea: 'Tú 31 ⭐ · Yo 30 ⭐', fondo: ['#2a1d4a', '#5b3c9e'], dibujo })
+  k.souvenirCard = async ({ linea = '', fondo = ['#fff3e6', '#f3d7b0'], tinta = '#3b2230', pieza = true, dibujo = null, label } = {}) => {
+    const S = 320;
+    const cv = document.createElement('canvas');
+    cv.width = S;
+    cv.height = S;
+    const c = cv.getContext('2d');
+    const g = c.createLinearGradient(0, 0, 0, S);
+    g.addColorStop(0, fondo[0]);
+    g.addColorStop(1, fondo[1] ?? fondo[0]);
+    c.fillStyle = g;
+    c.fillRect(0, 0, S, S);
+    try {
+      dibujo?.(c, S);
+    } catch (err) {
+      console.warn('Recuerdo sin dibujo', err);
+    }
+    if (pieza) {
+      try {
+        const ph = await Promise.race([k.piece.photo(), new Promise((r) => setTimeout(() => r(null), 1800))]);
+        if (ph?.url) {
+          const im = new Image();
+          await new Promise((r) => {
+            im.onload = r;
+            im.onerror = r;
+            im.src = ph.url;
+          });
+          if (im.naturalWidth) {
+            const side = S * 0.44;
+            const s = Math.min(side / im.naturalWidth, side / im.naturalHeight);
+            const w = im.naturalWidth * s;
+            const h = im.naturalHeight * s;
+            c.drawImage(im, S - w - 12, S - h - (linea ? 52 : 12), w, h);
+          }
+        }
+      } catch {
+        // sin foto de la pieza
+      }
+    }
+    if (linea) {
+      c.fillStyle = 'rgba(255,250,242,.92)';
+      roundRect(c, 14, S - 48, S - 28, 36, 18);
+      c.fill();
+      c.fillStyle = tinta;
+      c.font = '700 22px Caveat, "Segoe Print", cursive';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(linea, S / 2, S - 30, S - 44);
+    }
+    if (!alive) return null;
+    return k.souvenir(cv, { label });
+  };
+
   // ---------- Movimiento (inclinar y agitar) ----------
   // Pregunta una vez. En computador, o si no hay sensor o no da permiso, se juega con el dedo.
   k.askMotion = async (why) => {
