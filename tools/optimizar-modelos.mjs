@@ -36,7 +36,7 @@ const MODELS = [
   { out: 'cactus-matera-carita', color: 2048, detail: 1024 },
   { out: 'bolas-plateadas', color: 2048, detail: 1024 },
   { out: 'kirby-tejido', color: 2048, detail: 1024 },
-  { out: 'oso-flor', color: 2048, detail: 1024 },
+  { out: 'oso-flor', color: 1024, detail: 1024 },
   { out: 'casita-dulce', color: 2048, detail: 1024 },
   { out: 'arbolito-menta', color: 2048, detail: 1024, colorVertice: 8 },
   { out: 'grogu-peluche', color: 2048, detail: 1024 },
