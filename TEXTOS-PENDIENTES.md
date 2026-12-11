@@ -135,6 +135,8 @@ Tres palabras de 5 letras que ella adivina, y lo que significa cada una para ust
 - **19a** · MOCHI · "así te digo cuando estás cachetona"
 - **19b** · PLAYA · "nuestro lugar favorito"
 - **19c** · BESOS · "lo que nunca sobra"
+- **19d** · El recuerdo que aparece al acertar la tercera palabra: una foto real y una frase. Ahora: foto de ejemplo y "Esta es la palabra más nuestra."
+- **19e** · Lo que responde el arbolito si ella escribe TEAMO. Ahora: "Yo también te amo 💚"
 
 ## Día 20 · Fotomatón gatuno
 - **20a** · Título de la tira de fotos: "Fotomatón gatuno 🐾"
