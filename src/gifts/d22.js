@@ -7,6 +7,10 @@
 //   3) Bailan. Ni muy lento (cabecean dormidos) ni muy rápido (se marean); con el ritmo justo él da pataditas
 //      y ella alza el ramo.
 //   4) Si mantiene el ritmo justo un rato, se juntan al frente, se toman de la mano y sus corazones se unen.
+// Versión AAA (PLAN-AAA.md, día 22): la manivela tiene trinquete (un clic por diente, también en la vibración);
+// al girar se tensa la cuerda en el indicador; con la cuerda llena ella suelta y la caja toca sola mientras los
+// bailarines se lucen, y sobre esa melodía sus corazones se unen. Al final, las manillas de corazón en 3D.
+// Secreto: girar al revés hace sonar la melodía al revés.
 // Si el celular no puede con un segundo lienzo 3D, bailan dos figuritas planas.
 import { buildDayPiece } from './model3d.js';
 import { NOVIOS } from '../data/collection.js';
@@ -29,7 +33,9 @@ const ZONA_MAX = 9;
 const LENTO = 2.5; // por debajo se duermen
 const RAPIDO = 12; // por encima se marean
 const ESCALA = 14; // rad/s al final del medidor
-const SEG_ZONA = 12; // segundos en la zona justa para terminar
+const VUELTAS_CUERDA = 9; // vueltas para llenar la cuerda (en el ritmo justo rinde más)
+const DIENTES = 12; // dientes del trinquete por vuelta: un clic cada uno
+const AUTO_W = 6.2; // rad/s cuando la caja toca sola
 const MAREO = '\u{1F635}‍\u{1F4AB}'; // 😵‍💫
 const HALF_PI = Math.PI / 2;
 const NOVIO = NOVIOS.find((d) => d.type === 'groom');
@@ -431,6 +437,10 @@ export default async function (k) {
     .d22-hrt::before { top:calc(var(--s,12px) * -0.5); left:0; }
     .d22-hrt::after { top:0; left:calc(var(--s,12px) * 0.5); }
     .d22-fly { position:absolute; z-index:21; }
+    .d22-medal { position:absolute; z-index:30; left:50%; top:50%; width:min(62vw,250px); height:min(62vw,250px); margin:calc(min(62vw,250px) / -2) 0 0 calc(min(62vw,250px) / -2);
+      border-radius:50%; overflow:hidden; touch-action:none; opacity:0;
+      background:radial-gradient(circle at 50% 40%, #fff0f6, #ffb3cf 78%); box-shadow:0 0 0 4px #fff, 0 0 40px rgba(255,140,190,.6); }
+    .d22-cuerda { position:absolute; left:16%; top:${progT - 22}px; z-index:4; font:700 13px var(--sans); color:#f7d9e6; }
     .d22-big { position:absolute; width:60px; height:60px; z-index:20; display:grid; place-items:center; pointer-events:none;
       filter:drop-shadow(0 0 16px rgba(255,90,140,.9)); }
   `);
@@ -462,6 +472,9 @@ export default async function (k) {
   const meter = k.root.lastElementChild;
   const needle = meter.querySelector('.d22-needle');
   const prog = k.el('div', 'd22-prog', k.root, '<i></i>').firstChild;
+  k.el('div', 'd22-cuerda', k.root, 'Cuerda 🎐');
+  // la campanita cuando empieza a tocar sola
+  const music2 = () => k.material('campana').play(0.4);
 
   // Zona de arrastre: la mitad de abajo de la pantalla
   const zone = k.el('div', 'd22-zone', k.root);
@@ -478,9 +491,16 @@ export default async function (k) {
   let omega = 0; // velocidad suavizada (rad/s)
   let slowT = 0;
   let fastT = 0;
-  let zoneT = 0;
   let heartT = 0;
   let zoneSay = false;
+  let cuerda = 0; // 0 floja, 1 llena
+  let ratchet = 0; // radianes para el siguiente clic
+  let dirBase = 0; // el sentido en que ella empezó a girar
+  let alReves = false; // secreto
+  let quieto = 0; // segundos sin girar (para saber que soltó)
+  let sola = false; // la caja toca sola
+  let solaNotas = 0;
+  let llenaSay = false;
   let cur = ''; // estado actual: '', 'sleep' o 'dizzy'
   let zzzT = 0;
   let done = false;
@@ -550,12 +570,57 @@ export default async function (k) {
     k.sfx('heartSend');
     k.buzz([20, 40, 20]);
     k.burst(mid.x, mid.y, { chars: ['💖', '✨', '💗'], n: 16, spread: 130, up: 90, size: 22, dur: 1.4 });
-    await k.wait(2400);
+    k.juice.firma({ x: mid.x, y: mid.y, color: '#ff9cc0', kinds: ['corazon', 'brillo'] });
+    k.coro([72, 76, 79], { dur: 3, gain: 0.04 });
+    await k.wait(3200);
+    if (!k.alive) return;
+    k.to([meter, prog.parentNode], { opacity: 0, duration: 0.5 });
+
+    // La pieza: las manillas de corazón en el visor 3D
+    const medal = k.el('div', 'd22-medal');
+    let visor = null;
+    try {
+      visor = await k.piece.viewer(medal, { auto: 0.6, pitch: 0.2, distance: 0.95 });
+    } catch (err) {
+      console.warn('Sin visor 3D', err);
+    }
+    if (visor) {
+      k.fromTo(medal, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(1.6)' });
+      k.say('Las manillas de corazón, ya en tu colección 💞', { keep: false });
+      await k.wait(3800);
+      await k.to(medal, { opacity: 0, duration: 0.5 });
+    }
+    medal.remove();
+
+    // Recuerdo para el 24: los dos corazones unidos
+    await k.souvenirCard({
+      linea: 'Dale cuerda · 22 dic',
+      fondo: ['#5a2a52', '#ffb3cf'],
+      tinta: '#5a2a52',
+      dibujo: (g, S) => {
+        const corazon = (x, y, r, col) => {
+          g.fillStyle = col;
+          g.beginPath();
+          g.moveTo(x, y + r * 0.9);
+          g.bezierCurveTo(x - r * 1.4, y - r * 0.1, x - r * 0.6, y - r * 1.1, x, y - r * 0.35);
+          g.bezierCurveTo(x + r * 0.6, y - r * 1.1, x + r * 1.4, y - r * 0.1, x, y + r * 0.9);
+          g.fill();
+        };
+        corazon(S * 0.38, S * 0.36, S * 0.16, '#ff4f7e');
+        corazon(S * 0.62, S * 0.36, S * 0.16, '#ff9cc0');
+        g.strokeStyle = '#ffd166';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.arc(S / 2, S * 0.36, S * 0.3, 0.2 * Math.PI, 0.8 * Math.PI);
+        g.stroke();
+      },
+    });
+
     k.finish({
       emoji: '💖',
       title: 'Bailamos',
       message: `${MENSAJE}\nLa prometida ya está en tu colección, junto a él 💐`,
-      note: 'La caja de música en 3D: la manivela gira el cilindro con púas y cada púa pellizca su diente del peine. El novio llegó el día 5 y la prometida llega hoy, con la primera vuelta. La melodía la toca el motor de sonido; puede ser un villancico o una melodía tuya.',
+      note: 'La caja de música en 3D: la manivela tiene trinquete (un clic por diente) y gira el cilindro con púas, que pellizca su diente del peine. El novio llegó el día 5 y la prometida llega hoy, con la primera vuelta. Al girar se tensa la cuerda; llena, ella suelta y la caja toca sola mientras bailan, y sus corazones se unen. Al final, las manillas en 3D. Secreto: girar al revés suena al revés. Faltan los textos reales (22a–22b).',
     });
   };
 
@@ -570,18 +635,44 @@ export default async function (k) {
         prev = a;
         return;
       }
-      const d = Math.abs(norm(a - prev));
+      const ds = norm(a - prev);
+      const d = Math.abs(ds);
       prev = a;
-      if (d > 1.2 || done) return; // salto del dedo: no cuenta
+      if (d > 1.2 || done || sola) return; // salto del dedo: no cuenta
+      if (d > 0.02) quieto = 0;
+      // el sentido en que empezó es "hacia adelante"; al revés suena la melodía al revés (secreto)
+      if (!dirBase && d > 0.05) dirBase = Math.sign(ds);
+      const reves = dirBase && Math.sign(ds) === -dirBase && d > 0.01;
+      if (reves && !alReves && arrived) {
+        alReves = true;
+        k.juice.float('¡Al revés! 🙃', piv.x - 60, piv.y - 40, { color: '#ffd166', size: 20 });
+      }
       moved += d;
-      crankRad += d;
+      crankRad += reves ? -d : d;
       noteAcc += d;
+      // el trinquete: un clic por diente
+      ratchet += d;
+      while (ratchet >= (Math.PI * 2) / DIENTES) {
+        ratchet -= (Math.PI * 2) / DIENTES;
+        k.material('metal').play(cuerda >= 1 ? 0.08 : 0.16 + cuerda * 0.1);
+        k.haptic('clic');
+      }
+      // la cuerda se tensa (más en el ritmo justo), solo hacia adelante y cuando ya llegó ella
+      if (arrived && !reves && cuerda < 1) {
+        cuerda = Math.min(1, cuerda + (d / (Math.PI * 2 * VUELTAS_CUERDA)) * (inZone() ? 1.4 : 0.7));
+        if (cuerda >= 1 && !llenaSay) {
+          llenaSay = true;
+          k.sfx('locked');
+          k.haptic('golpe');
+          k.say('¡Cuerda llena! Suelta y escucha 🎶', { keep: true });
+        }
+      }
       while (noteAcc >= HALF_PI) {
         noteAcc -= HALF_PI;
         const m = MELODIA[idx];
         k.tine(m, { gain: 0.09, decay: 1.1 });
         box.pluck(m, idx, arrived && inZone());
-        idx = (idx + 1) % MELODIA.length;
+        idx = reves ? (idx - 1 + MELODIA.length) % MELODIA.length : (idx + 1) % MELODIA.length;
         if (!arrived && idx >= 4) arrive();
       }
     },
@@ -600,7 +691,36 @@ export default async function (k) {
   k.loop((dt, t) => {
     const inst = moved / Math.max(dt, 0.001);
     moved = 0;
-    if (dt > 0) omega += (Math.min(inst, 30) - omega) * Math.min(1, dt * 5);
+    if (sola) {
+      // la caja toca sola: el cilindro gira con la cuerda, que se va aflojando
+      const w0 = cuerda > 0.15 ? AUTO_W : AUTO_W * (0.4 + cuerda * 4);
+      omega += (w0 - omega) * Math.min(1, dt * 3);
+      cuerda = Math.max(0, cuerda - dt / 26);
+      noteAcc += omega * dt;
+      while (noteAcc >= HALF_PI) {
+        noteAcc -= HALF_PI;
+        const m = MELODIA[idx];
+        k.tine(m, { gain: 0.09, decay: 1.3 });
+        box.pluck(m, idx, true);
+        idx = (idx + 1) % MELODIA.length;
+        solaNotas++;
+        // a mitad de la melodía se juntan y sus corazones se unen, sobre la música que sigue sola
+        if (solaNotas === 21) endShow();
+        if (solaNotas >= MELODIA.length) {
+          sola = false;
+          omega = 0;
+        }
+      }
+    } else if (dt > 0) omega += (Math.min(inst, 30) - omega) * Math.min(1, dt * 5);
+    quieto += dt;
+    // cuerda llena y ella soltó: toca sola
+    if (cuerda >= 1 && !sola && !done && quieto > 0.6) {
+      sola = true;
+      k.hush();
+      k.say('Mira cómo bailan solos 💃🕺', { keep: false });
+      music2();
+      k.haptic('exito');
+    }
 
     if (!started && omega > 0.5) {
       started = true;
@@ -609,7 +729,7 @@ export default async function (k) {
     }
 
     // Hasta que llega ella no cuenta el ritmo: primero la tiene que traer
-    if (started && arrived && !done) {
+    if (started && arrived && !done && !sola) {
       slowT = omega < LENTO ? slowT + dt : 0;
       fastT = omega > RAPIDO ? fastT + dt : 0;
       const want = fastT > 0.4 ? 'dizzy' : slowT > 1 ? 'sleep' : '';
@@ -627,14 +747,12 @@ export default async function (k) {
           zoneSay = true;
           k.say('¡Así, justo bien! 💖');
         }
-        zoneT += dt;
         heartT += dt;
         if (heartT > 0.5) {
           heartT = 0;
           const c = box.heads()[Math.random() < 0.5 ? 0 : 1];
           k.burst(c.x, c.y - 8, { chars: ['♥', '💗'], n: 1, spread: 26, up: 50, size: 18, colors: ['#ff7aa8'] });
         }
-        if (zoneT >= SEG_ZONA) endShow();
       }
     }
 
@@ -643,11 +761,11 @@ export default async function (k) {
     box.frame(dt, t, {
       crank: crankRad,
       ang,
-      spin: arrived && !ending ? omega * 0.35 : 0,
+      spin: arrived && !ending ? omega * (sola ? 0.5 : 0.35) : 0,
       notePos: idx + noteAcc / HALF_PI,
-      mood: cur,
+      mood: sola ? '' : cur,
       omega,
-      inZone: arrived && inZone(),
+      inZone: arrived && (sola || inZone()),
       ending,
     });
 
@@ -656,6 +774,6 @@ export default async function (k) {
     const a = Math.PI * (1 - f);
     needle.setAttribute('x2', (130 + 80 * Math.cos(a)).toFixed(1));
     needle.setAttribute('y2', (105 - 80 * Math.sin(a)).toFixed(1));
-    prog.style.transform = `scaleX(${clamp(zoneT / SEG_ZONA, 0, 1)})`;
+    prog.style.transform = `scaleX(${clamp(cuerda, 0, 1)})`;
   });
 }
