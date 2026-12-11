@@ -10,15 +10,15 @@
 //   4) Los récords: ella escribe sus tres iniciales con el joystick, junto a las mías.
 // Sin vidas ni castigo. Secreto: mover el joystick en círculos hace bailar a la máquina.
 
-// PROVISIONAL: las preguntas, mi respuesta ('tu' o 'yo') y un comentario por si no coincidimos.
+// Las preguntas, mi respuesta ('tu', 'yo' o 'ambos') y un comentario por si no coincidimos.
+// Con 'ambos' cuenta cualquier lado, y el comentario sale debajo del ✔.
 const PREGUNTAS = [
-  ['¿Quién se duerme primero viendo una película?', 'tu', 'Siempre te despierto en los créditos 😴'],
-  ['¿Quién dijo "te quiero" primero?', 'yo', 'Yo lo dije primero… pero tú lo dijiste más bonito'],
-  ['¿Quién se demora más arreglándose?', 'tu', 'Vale la pena cada minuto 💅'],
-  ['¿Quién es más celoso?', 'yo', 'Lo admito: soy yo 🙈'],
-  ['¿Quién cocina mejor?', 'tu', 'Mi especialidad es pedir domicilio'],
-  ['¿Quién pide perdón primero?', 'yo', 'Bueno… a veces tú. Casi nunca 😇'],
-  ['¿Quién se ríe de sus propios chistes?', 'yo', 'Mis chistes son buenísimos, para mí'],
+  ['¿A quién le gustan más los videojuegos?', 'yo', 'Eso era obvio'],
+  ['¿Quién cocina mejor?', 'tu', 'Soy casi accionista en Rappi jajaja'],
+  ['¿Quién hace reír más al otro?', 'yo', 'Me gusta escucharte feliz'],
+  ['¿Quién dijo "te amo" primero?', 'yo', 'Pero tú lo dijiste más bonito'],
+  ['¿Quién es más hermosa?', 'tu', 'Eres como un rayito de sol'],
+  ['¿A quién le gusta más la pasta?', 'ambos', 'Nos encanta'],
 ];
 const ULTIMA = '¿Quién quiere más al otro?';
 const MIS_INICIALES = 'EDU'; // PROVISIONAL: tus tres iniciales para la tabla
@@ -49,7 +49,7 @@ const EL = [
   '..TTTTTT..',
 ];
 const COL_EL = { H: '#2a1d1a', S: '#f2c6a0', E: '#2a1520', M: '#c2185b', T: '#7c5cd6' };
-const ETIQUETA = { tu: 'TÚ', yo: 'YO' };
+const ETIQUETA = { tu: 'TÚ', yo: 'YO', ambos: 'LOS DOS' };
 const UMBRAL = 90;
 const LETRAS = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ♥';
 
@@ -397,12 +397,13 @@ export default async function (k) {
       k.hush();
     }
     await drumroll();
-    const acierto = lado === respuesta;
+    const ambos = respuesta === 'ambos';
+    const acierto = ambos || lado === respuesta;
     reveal.className = `d11-reveal ${acierto ? 'ok' : 'bad'}`;
     if (acierto) {
       score++;
       streak++;
-      reveal.innerHTML = `Yo dije: ${ETIQUETA[respuesta]} ✔ ¡Coincidimos!`;
+      reveal.innerHTML = `Yo dije: ${ETIQUETA[respuesta]} ✔ ¡Coincidimos!${ambos ? `<small>${comentario}</small>` : ''}`;
       const t0 = k.audioTime() ?? 0;
       [72, 76, 79, 84].forEach((m, j) => k.chip(m, { when: t0 + j * 0.08, dur: j === 3 ? 0.18 : 0.08 }));
       k.haptic('exito');
@@ -421,7 +422,7 @@ export default async function (k) {
     }
     setTop(i + 1);
     k.fromTo(reveal, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3 });
-    await k.wait(acierto ? 1400 : 2400);
+    await k.wait(acierto && !ambos ? 1400 : 2400);
     k.to(reveal, { opacity: 0, duration: 0.25 });
     await k.wait(250);
   }
@@ -564,6 +565,6 @@ export default async function (k) {
     emoji: '🕹️',
     title: `Coincidimos ${score}/${N}`,
     message: `Coincidimos en ${score} de ${N}.\nY en la última, empate: los dos.`,
-    note: 'Cuatro actos: meter la moneda (pantalla de tubo que se prende), las tarjetas con física y redoble (si no coinciden, sale tu comentario), el falso daño con empate en "¿Quién quiere más al otro?" y la tabla de récords con joystick. Secreto: joystick en círculos (la maquinita baila). Faltan las preguntas de verdad con tu respuesta y tu comentario, y tus iniciales.',
+    note: 'Cuatro actos: meter la moneda (pantalla de tubo que se prende), las tarjetas con física y redoble (si no coinciden, sale tu comentario; la de la pasta cuenta para los dos), el falso daño con empate en "¿Quién quiere más al otro?" y la tabla de récords con joystick. Secreto: joystick en círculos (la maquinita baila). Falta confirmar tus iniciales.',
   });
 }
