@@ -82,16 +82,15 @@ El mapa está calcado de Google Maps. Lugares de su historia, en orden. Para cad
 - **10g** · Mensaje final: "Cada nota que acertaste es un pedacito de nosotros 💖"
 
 ## Día 11 · ¿Quién de los dos? (maquinita)
-Para cada pregunta: tu respuesta (ella / yo) y un comentario tuyo que sale si no coinciden.
-- **11a** · "¿Quién se duerme primero viendo una película?" · ella · "Siempre te despierto en los créditos 😴"
-- **11b** · "¿Quién dijo "te quiero" primero?" · yo · "Yo lo dije primero… pero tú lo dijiste más bonito"
-- **11c** · "¿Quién se demora más arreglándose?" · ella · "Vale la pena cada minuto 💅"
-- **11d** · "¿Quién es más celoso?" · yo · "Lo admito: soy yo 🙈"
-- **11e** · "¿Quién cocina mejor?" · ella · "Mi especialidad es pedir domicilio"
-- **11f** · "¿Quién pide perdón primero?" · yo · "Bueno… a veces tú. Casi nunca 😇"
-- **11g** · "¿Quién se ríe de sus propios chistes?" · yo · "Mis chistes son buenísimos, para mí"
-- **11h** · Última pregunta (la que "daña" la máquina y queda empate): "¿Quién quiere más al otro?"
-- **11i** · Tus 3 iniciales para la tabla de récords: "EDU"
+Para cada pregunta: tu respuesta (ella / yo / los dos) y un comentario tuyo que sale si no coinciden.
+- ✅ **11a** · "¿A quién le gustan más los videojuegos?" · yo · "Eso era obvio"
+- ✅ **11b** · "¿Quién cocina mejor?" · ella · "Soy casi accionista en Rappi jajaja"
+- ✅ **11c** · "¿Quién hace reír más al otro?" · yo · "Me gusta escucharte feliz"
+- ✅ **11d** · "¿Quién dijo "te amo" primero?" · yo · "Pero tú lo dijiste más bonito"
+- ✅ **11e** · "¿Quién es más hermosa?" · ella · "Eres como un rayito de sol"
+- ✅ **11f** · "¿A quién le gusta más la pasta?" · los dos (cuenta cualquier lado) · "Nos encanta" (sale debajo del ✔)
+- ✅ **11g** · Última pregunta (la que "daña" la máquina y queda empate): "¿Quién quiere más al otro?"
+- **11h** · Tus 3 iniciales para la tabla de récords: "EDU"
 
 ## Día 12 · La botella al mar
 - **12a** · La carta de la botella (unas 60 palabras). Ahora: "Te escribo desde el mar, dentro de una botella que flotó mucho para llegar a ti. Cada día contigo es mi lugar favorito…"

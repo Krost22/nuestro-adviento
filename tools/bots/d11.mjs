@@ -9,7 +9,7 @@ export default async function (h) {
   const slot = await h.rect('.d11-slot i');
   await h.line({ x: coin.cx, y: coin.cy }, { x: slot.cx, y: slot.cy }, { steps: 12 });
   await h.waitSay(/Arrastra la tarjeta/, 15000);
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 6; i++) {
     await sleep(700);
     if (i % 2) {
       const f = await h.rect('.d11-face', i % 4 === 1 ? 0 : 1);
@@ -18,9 +18,9 @@ export default async function (h) {
       const c = await h.rect('.d11-card');
       await h.line({ x: c.cx, y: c.cy }, { x: c.cx + (i % 4 ? -160 : 160), y: c.cy }, { steps: 6, step: 12 });
     }
-    if (i === 1) {
+    if (i === 1 || i === 5) {
       await sleep(1000);
-      await h.shot('respuesta');
+      await h.shot(i === 1 ? 'respuesta' : 'los-dos');
     }
     await sleep(3200);
   }
