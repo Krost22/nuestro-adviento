@@ -10,7 +10,7 @@
 // Sin frustración: las rocas empujan suave y, si va atascada, las corrientes la ayudan.
 // Secreto: tocar una medusa la ilumina y canta una nota.
 
-// PROVISIONAL: la carta que llegó por el mar (~60 palabras).
+// La carta que llegó por el mar (aprobada por Eduardo el 11 dic).
 const CARTA = `Hola, mi amor:
 
 Te escribo desde el mar, dentro de una botella que flotó mucho para llegar a ti.
@@ -19,8 +19,7 @@ Cada día contigo es mi lugar favorito, aunque no siempre lo diga. Gracias por c
 
 Cierra los ojos un segundo: ahí estoy yo, sonriendo.
 
-Te quiero,
-Yo`;
+Te ama tu amorcito`;
 
 const K1 = 6; // aceleración por grado de inclinación (px/s²)
 const RADIO = 20; // radio de la botella para chocar con las rocas

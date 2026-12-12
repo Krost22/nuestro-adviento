@@ -93,7 +93,7 @@ Para cada pregunta: tu respuesta (ella / yo / los dos) y un comentario tuyo que 
 - **11h** · Tus 3 iniciales para la tabla de récords: "EDU"
 
 ## Día 12 · La botella al mar
-- **12a** · La carta de la botella (unas 60 palabras). Ahora: "Te escribo desde el mar, dentro de una botella que flotó mucho para llegar a ti. Cada día contigo es mi lugar favorito…"
+- **12a** · ✅ La carta de la botella: aprobada el 11 dic, firmada "Te ama tu amorcito".
 
 ## Día 13 · Dentro del reloj
 La carrera ya no necesita momentos ni fechas (7 dic). Estos textos son míos; cámbialos si quieres:
