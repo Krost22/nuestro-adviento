@@ -135,6 +135,8 @@ Tres palabras de 5 letras que ella adivina, y lo que significa cada una para ust
 - **19a** · MOCHI · "así te digo cuando estás cachetona"
 - **19b** · PLAYA · "nuestro lugar favorito"
 - **19c** · BESOS · "lo que nunca sobra"
+- **19d** · El recuerdo que aparece al acertar la tercera palabra: una foto real y una frase. Ahora: foto de ejemplo y "Esta es la palabra más nuestra."
+- **19e** · Lo que responde el arbolito si ella escribe TEAMO. Ahora: "Yo también te amo 💚"
 
 ## Día 20 · Fotomatón gatuno
 - **20a** · Título de la tira de fotos: "Fotomatón gatuno 🐾"
@@ -152,6 +154,7 @@ Tres vales, uno por ronda ganada. El tercero anuncia el día 24.
 - **23a** · "Vale por un día de «sí a todo»"
 - **23b** · "Vale por una cita sorpresa (yo planeo todo)"
 - **23c** · "Mañana es el gran día. Ten el celular cargado 😉"
+- **23d** · Lo que dice la llavecita que sale en la última caja (pista para mañana): "Guárdala: mañana abre lo último 🗝️"
 
 ## Día 24 · Sigue el hilo rojo
 - **24a** · La carta final (unas 80 palabras). Ahora repasa los recuerdos del mes y termina con "Y ahora sí: ve a buscar tu regalo".

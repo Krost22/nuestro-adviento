@@ -1,8 +1,15 @@
-// Día 24 · Sigue el hilo rojo — trazar
-// Un hilo rojo baja por un mundo alto: ella lo sigue con el dedo, pasa los recuerdos y llega a su
-// muñeco morado. Las letras que ganó se acomodan en la frase secreta, hay fuegos artificiales y,
-// al final, una carta que se escribe sola.
+// Día 24 · Sigue el hilo rojo — trazar; pieza: muñequito morado (muneco-lila.glb) · día especial
+// Cuatro actos (PLAN-AAA.md, día 24):
+//   1) El hilo rojo del día 1 baja por un mundo alto; ella lo sigue con el dedo (el trazo perdona y se
+//      puede soltar y seguir). Mientras lo sigue suena "Noche de paz", nota a nota, sobre la música.
+//   2) Pasa por los recuerdos de los 23 días, que son lo que ella hizo (k.souvenir de cada día, guardados en
+//      el celular); si no hay, salen los dibujos de siempre. Cada recuerdo suena con una campanita.
+//   3) Al llegar, el muñeco rojo del día 1 entra y el hilo se amarra entre los dos (momento firma, con los dos
+//      en el visor 3D). Las letras que ganó forman la frase secreta.
+//   4) Fuegos artificiales y la carta final.
+// Secreto: tocar los dos muñecos hace que se den un beso.
 import { SECRETO, letrasGanadas } from './catalog.js';
+import { leerRecuerdos } from './kit/recuerdos.js';
 
 // PROVISIONAL: la carta final (~80 palabras).
 const CARTA = `Mi amor:
@@ -28,20 +35,45 @@ const RECUERDOS = [
   { p: 0.85, e: '🧸', n: 'El abrazo' },
 ];
 
-const TONOS = [72, 74, 76, 79, 81, 84, 86, 88]; // notas de caja de música, cada vez más agudas
+// "Noche de paz" (sol mayor): suena nota a nota mientras ella sigue el hilo
+const MELODIA = [
+  67, 69, 67, 64, 67, 69, 67, 64, 74, 74, 71, 72, 72, 67, 69, 69, 72, 71, 69, 67, 69, 67, 64, 69, 69, 72, 71, 69, 67, 69, 67, 64, 74, 74, 77,
+  74, 71, 72, 76, 72, 67, 64, 67, 65, 62, 60,
+];
 const N_CTRL = 80; // puntos de control del hilo
 const SEG = 8; // muestras por tramo (~630 puntos)
-const ALTO_MUNDO = 2.2; // alto del mundo = 2.2 × alto de la pantalla
 const PAL_FUEGO = ['#ff6b8a', '#ffd166', '#7fd3ff', '#b39ce6', '#8fe388', '#ffffff'];
 const PAL_TEXTO = ['#ffd9e6', '#ff9cc0', '#ffe9a8', '#fff6f1', '#ffd166'];
 
 export default async function (k) {
   const { rand, clamp } = k;
 
+  // Los recuerdos de verdad: lo que ella hizo cada día (si hay al menos 3 guardados)
+  const guardados = await leerRecuerdos();
+  k.cleanup(() => guardados.forEach((r) => URL.revokeObjectURL(r.url)));
+  if (!k.alive) return;
+  const dias = [...guardados.keys()].filter((d) => d >= 1 && d <= 23).sort((a, b) => a - b);
+  const LISTA =
+    dias.length >= 3
+      ? dias.map((d, i) => ({ p: 0.07 + (0.84 * i) / (dias.length - 1), dia: d, img: guardados.get(d).url, n: guardados.get(d).label || `Día ${d}` }))
+      : RECUERDOS;
+  const ALTO_MUNDO = Math.max(2.2, LISTA.length * 0.17); // alto del mundo en pantallas: un recuerdo cada ~⅙ de pantalla
+
+  const music = k.music({ key: 'G', mode: 'mayor', bpm: 72, style: 'navidad', level: 1 });
+  const acts = k.acts(['El hilo', 'Los recuerdos', 'Los dos', 'La carta']);
+  acts.go(0, { barrido: false });
+
   k.css(`
     .d24 { background: radial-gradient(120% 80% at 50% 25%, #4d1d3a 0%, #220f25 58%, #120811 100%); }
     .d24-mem-layer { position:absolute; inset:0; z-index:12; pointer-events:none; }
     .d24-mem { position:absolute; left:0; top:0; width:52px; height:52px; }
+    .d24-mem-b img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+    .d24-mem small { display:block; font-size:11px; font-weight:600; opacity:.75; }
+    .d24-duo { position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; gap:14px; pointer-events:none; opacity:0; }
+    .d24-duo-m { width:min(40vw,170px); height:min(40vw,170px); border-radius:50%; overflow:hidden; pointer-events:auto; touch-action:none;
+      background:radial-gradient(circle at 50% 40%, #fff3f6, #f2b8c8 78%); box-shadow:0 0 0 4px #fff, 0 0 34px rgba(255,140,170,.6); }
+    .d24-duo-m.lila { background:radial-gradient(circle at 50% 40%, #f4efff, #c9b6ff 78%); box-shadow:0 0 0 4px #fff, 0 0 34px rgba(190,160,255,.6); }
+    .d24-duo svg { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
     .d24-mem-b { width:52px; height:52px; border-radius:50%; display:grid; place-items:center; font-size:26px; background:#2b1630;
       box-shadow:0 0 0 3px rgba(255,236,200,.35), 0 4px 12px rgba(0,0,0,.4); }
     .d24-mem.on .d24-mem-b { box-shadow:0 0 0 3px #ffe7b0, 0 0 26px 8px rgba(255,220,140,.75); }
@@ -70,10 +102,17 @@ export default async function (k) {
   const cv = k.canvas();
   const c = cv.ctx;
   const memLayer = k.el('div', 'd24-mem-layer');
-  const mems = RECUERDOS.map((r) => {
+  const mems = LISTA.map((r) => {
     const el = k.el('div', 'd24-mem', memLayer);
-    const badge = k.el('div', 'd24-mem-b', el, r.e);
-    k.el('div', 'd24-mem-n', el, r.n);
+    const badge = k.el('div', 'd24-mem-b', el, r.img ? '' : r.e);
+    if (r.img) {
+      const im = k.el('img', '', badge);
+      im.alt = '';
+      im.src = r.img;
+    }
+    const n = k.el('div', 'd24-mem-n', el);
+    if (r.dia) k.el('small', '', n, `Día ${r.dia}`);
+    n.append(r.n);
     return { el, badge, lit: false };
   });
   const stars = [...Array(70)].map(() => ({ x: Math.random(), y: Math.random(), r: rand(0.6, 1.6), p: rand(0, 6) }));
@@ -95,6 +134,8 @@ export default async function (k) {
   let dragging = false;
   let stopHand = null;
   const bow = { s: 0 };
+  const rojo = { dx: 0, a: 0, lean: 0 }; // el muñeco rojo del día 1 (entra al final)
+  let notaIdx = -1;
 
   const worldH = () => cv.h * ALTO_MUNDO;
   const maxCam = () => Math.max(0, worldH() - cv.h);
@@ -119,7 +160,7 @@ export default async function (k) {
       }
     }
     poly.push({ ...P[P.length - 1] });
-    memIdx = RECUERDOS.map((r) => Math.round(r.p * (poly.length - 1)));
+    memIdx = LISTA.map((r) => Math.round(r.p * (poly.length - 1)));
     mems.forEach((m, i) => m.el.classList.toggle('l', poly[memIdx[i]].x > cv.w / 2));
   };
   buildWorld();
@@ -135,15 +176,28 @@ export default async function (k) {
   };
 
   // La muñeca (derecha) queda en (wx, wy): ahí se amarra el hilo.
-  const drawDoll = (wx, wy) => {
+  // pal: colores del muñeco; flip: mira hacia el otro lado (el rojo queda a la derecha); lean: se inclina
+  const LILA = { piernas: '#9c83d6', cuerpo: '#b39ce6', borde: '#7f62c2', corona: true };
+  const ROJO = { piernas: '#b8283a', cuerpo: '#e0313f', borde: '#8f1a2a', corona: false };
+  const drawDoll = (wx, wy, pal = LILA, flip = false, lean = 0) => {
     const s = 1.1;
     const bx = wx - 30 * s;
     const by = wy + 12 * s;
     c.save();
-    c.fillStyle = '#9c83d6';
+    if (flip) {
+      c.translate(wx, 0);
+      c.scale(-1, 1);
+      c.translate(-wx, 0);
+    }
+    if (lean) {
+      c.translate(bx, by + 30 * s);
+      c.rotate(lean);
+      c.translate(-bx, -(by + 30 * s));
+    }
+    c.fillStyle = pal.piernas;
     c.fillRect(bx - 9 * s, by + 16 * s, 7 * s, 14 * s);
     c.fillRect(bx + 2 * s, by + 16 * s, 7 * s, 14 * s);
-    c.strokeStyle = '#b39ce6';
+    c.strokeStyle = pal.cuerpo;
     c.lineCap = 'round';
     c.lineWidth = 6 * s;
     c.beginPath();
@@ -154,31 +208,33 @@ export default async function (k) {
     c.moveTo(bx + 13 * s, by - 6 * s);
     c.lineTo(wx, wy);
     c.stroke();
-    c.fillStyle = '#b39ce6';
+    c.fillStyle = pal.cuerpo;
     k.roundRect(c, bx - 14 * s, by - 22 * s, 28 * s, 40 * s, 10 * s);
     c.fill();
     c.fillStyle = '#ff8fb4';
     c.beginPath();
     c.arc(bx, by + 2 * s, 3.5 * s, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = '#b39ce6';
+    c.fillStyle = pal.cuerpo;
     c.beginPath();
     c.arc(bx, by - 36 * s, 17 * s, 0, Math.PI * 2);
     c.fill();
-    c.strokeStyle = '#7f62c2';
+    c.strokeStyle = pal.borde;
     c.lineWidth = 1.5;
     c.stroke();
-    c.fillStyle = '#e2b955'; // corona
-    c.beginPath();
-    c.moveTo(bx - 11 * s, by - 50 * s);
-    c.lineTo(bx - 11 * s, by - 60 * s);
-    c.lineTo(bx - 5 * s, by - 54 * s);
-    c.lineTo(bx, by - 63 * s);
-    c.lineTo(bx + 5 * s, by - 54 * s);
-    c.lineTo(bx + 11 * s, by - 60 * s);
-    c.lineTo(bx + 11 * s, by - 50 * s);
-    c.closePath();
-    c.fill();
+    c.fillStyle = '#e2b955'; // corona (solo la del muñeco morado)
+    if (pal.corona) {
+      c.beginPath();
+      c.moveTo(bx - 11 * s, by - 50 * s);
+      c.lineTo(bx - 11 * s, by - 60 * s);
+      c.lineTo(bx - 5 * s, by - 54 * s);
+      c.lineTo(bx, by - 63 * s);
+      c.lineTo(bx + 5 * s, by - 54 * s);
+      c.lineTo(bx + 11 * s, by - 60 * s);
+      c.lineTo(bx + 11 * s, by - 50 * s);
+      c.closePath();
+      c.fill();
+    }
     c.fillStyle = '#2a1520'; // ojitos y sonrisa
     c.beginPath();
     c.arc(bx - 6 * s, by - 36 * s, 2 * s, 0, Math.PI * 2);
@@ -292,7 +348,12 @@ export default async function (k) {
 
     // Él: el muñequito morado al final del hilo
     const e = poly[n - 1];
-    drawDoll(e.x, e.y);
+    drawDoll(e.x, e.y, LILA, false, -rojo.lean);
+    if (rojo.a > 0.01) {
+      c.globalAlpha = rojo.a;
+      drawDoll(e.x + rojo.dx, e.y, ROJO, true, rojo.lean);
+      c.globalAlpha = 1;
+    }
     drawBow(e.x, e.y, bow.s);
 
     // La punta que brilla y late
@@ -321,48 +382,86 @@ export default async function (k) {
     }
   };
 
+  let encendidos = 0;
   const lightMem = (i) => {
     const m = mems[i];
     if (m.lit) return;
     m.lit = true;
+    encendidos++;
+    if (encendidos === 1) acts.go(1, { barrido: false });
     m.el.classList.add('on');
     k.to(m.badge, { scale: 1.35, duration: 0.5, ease: 'back.out(2)' });
-    k.tine(TONOS[i], { gain: 0.09 });
-    k.say(`${RECUERDOS[i].e} ${RECUERDOS[i].n}`, { keep: false });
-    k.buzz(8);
+    k.material('campana').play(0.35 + 0.4 * (i / Math.max(1, mems.length - 1)));
+    k.combo.hit({ gain: 0.5 });
+    k.haptic('toque');
+    const r = LISTA[i];
+    k.say(r.dia ? `Día ${r.dia} · ${r.n}` : `${r.e} ${r.n}`, { keep: false });
+    const p = poly[memIdx[i]];
+    k.fx.emit('brillo', p.x, p.y - camY, { n: 8, size: 12, spread: 40, up: 30, colors: ['#ffe7b0', '#ffffff'] });
+    music.level(1 + Math.floor((3 * encendidos) / mems.length));
+  };
+
+  // Mientras ella sigue el hilo suena "Noche de paz", una nota por tramo
+  const cantar = () => {
+    const n = Math.min(MELODIA.length - 1, Math.floor((tipIdx / (poly.length - 1)) * MELODIA.length));
+    if (n > notaIdx) {
+      notaIdx = n;
+      k.tine(MELODIA[n], { gain: 0.08 });
+    }
   };
 
   let onArrive;
   const arrived = new Promise((r) => (onArrive = r));
 
-  const arrive = () => {
+  // Al llegar, el muñeco rojo del día 1 entra y el hilo se amarra entre los dos
+  const arrive = async () => {
     phase = 'tied';
     dragging = false;
+    lesson.done();
+    lana?.stop();
+    lana = null;
     if (stopHand) {
       stopHand();
       stopHand = null;
     }
+    acts.go(2, { barrido: false });
+    music.sting('giro');
+    k.say('Alguien venía por el otro lado…', { keep: true });
+    k.sfx('hello');
+    await k.fromTo(rojo, { dx: cv.w * 0.6, a: 0 }, { dx: 0, a: 1, duration: 1.4, ease: 'power2.out' });
     k.sfx('tie');
-    k.buzz([15, 30, 15]);
+    k.material('lana').play(0.6);
+    k.haptic('exito');
     k.fromTo(bow, { s: 0 }, { s: 1, duration: 0.5, ease: 'back.out(2)' });
     const e = poly[poly.length - 1];
-    k.burst(e.x, e.y - camY, { chars: ['💗', '💖', '💕', '✨'], n: 12, spread: 110, up: 90, size: 20 });
-    k.say('¡Llegó a su muñeco! 🎀', { keep: false });
+    k.fx.emit('corazon', e.x, e.y - camY, { n: 14, size: 20, spread: 110, up: 90 });
+    k.say('El hilo los amarró a los dos 🎀', { keep: false });
     onArrive();
   };
 
-  // Al pasar la punta por un recuerdo, se ilumina y suena una nota más aguda
+  // Al pasar la punta por un recuerdo, se ilumina y suena su campanita
   const advance = () => {
+    lesson.progress();
+    cantar();
     for (let i = 0; i < mems.length; i++) if (!mems[i].lit && memIdx[i] <= tipIdx) lightMem(i);
     if (tipIdx >= poly.length - 1 && phase === 'follow') arrive();
   };
 
+  // El trazo perdona: la tolerancia crece si le cuesta, y puede soltar y seguir desde la punta
+  const tolerancia = () => k.assist.pick(48, 62, 80, 104);
+  let lana = null; // el roce de la lana mientras arrastra
+  let lastP = null;
   k.drag(cv.cv, {
     start: (p) => {
       if (phase !== 'follow') return false;
       const tp = poly[tipIdx];
-      if (Math.hypot(p.x - tp.x, p.y - (tp.y - camY)) > 50) return false;
+      if (Math.hypot(p.x - tp.x, p.y - (tp.y - camY)) > tolerancia() + 10) {
+        k.assist.fail();
+        return false;
+      }
       dragging = true;
+      lastP = p;
+      lana = k.material('lana').loop();
       if (stopHand) {
         stopHand();
         stopHand = null;
@@ -370,6 +469,9 @@ export default async function (k) {
     },
     move: (p) => {
       if (!dragging || phase !== 'follow') return;
+      const v = lastP ? Math.hypot(p.x - lastP.x, p.y - lastP.y) : 0;
+      lastP = p;
+      lana?.set(Math.min(0.09, 0.015 + v * 0.004), 500 + Math.min(900, v * 40));
       const wx = p.x;
       const wy = p.y + camY;
       let best = tipIdx;
@@ -382,31 +484,111 @@ export default async function (k) {
           best = i;
         }
       }
-      if (bd < 45 && best > tipIdx) {
+      if (bd < tolerancia() && best > tipIdx) {
         tipIdx = best;
         advance();
       }
     },
     end: () => {
       dragging = false;
+      lana?.stop();
+      lana = null;
     },
   });
 
   const stopWorld = k.loop(drawWorld);
   k.say('Pon el dedo en la punta roja y sigue el hilo 🧵');
-  // Si en 4 s no empieza, una manito le muestra el gesto
-  k.wait(4000).then(() => {
-    if (phase === 'follow' && tipIdx === 0 && !dragging) {
-      const tp = poly[0];
-      stopHand = k.hand(tp.x, tp.y - camY, { dy: 90 });
+  // Enseñanza escalonada: manito, y si se atasca mucho rato el hilo avanza un tramo solo
+  const lesson = k.teach({
+    verbo: '¡Síguelo!',
+    mano: () => {
+      const tp = poly[tipIdx];
+      const nx = poly[Math.min(poly.length - 1, tipIdx + 30)];
+      return { x: tp.x, y: tp.y - camY, dx: nx.x - tp.x, dy: nx.y - tp.y };
+    },
+    alAtascarse: () => {
+      if (phase !== 'follow') return;
+      const meta = Math.min(poly.length - 1, tipIdx + 60);
+      const o = { i: tipIdx };
+      k.to(o, {
+        i: meta,
+        duration: 1.2,
+        ease: 'power1.inOut',
+        onUpdate: () => {
+          if (phase !== 'follow') return;
+          const n = Math.round(o.i);
+          if (n > tipIdx) {
+            tipIdx = n;
+            advance();
+          }
+        },
+      });
+    },
+    tiempos: [4, 9, 18],
+  });
+
+  // Secreto: tocar los dos muñecos (uno y luego el otro) hace que se den un beso
+  const tocados = { lila: 0, rojo: 0 };
+  let beso = false;
+  k.on(cv.cv, 'pointerdown', (ev) => {
+    if (phase !== 'tied' || beso || rojo.a < 0.9) return;
+    const p = k.pt(ev);
+    const e = poly[poly.length - 1];
+    const ey = e.y - camY - 20;
+    const now = performance.now();
+    if (Math.hypot(p.x - (e.x - 33), p.y - ey) < 46) tocados.lila = now;
+    if (Math.hypot(p.x - (e.x + 33), p.y - ey) < 46) tocados.rojo = now;
+    if (tocados.lila && tocados.rojo && Math.abs(tocados.lila - tocados.rojo) < 2500) {
+      beso = true;
+      k.to(rojo, { lean: 0.32, duration: 0.45, yoyo: true, repeat: 1, repeatDelay: 0.9, ease: 'power2.inOut' });
+      k.wait(450).then(() => {
+        k.juice.float('💋', e.x, e.y - camY - 70, { size: 34 });
+        k.sfx('heart');
+        k.haptic('latido');
+        k.fx.emit('corazon', e.x, e.y - camY - 60, { n: 10, size: 16, spread: 60, up: 60 });
+      });
     }
   });
 
   await arrived;
-  await k.wait(1500);
+  await k.wait(3200); // un momento para mirarlos (y para el secreto)
+
+  // Momento firma: los dos muñecos, el rojo y el morado, juntos en el visor 3D y amarrados por el hilo
+  const duo = k.el('div', 'd24-duo');
+  const mRojo = k.el('div', 'd24-duo-m', duo);
+  const mLila = k.el('div', 'd24-duo-m lila', duo);
+  let visores = [];
+  try {
+    visores = await Promise.all([
+      k.piece.viewer(mRojo, { day: 1, auto: 0.5, pitch: 0.15, distance: 1 }),
+      k.piece.viewer(mLila, { auto: -0.5, pitch: 0.15, distance: 1 }),
+    ]);
+  } catch (err) {
+    console.warn('Sin visor 3D', err);
+  }
+  if (visores.some(Boolean) && k.alive) {
+    const { w: DW, h: DH } = k.size();
+    const hilo = k.el('div', '', duo);
+    hilo.innerHTML = `<svg viewBox="0 0 ${DW} ${DH}"><path d="M${DW * 0.3} ${DH * 0.5 + 40} Q ${DW / 2} ${DH * 0.5 + 110} ${DW * 0.7} ${DH * 0.5 + 40}"
+      fill="none" stroke="#e0313f" stroke-width="5" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"/></svg>`;
+    music.duck(0.5, 2);
+    await k.to(duo, { opacity: 1, duration: 0.6 });
+    k.say('Los dos, juntos en tu colección 💞', { keep: true });
+    await k.to(hilo.querySelector('path'), { attr: { 'stroke-dashoffset': 0 }, duration: 1.2, ease: 'power2.inOut' });
+    k.sfx('tie');
+    music.sting('final');
+    k.coro([67, 71, 74, 79], { dur: 3, gain: 0.05 });
+    k.haptic('latido');
+    await k.juice.firma({ x: DW / 2, y: DH * 0.5 + 75, color: '#ff6b8a', kinds: ['corazon', 'brillo'] });
+    await k.wait(3000);
+    await k.to(duo, { opacity: 0, duration: 0.6 });
+    k.hush();
+  }
+  duo.remove();
 
   // ---------- Parte B · Las letras secretas ----------
   k.hush();
+  music.level(2);
   await k.to([cv.cv, memLayer], { opacity: 0, duration: 0.8 });
   stopWorld();
   memLayer.remove();
@@ -492,6 +674,7 @@ export default async function (k) {
   });
   await ultimo;
   k.sfx('sparkleUp');
+  k.haptic('exito');
   fichas.forEach((f, i) => {
     if (f.destino) elFichas[i].classList.add('shine');
   });
@@ -502,6 +685,7 @@ export default async function (k) {
   B.remove();
 
   // ---------- Parte C · Fuegos artificiales ----------
+  music.level(4);
   const parts = [];
   const rk = { on: false, x: 0, y: 0 };
   let release = false;
@@ -661,7 +845,7 @@ export default async function (k) {
   await k.to(rk, { y: cv.h * 0.38, duration: 1.5, ease: 'power2.in' });
   rk.on = false;
   k.sfx('boom');
-  k.buzz([20, 30, 20]);
+  k.haptic('golpe');
   explode(rk.x, rk.y, 110, PAL_FUEGO, 230);
   formAt(rk.x, rk.y, pts);
 
@@ -683,6 +867,8 @@ export default async function (k) {
   cv.cv.style.display = 'none';
 
   // ---------- Parte D · La carta ----------
+  await acts.go(3, { barrido: false });
+  music.level(1);
   const D = k.el('div', 'd24-d');
   const paper = k.el('div', 'g-paper d24-paper', D);
   const txt = k.el('p', '', paper);
@@ -723,6 +909,6 @@ export default async function (k) {
   k.finish({
     emoji: '🎄',
     title: 'Feliz Nochebuena',
-    note: 'Aquí van tu carta final (o un video) y la pista del regalo de verdad. Después sigue el gran final de la colección, que ya está hecho.',
+    note: 'Cuatro actos: el hilo rojo con los recuerdos reales de los 23 días (lo que ella hizo, con campanita y "Noche de paz" mientras traza), el muñeco rojo que llega y el hilo que los amarra (los dos en el visor 3D), la frase secreta con sus letras, y fuegos y carta. Secreto: tocar los dos muñecos. Faltan la carta real (24a) y lo que dicen los fuegos (24b). Después sigue el gran final de la colección, que ya está hecho.',
   });
 }

@@ -1,16 +1,28 @@
-// Día 19 · Palabra de menta — tocar
-// Tres palabras de 5 letras con 6 intentos cada una, con un teclado propio de caramelo.
-// Cada palabra (acertada o no) cuelga un bastón en el arbolito; al final se enciende.
+// Día 19 · Palabra de menta — tocar; pieza: arbolito de menta (arbolito-menta.glb)
+// Tres palabras de 5 letras con 6 intentos cada una, con un teclado propio de caramelo. Cuatro actos (PLAN-AAA.md, día 19):
+//   1) Las teclas de caramelo se hunden con crujido de envoltura y las fichas giran al revisarse.
+//   2) Colores de dulce; cada ficha suena más alto cuanto más cerca está.
+//   3) La tercera palabra es la más de ustedes: las fichas se voltean una por una, todo queda en menta y aparece un recuerdo.
+//   4) El arbolito recibe sus tres bastones, se enciende y luego gira en 3D.
+// Sin frustración: acepta cualquier combinación de letras; al tercer intento sale una pista bonita;
+// al sexto, la palabra se revela sola con lo que significa.
+// Secreto: escribir TEAMO hace brillar el arbolito, y responde (no gasta intento).
 
-// PROVISIONAL: palabras y lo que significan.
+// PROVISIONAL (19a–19c en TEXTOS-PENDIENTES.md): palabras y lo que significan.
 const PALABRAS = [
   { palabra: 'MOCHI', significa: 'así te digo cuando estás cachetona' },
   { palabra: 'PLAYA', significa: 'nuestro lugar favorito' },
   { palabra: 'BESOS', significa: 'lo que nunca sobra' },
 ];
+// PROVISIONAL (19d): el recuerdo de la tercera palabra (una foto real y una frase suya).
+const RECUERDO = { foto: 'Nuestra foto', emoji: '💋', frase: 'Esta es la palabra más nuestra.' };
+// PROVISIONAL (19e): lo que responde el arbolito al secreto.
+const RESPUESTA_TEAMO = 'Yo también te amo 💚';
 
 const TECLAS = ['QWERTYUIOP', 'ASDFGHJKLÑ', '⌫ZXCVBNM✓'];
 const RANGO = { ab: 0, pr: 1, ex: 2 };
+// Cada ficha suena más alto cuanto más cerca está (no está, está en otra parte, en su lugar)
+const NOTA = { ab: 62, pr: 69, ex: 76 };
 // Ganchos del arbolito y lucecitas (px dentro del árbol de 84 x 90)
 const SLOTS = [[24, 62], [42, 30], [60, 62]];
 const LUCES = [[40, 14], [30, 44], [54, 40], [22, 66], [46, 54], [62, 68], [34, 80], [50, 82], [42, 8]];
@@ -24,7 +36,8 @@ export default async function (k) {
   const TILE = Math.max(34, Math.min((w - 56) / 5, 52, (h - 398) / 6));
 
   k.css(`
-    .d19 { background: repeating-linear-gradient(90deg, rgba(255,255,255,0.5) 0 18px, rgba(255,255,255,0) 18px 40px), linear-gradient(180deg, #d7f8ea 0%, #b3ecd6 100%); color: #1f4d44; }
+    .d19 { background: repeating-linear-gradient(90deg, rgba(255,255,255,0.5) 0 18px, rgba(255,255,255,0) 18px 40px), linear-gradient(180deg, #d7f8ea 0%, #b3ecd6 100%); color: #1f4d44; transition: background 1.2s; }
+    .d19.menta { background: repeating-linear-gradient(90deg, rgba(255,255,255,0.45) 0 18px, rgba(255,255,255,0) 18px 40px), linear-gradient(180deg, #9ff0cf 0%, #4fd3a3 100%); }
     .d19 .g-say { background: rgba(31, 77, 68, 0.78); }
     .d19-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 60px 12px calc(12px + env(safe-area-inset-bottom)); }
     .d19-head { width: 100%; max-width: 360px; display: flex; align-items: center; justify-content: space-between; }
@@ -39,29 +52,40 @@ export default async function (k) {
     .d19-cane { position: absolute; left: 0; top: 0; width: 24px; height: 50px; z-index: 26; transform-origin: 11px 3px; pointer-events: none; }
     .d19-cane svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.2)); }
     .d19-board { display: grid; gap: 6px; perspective: 500px; }
-    .d19-row { display: grid; gap: 6px; }
+    .d19-row { display: grid; gap: 6px; transform-style: preserve-3d; }
     .d19-tile { display: grid; place-items: center; border-radius: 14px; background: #fff; border: 2px solid #b5ecd9;
-      box-shadow: 0 4px 0 #b5ecd9; font-weight: 800; color: #1f4d44; }
+      box-shadow: 0 4px 0 #b5ecd9; font-weight: 800; color: #1f4d44; backface-visibility: hidden; }
     .d19-tile.fill { border-color: #7fd9bb; }
-    .d19-tile.ex { background: #2fbf8f; border-color: #2fbf8f; color: #fff; box-shadow: 0 4px 0 #1f9e77; }
-    .d19-tile.pr { background: #ff8fb4; border-color: #ff8fb4; color: #fff; box-shadow: 0 4px 0 #e0688f; }
-    .d19-tile.ab { background: #8a7d86; border-color: #8a7d86; color: #fff; box-shadow: 0 4px 0 #6d6169; }
+    .d19-tile.ex { background: linear-gradient(180deg, #4fdcae, #2fbf8f); border-color: #2fbf8f; color: #fff; box-shadow: 0 4px 0 #1f9e77; }
+    .d19-tile.pr { background: linear-gradient(180deg, #ffb0c9, #ff8fb4); border-color: #ff8fb4; color: #fff; box-shadow: 0 4px 0 #e0688f; }
+    .d19-tile.ab { background: linear-gradient(180deg, #f5e6d3, #e6cfb4); border-color: #e6cfb4; color: #8a6a4a; box-shadow: 0 4px 0 #c9ad8c; }
     .d19-bottom { position: relative; width: 100%; max-width: 380px; height: 184px; }
     .d19-kb { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
     .d19-krow { display: flex; gap: 4px; }
     .d19-key { height: 50px; border: 0; border-radius: 14px; background: linear-gradient(180deg, #ffffff, #ffe6ef); color: #2b5a50;
       font: 800 17px var(--sans); box-shadow: 0 4px 0 #f2b8cc; touch-action: manipulation; }
-    .d19-key:active { transform: translateY(2px); box-shadow: 0 2px 0 #f2b8cc; }
+    .d19-key:active { transform: translateY(3px); box-shadow: 0 1px 0 #f2b8cc; }
     .d19-key.ex { background: linear-gradient(180deg, #48d4a6, #2fbf8f); color: #fff; box-shadow: 0 4px 0 #1f9e77; }
     .d19-key.pr { background: linear-gradient(180deg, #ffb3cc, #ff8fb4); color: #fff; box-shadow: 0 4px 0 #e0688f; }
-    .d19-key.ab { background: linear-gradient(180deg, #9d909a, #8a7d86); color: #fff; box-shadow: 0 4px 0 #6d6169; }
+    .d19-key.ab { background: linear-gradient(180deg, #f5e6d3, #e6cfb4); color: #8a6a4a; box-shadow: 0 4px 0 #c9ad8c; }
     .d19-card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
       padding: 10px 16px; border-radius: 20px; background: #fff; border: 2px solid #9fe6cf; box-shadow: 0 6px 0 #9fe6cf;
       text-align: center; opacity: 0; visibility: hidden; }
     .d19-ctitle { margin: 0; font: 800 18px/1.2 var(--sans); }
     .d19-cword { margin: 0; font: 800 26px/1 var(--sans); letter-spacing: 0.14em; color: #2fbf8f; }
     .d19-cmean { margin: 0; font: 600 16px/1.35 var(--sans); }
+    .d19-memo { position: absolute; z-index: 30; left: 50%; top: 46%; width: min(66vw, 240px); padding: 10px 10px 14px; margin-left: calc(min(66vw, 240px) / -2);
+      background: #fff; border-radius: 8px; box-shadow: 0 14px 40px rgba(20, 80, 60, 0.35); text-align: center; opacity: 0; transform: translateY(-50%); }
+    .d19-memo canvas { width: 100%; height: auto; display: block; border-radius: 4px; }
+    .d19-memo p { margin: 10px 0 0; font: 700 22px/1.2 Caveat, cursive; color: #1f4d44; }
+    .d19-medal { position:absolute; z-index:30; left:50%; top:50%; width:min(62vw,250px); height:min(62vw,250px); margin:calc(min(62vw,250px) / -2) 0 0 calc(min(62vw,250px) / -2);
+      border-radius:50%; overflow:hidden; touch-action:none; opacity:0;
+      background:radial-gradient(circle at 50% 40%, #f2fff9, #9ff0cf 78%); box-shadow:0 0 0 4px #fff, 0 0 40px rgba(120,230,190,.7); }
   `);
+
+  const music = k.music({ key: 'D', mode: 'mayor', bpm: 88, style: 'navidad', level: 1 });
+  const acts = k.acts(['La primera', 'La segunda', 'La nuestra', 'El arbolito']);
+  acts.go(0, { barrido: false });
 
   // ---------- Diseño: arriba, tablero, teclado y tarjeta ----------
   const wrap = k.el('div', 'd19-wrap');
@@ -81,6 +105,7 @@ export default async function (k) {
     <div class="d19-board"></div>
     <div class="d19-bottom"><div class="d19-kb"></div><div class="d19-card"></div></div>`;
   const ttl = wrap.querySelector('.d19-title');
+  const sub = wrap.querySelector('.d19-sub');
   const tree = wrap.querySelector('.d19-tree');
   const board = wrap.querySelector('.d19-board');
   const bottom = wrap.querySelector('.d19-bottom');
@@ -117,7 +142,7 @@ export default async function (k) {
     rows.push({ el: rowEl, tiles });
   }
 
-  // ---------- Entrada: teclado propio y teclado del computador ----------
+  // ---------- Entrada: teclado de caramelo y teclado del computador ----------
   let keyResolve = null;
   const send = (ev) => {
     if (!keyResolve) return;
@@ -127,7 +152,15 @@ export default async function (k) {
   };
   const nextKey = () => new Promise((r) => (keyResolve = r));
 
+  // La tecla se hunde y cruje como envoltura de caramelo
+  const crujir = (b) => {
+    if (b) k.juice.squash(b);
+    k.material('papel').play(0.22 + Math.random() * 0.1);
+    k.haptic('clic');
+  };
+
   const keys = {};
+  let especiales = [];
   TECLAS.forEach((fila) => {
     const rowEl = k.el('div', 'd19-krow', kb);
     [...fila].forEach((ch) => {
@@ -135,16 +168,25 @@ export default async function (k) {
       const b = k.el('button', 'd19-key', rowEl, ch);
       b.style.width = `${ancha ? WIDE : KW}px`;
       if (!ancha) keys[ch] = b;
+      else especiales.push(b);
       const ev = ch === '⌫' ? { t: 'd' } : ch === '✓' ? { t: 'e' } : { t: 'l', c: ch };
-      k.on(b, 'click', () => send(ev));
+      k.on(b, 'click', () => {
+        crujir(b);
+        send(ev);
+      });
     });
   });
+  const [teclaBorrar, teclaListo] = especiales;
+  especiales = null;
   k.on(window, 'keydown', (e) => {
     if (e.key === 'Enter' || e.key === 'Backspace') {
       e.preventDefault();
+      crujir(e.key === 'Enter' ? teclaListo : teclaBorrar);
       send(e.key === 'Enter' ? { t: 'e' } : { t: 'd' });
     } else if (/^[a-zñ]$/i.test(e.key)) {
-      send({ t: 'l', c: e.key.toUpperCase() });
+      const c = e.key.toUpperCase();
+      crujir(keys[c]);
+      send({ t: 'l', c });
     }
   });
 
@@ -174,11 +216,15 @@ export default async function (k) {
     if (txt) k.fromTo(rows[r].tiles[txt.length - 1], { scale: 1.15 }, { scale: 1, duration: 0.18, ease: 'back.out(2)' });
   };
 
-  const resetTeclas = () =>
+  let halos = [];
+  const resetTeclas = () => {
+    halos.forEach((q) => q());
+    halos = [];
     Object.values(keys).forEach((b) => {
       b.className = 'd19-key';
       delete b.dataset.est;
     });
+  };
   const pintaTecla = (ch, est) => {
     const b = keys[ch];
     if (!b) return;
@@ -188,22 +234,29 @@ export default async function (k) {
     b.className = `d19-key ${est}`;
   };
 
-  // Voltea las casillas una por una (rotateX) y las colorea
-  const revela = (r, txt, marcas) => {
+  // Voltea las casillas una por una (giran en 3D) y las colorea; cada una suena según qué tan cerca está
+  const revela = (r, txt, marcas, { paso = 0.14 } = {}) => {
     const tl = k.tl();
     rows[r].tiles.forEach((t, i) => {
-      const at = i * 0.12;
+      const at = i * paso;
       tl.to(t, { rotationX: 90, duration: 0.16, ease: 'power1.in' }, at)
         .call(
           () => {
             t.className = `d19-tile ${marcas[i]}`;
+            if (txt[i]) t.textContent = txt[i];
             pintaTecla(txt[i], marcas[i]);
-            k.tine(72 + i * 2, { gain: 0.05 });
+            k.tine(NOTA[marcas[i]] + i, { gain: 0.05 });
+            if (marcas[i] === 'ex') {
+              k.material('vidrio').play(0.25); // caramelo duro
+              k.combo.hit({ gain: 0.03 });
+              const c = k.center(t);
+              k.fx.emit('brillo', c.x, c.y, { n: 3, size: 10, spread: 14, up: 10, life: 0.6, gravity: 0, colors: ['#ffffff', '#c9ffe9'] });
+            }
           },
           [],
           at + 0.16
         )
-        .to(t, { rotationX: 0, duration: 0.16, ease: 'power1.out' }, at + 0.16);
+        .to(t, { rotationX: 0, duration: 0.2, ease: 'back.out(2)' }, at + 0.16);
     });
     return tl;
   };
@@ -215,17 +268,43 @@ export default async function (k) {
     k.sfx('boop');
   };
 
-  // Acierto: las casillas saltan una tras otra
+  // Acierto: las casillas saltan una tras otra con campanitas
   const saltar = (r) => {
     const tl = k.tl();
     rows[r].tiles.forEach((t, i) => tl.to(t, { y: -14, duration: 0.16, yoyo: true, repeat: 1, ease: 'power1.out' }, i * 0.1));
     k.sfx('chord');
-    k.buzz(20);
+    k.material('campana').play(0.4);
+    k.haptic('exito');
     return tl;
   };
 
-  // Una palabra: devuelve true si la acertó, false si se acabaron los 6 intentos
-  const jugar = async (palabra) => {
+  // Pista bonita: marca en el teclado las primeras letras (en su color de acierto) y dice lo que significa
+  const pista = (palabra, significa, n) => {
+    for (let i = 0; i < n; i++) pintaTecla(palabra[i], 'ex');
+    for (let i = 0; i < n; i++) halos.push(k.juice.glow(keys[palabra[i]], { color: '#2fbf8f', size: 14 }));
+    const empieza = n === 1 ? `empieza con ${palabra[0]}` : `empieza con ${palabra.slice(0, n)}`;
+    k.say(`Pista: “${significa}” · ${empieza}`, { keep: true });
+    k.sfx('find', { gain: 0.5 });
+    sub.textContent = `Pista: ${empieza}`;
+  };
+
+  // Secreto: TEAMO hace brillar el arbolito y responde
+  let teamo = false;
+  const secretoTeamo = (fila) => {
+    teamo = true;
+    const r = rows[fila];
+    r.tiles.forEach((t, i) => k.fromTo(t, { y: 0 }, { y: -10, duration: 0.18, yoyo: true, repeat: 1, delay: i * 0.06 }));
+    r.tiles.forEach((t) => (t.className = 'd19-tile pr'));
+    lights.forEach((l, i) => k.fromTo(l, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.3, duration: 0.3, delay: i * 0.05, yoyo: true, repeat: 3 }));
+    const c = k.center(tree);
+    k.fx.emit('corazon', c.x, c.y, { n: 14, size: 18, spread: 50, up: 70, colors: ['#ff5d8f', '#ff8fb4', '#2fbf8f'] });
+    k.juice.float(RESPUESTA_TEAMO, c.x - 60, c.y + 40, { color: '#e0688f', size: 22 });
+    k.coro([74, 78, 81], { dur: 1.6, gain: 0.04 });
+    k.haptic('latido');
+  };
+
+  // Una palabra: devuelve 'gano' si la acertó o 'sola' si se reveló sola al sexto intento
+  const jugar = async (palabra, significa) => {
     let cur = '';
     let fila = 0;
     for (;;) {
@@ -242,15 +321,32 @@ export default async function (k) {
           k.say('Te faltan letras: escribe 5');
           continue;
         }
+        if (cur === 'TEAMO' && palabra !== 'TEAMO' && !teamo) {
+          secretoTeamo(fila);
+          await k.wait(1600);
+          cur = '';
+          pintaFila(fila, '');
+          continue; // el secreto no gasta intento
+        }
         const marcas = puntua(cur, palabra);
         await revela(fila, cur, marcas);
         if (marcas.every((m) => m === 'ex')) {
           await saltar(fila);
-          return true;
+          return 'gano';
         }
+        k.assist.fail();
+        k.combo.reset();
         cur = '';
         fila++;
-        if (fila === 6) return false;
+        if (fila === 3) pista(palabra, significa, 1);
+        if (fila === 5) pista(palabra, significa, 2);
+        if (fila === 6) {
+          // se revela sola: la última fila se voltea con la palabra completa
+          await k.wait(400);
+          await revela(5, palabra, Array(5).fill('ex'), { paso: 0.2 });
+          await saltar(5);
+          return 'sola';
+        }
       }
     }
   };
@@ -262,20 +358,22 @@ export default async function (k) {
     const sx = w / 2 - 12;
     const sy = h * 0.5;
     k.set(cane, { x: sx, y: sy, rotation: -30 });
+    k.sfx('swish', { gain: 0.5 });
     await k
       .tl()
       .to(cane, { x: (sx + c.x) / 2, y: Math.min(sy, c.y) - 90, rotation: 80, duration: 0.5, ease: 'power2.out' })
       .to(cane, { x: c.x - 11, y: c.y - 3, rotation: 0, duration: 0.5, ease: 'power2.in' });
     k.fromTo(cane, { rotation: 24 }, { rotation: 0, duration: 1.4, ease: 'elastic.out(1, 0.25)' });
+    k.material('campana').play(0.3);
     k.tine(84, { gain: 0.08 });
-    k.buzz(10);
+    k.haptic('toque');
   };
 
   // Tarjetita con el significado; espera el botón
-  const tarjeta = async (palabra, significa, won, last) => {
+  const tarjeta = async (palabra, significa, res, last) => {
     card.innerHTML = `
-      <p class="d19-ctitle">${won ? '¡La encontraste!' : `¡Casi! Era: ${palabra}`}</p>
-      ${won ? `<p class="d19-cword">${palabra}</p>` : ''}
+      <p class="d19-ctitle">${res === 'gano' ? '¡La encontraste!' : 'Se reveló sola:'}</p>
+      <p class="d19-cword">${palabra}</p>
       <p class="d19-cmean">“${significa}”</p>
       <button class="g-btn primary d19-next">${last ? 'Encender el arbolito ✨' : 'Siguiente palabra'}</button>`;
     card.style.visibility = 'visible';
@@ -283,20 +381,67 @@ export default async function (k) {
     k.fromTo(card, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: 'back.out(1.4)' });
     k.sfx('cardIn');
     await k.tap(card.querySelector('.d19-next'));
+    k.sfx('click');
     await k.to(card, { opacity: 0, duration: 0.25 });
     card.style.visibility = 'hidden';
     kb.style.visibility = 'visible';
+  };
+
+  // Momento firma de la tercera palabra: todas las fichas se voltean una por una, todo queda en menta y aparece el recuerdo
+  const firmaMenta = async (palabra) => {
+    k.hush();
+    music.duck();
+    kb.style.visibility = 'hidden';
+    const tl = k.tl();
+    let n = 0;
+    rows.forEach((r) =>
+      r.tiles.forEach((t, i) => {
+        const at = n++ * 0.05;
+        tl.to(t, { rotationX: 90, duration: 0.12 }, at)
+          .call(
+            () => {
+              t.className = 'd19-tile ex';
+              t.textContent = palabra[i];
+              if (i === 0) k.tine(76 + Math.floor(at * 10), { gain: 0.04 });
+            },
+            [],
+            at + 0.12
+          )
+          .to(t, { rotationX: 0, duration: 0.14, ease: 'back.out(2)' }, at + 0.12);
+      })
+    );
+    await tl;
+    k.root.classList.add('menta');
+    music.sting('giro');
+    k.coro([62, 66, 69, 74], { dur: 3, gain: 0.05 });
+    k.juice.sweep({ color: 'rgba(160, 255, 220, 0.6)', duration: 1.2 });
+    await k.juice.firma({ x: w / 2, y: h * 0.42, color: '#c9ffe9', kinds: ['corazon', 'brillo'] });
+    // el recuerdo: una foto con su frase
+    const memo = k.el('div', 'd19-memo');
+    const ph = k.photo(RECUERDO.foto, RECUERDO.emoji, { w: 480, h: 360, caption: false });
+    memo.append(ph);
+    k.el('p', '', memo, RECUERDO.frase);
+    k.fromTo(memo, { opacity: 0, scale: 0.6, rotation: -8 }, { opacity: 1, scale: 1, rotation: -2, duration: 0.7, ease: 'back.out(1.6)' });
+    k.sfx('angelic');
+    k.haptic('latido');
+    await k.wait(3600);
+    await k.to(memo, { opacity: 0, y: -30, duration: 0.5 });
+    memo.remove();
   };
 
   // ---------- Entrada de la pantalla ----------
   k.say('Escribe la palabra secreta: 5 letras');
   k.fromTo(board, { opacity: 0 }, { opacity: 1, duration: 0.5 });
   k.fromTo(bottom, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.2 });
+  let lesson = k.teach({ verbo: '¡Escribe!', mano: () => ({ ...k.center(keys.A), dx: 0, dy: 0 }), tiempos: [6, 14, 26] });
 
   // ---------- Las tres palabras ----------
   for (let wi = 0; wi < PALABRAS.length; wi++) {
     const { palabra, significa } = PALABRAS[wi];
+    if (wi > 0) await acts.go(wi, { titulo: wi === 2 ? 'La palabra más nuestra' : 'Otra palabra' });
+    music.level(wi + 1);
     ttl.textContent = `Palabra ${wi + 1} de 3`;
+    sub.textContent = '6 intentos · 5 letras';
     rows.forEach(({ el, tiles }) => {
       k.set(el, { x: 0 });
       tiles.forEach((t) => {
@@ -307,24 +452,84 @@ export default async function (k) {
     });
     resetTeclas();
     kb.style.visibility = 'visible';
-    if (wi > 0) k.say('Otra palabra secreta: 5 letras');
-    const won = await jugar(palabra);
+    if (wi > 0) k.say(wi === 2 ? 'La última es la más nuestra… 💚' : 'Otra palabra secreta: 5 letras');
+    const pending = jugar(palabra, significa);
+    if (lesson) {
+      // la manito se va en cuanto ella escribe la primera letra
+      const quitaLeccion = () => {
+        lesson?.done();
+        lesson = null;
+      };
+      const espera = setInterval(() => {
+        if (!k.alive || rows[0].tiles[0].textContent) {
+          clearInterval(espera);
+          quitaLeccion();
+        }
+      }, 200);
+    }
+    const res = await pending;
+    k.hush();
+    if (wi === 2) await firmaMenta(palabra);
     await cuelga(wi);
-    await tarjeta(palabra, significa, won, wi === PALABRAS.length - 1);
+    await tarjeta(palabra, significa, res, wi === PALABRAS.length - 1);
   }
 
-  // ---------- Arbolito completo ----------
+  // ---------- Acto 4: el arbolito completo ----------
+  await acts.go(3, { titulo: 'El arbolito' });
   k.hush();
   k.say('¡Arbolito completo! ✨');
+  music.level(4);
+  music.sting('final');
   lights.forEach((l, i) => k.fromTo(l, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.5, delay: i * 0.12, ease: 'back.out(3)' }));
   k.sfx('sparkleUp');
-  k.buzz([20, 40, 20, 40, 20]);
+  k.haptic('exito');
+  const ct = k.center(tree);
+  k.fx.emit('estrella', ct.x, ct.y - 30, { n: 12, size: 14, spread: 40, up: 50, colors: ['#fff6a8', '#ffffff'] });
   await k.wait(2200);
+
+  // La pieza: el arbolito de menta girando en 3D
+  const medal = k.el('div', 'd19-medal');
+  let visor = null;
+  try {
+    visor = await k.piece.viewer(medal, { auto: 0.6, pitch: 0.15, distance: 0.95 });
+  } catch (err) {
+    console.warn('Sin visor 3D', err);
+  }
+  if (visor) {
+    k.fromTo(medal, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(1.6)' });
+    k.say('El arbolito de menta, ya en la colección 🎄', { keep: false });
+    await k.wait(3600);
+    k.to(medal, { opacity: 0, duration: 0.5 });
+  } else medal.remove();
+
+  // Recuerdo para el 24: las tres palabras
+  await k.souvenirCard({
+    linea: 'Nuestras palabras · 19 dic',
+    fondo: ['#d7f8ea', '#4fd3a3'],
+    tinta: '#1f4d44',
+    dibujo: (g, S) => {
+      const t = S * 0.12;
+      PALABRAS.forEach(({ palabra }, r) => {
+        for (let i = 0; i < 5; i++) {
+          const x = S * 0.12 + i * (t + 6);
+          const y = S * 0.1 + r * (t + 8);
+          g.fillStyle = r === 2 ? '#2fbf8f' : '#ffffff';
+          k.roundRect(g, x, y, t, t, 8);
+          g.fill();
+          g.fillStyle = r === 2 ? '#ffffff' : '#1f4d44';
+          g.font = `800 ${Math.round(t * 0.55)}px sans-serif`;
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText(palabra[i], x + t / 2, y + t / 2 + 1);
+        }
+      });
+    },
+  });
 
   k.finish({
     emoji: '🎄',
     title: 'Arbolito completo',
     message: 'Las tres palabras ya cuelgan del arbolito de menta.',
-    note: 'Necesito 3 palabras de 5 letras (apodos, lugares, chistes) y qué significa cada una.',
+    note: 'Cuatro actos: teclas de caramelo que crujen y fichas que giran sonando más alto cuanto más cerca está la letra; pistas bonitas al tercer y quinto intento y la palabra que se revela sola al sexto; la tercera palabra voltea todas las fichas a menta y trae un recuerdo; el arbolito se enciende y gira en 3D. Secreto: escribir TEAMO. Faltan las palabras reales (19a–19c), el recuerdo de la tercera palabra con una foto real (19d) y la respuesta del secreto (19e).',
   });
 }
