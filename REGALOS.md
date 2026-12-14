@@ -57,7 +57,7 @@ Tamaño: S = sencillo · M = medio · L = grande. Así quedaron los juegos despu
 | 17 | Me quiere… ¡mucho! | 🎁 Sorpresa | jalar | Oso flor | S | 🛠️ |
 | 18 | Decora la casita | 🎨 Crear | dibujar | Casita de dulce | M | 🛠️ |
 | 19 | Palabra de menta | 🎮 Juego | tocar | Arbolito de menta | M | 🛠️ |
-| 20 | Fotomatón gatuno | 🎨 Crear | cámara | Gatito negro | L | 🛠️ |
+| 20 | Fotomatón gatuno | 🎨 Crear | cámara | Nintendo Switch Lite | L | 🛠️ |
 | 21 | Abrázalo | 💌 Mensaje | mantener | Grogu de peluche | S | 🛠️ |
 | 22 | Dale cuerda | 🎵 Música | girar | Manillas de corazón y la prometida | M | 🛠️ |
 | 23 | ¿Dónde quedó el corazón? | 🎁 Sorpresa | tocar y rasgar | Regalitos | M | 🛠️ |
@@ -304,7 +304,7 @@ Lo de abajo es la versión anterior (el relojero de los engranajes):
 - **Pista:** «Mañana hay palabras escondidas 🔤»
 
 ### 20 · Fotomatón gatuno
-**🎨 Crear · cámara · L** · Pieza: gatito negro
+**🎨 Crear · cámara · L** · Pieza: Nintendo Switch Lite rosada (el gatito negro sigue de anfitrión dentro del juego)
 
 - **Cómo es:** se abre la cámara frontal y ella se pone stickers: orejitas de gato, bigotes, gorro navideño y un marco rosa que dice "Nuestro Adviento · 20 dic". Los mueve con un dedo y los agranda o gira con dos. Luego hay una cuenta regresiva 3, 2, 1 con el gatito negro en la esquina, y ¡foto!
 - **Al final:** la foto, para guardarla o mandártela.

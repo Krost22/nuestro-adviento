@@ -1,5 +1,5 @@
-// Día 20 · Fotomatón gatuno — cámara; pieza: gatito negro (hecho en código)
-// Una cabina de fotos con el gatito negro de anfitrión. Cuatro actos (PLAN-AAA.md, día 20):
+// Día 20 · Fotomatón gatuno — cámara; pieza: Nintendo Switch Lite rosada (modelada en Blender, tools/blender/switch_lite.py)
+// Una cabina de fotos con un gatito negro de anfitrión (dibujado aquí mismo: no es la pieza del día). Cuatro actos (PLAN-AAA.md, día 20):
 //   1) Ella entra a la cabina corriendo la cortina con el dedo.
 //   2) Cuatro fotos seguidas; el gatito propone la pose de cada una (sorpresa, beso, guiño y gato), con cuenta 3-2-1,
 //      destello y obturador. Puede ponerse orejitas, bigotes y stickers antes de cada foto.
@@ -839,18 +839,22 @@ export default async function (k) {
   if (!k.alive) return;
   const guardar = () => k.saveImage(tira, 'fotomaton.png');
 
-  // La pieza: el gatito negro girando en el visor
+  // La pieza: la Switch rosada en el visor. Se prende sola y juega una partida (y otra cada vez que ella la toque)
   const medal = k.el('div', 'd20-medal');
   let visor = null;
   try {
-    visor = await k.piece.viewer(medal, { auto: 0.6, pitch: 0.15, distance: 0.95 });
+    visor = await k.piece.viewer(medal, { auto: 0.1, pitch: 0.17, distance: 1.06, onTap: () => k.sfx('console') });
   } catch (err) {
     console.warn('Sin visor 3D', err);
   }
   if (visor) {
     k.fromTo(medal, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(1.6)' });
-    k.say('El gatito negro, ya en la colección 🐈‍⬛', { keep: false });
-    await k.wait(3600);
+    k.say('Y una Switch rosada para tu colección 🎮', { keep: false });
+    await k.wait(1000);
+    if (!k.alive) return;
+    visor.tap();
+    k.sfx('console');
+    await k.wait(6200);
     k.to(medal, { opacity: 0, duration: 0.5 });
   } else medal.remove();
 

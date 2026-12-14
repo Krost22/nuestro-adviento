@@ -44,6 +44,10 @@ const NOVIOS_TOGETHER = { look: 0.25, lean: 1, hold: 1 }; // juntos, de la mano
 
 let domeGeo;
 let qTex;
+const localRay = new THREE.Ray();
+const toLocal = new THREE.Matrix4();
+const touchAt = new THREE.Vector3();
+
 let pedestalGeo;
 let pedestalMatCache;
 const pedestalMat = () => (pedestalMatCache ??= new THREE.MeshPhysicalMaterial({ color: '#fbf1ec', roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 }));
@@ -123,6 +127,18 @@ class Slot {
     this.hit.visible = false;
     this.hit.userData.slot = this;
     this.group.add(this.hit);
+  }
+
+  // A qué distancia toca el rayo a la pieza de verdad (a la caja que envuelve cada una de sus partes). Infinity si no la toca.
+  rayDistance(ray) {
+    let best = Infinity;
+    this.piece.group.traverseVisible((o) => {
+      if (!o.isMesh) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      localRay.copy(ray).applyMatrix4(toLocal.copy(o.matrixWorld).invert());
+      if (localRay.intersectBox(o.geometry.boundingBox, touchAt)) best = Math.min(best, touchAt.applyMatrix4(o.matrixWorld).distanceTo(ray.origin));
+    });
+    return best;
   }
 
   #mountPiece() {
@@ -805,6 +821,25 @@ export class CollectionTable {
         : null;
     await Promise.all([finished(this.growTl), finished(this.tieTl)]);
     return pending.map((s) => s.day);
+  }
+
+  // Qué pieza está debajo del dedo. Las zonas para tocar son cilindros altos: mirando la mesa de lado, las de adelante
+  // tapan a las del anillo de adentro. Si el dedo cruza varias, gana la pieza que de verdad toca (o la primera, si ninguna).
+  pickSlot(raycaster) {
+    const hits = raycaster.intersectObjects(this.hitTargets, false);
+    if (hits.length < 2) return hits[0]?.object.userData.slot ?? null;
+    let best = null;
+    let bestD = Infinity;
+    for (const h of hits) {
+      const slot = h.object.userData.slot;
+      // (las que siguen cerradas son una cúpula, y los muñecos se mueven con huesos: para ellos vale su cilindro)
+      const d = slot.state === 'locked' || this.dolls.includes(slot) ? h.distance : slot.rayDistance(raycaster.ray);
+      if (d < bestD) {
+        bestD = d;
+        best = slot;
+      }
+    }
+    return best ?? hits[0].object.userData.slot;
   }
 
   // Cámara cercana para el reencuentro: los muñecos de cuerpo entero y el corazón de hilo encima.

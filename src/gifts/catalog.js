@@ -22,7 +22,7 @@ export const GAMES = [
   { day: 17, emoji: '🌸', title: 'Me quiere… ¡mucho!', gesture: 'jalar', piece: 'Oso flor', size: 'S', color: '#f28aa8', idea: 'Deshoja la flor; la trampa: el último pétalo siempre dice ¡ME QUIERE!' },
   { day: 18, emoji: '🍬', title: 'Decora la casita', gesture: 'dibujar', piece: 'Casita de dulce', size: 'M', color: '#b86a3c', idea: 'Dibuja el glaseado, pon gomitas y guarda la foto de su casita.' },
   { day: 19, emoji: '🔤', title: 'Palabra de menta', gesture: 'tocar', piece: 'Arbolito de menta', size: 'M', color: '#3ccf9f', idea: 'Adivina 3 palabras de ustedes en 6 intentos, con teclado de caramelos.' },
-  { day: 20, emoji: '🐾', title: 'Fotomatón gatuno', gesture: 'cámara', piece: 'Gatito negro', size: 'L', color: '#4a4550', idea: 'Cámara con orejitas y bigotes que ella acomoda, y cuenta 3, 2, 1.' },
+  { day: 20, emoji: '🐾', title: 'Fotomatón gatuno', gesture: 'cámara', piece: 'Nintendo Switch Lite', size: 'L', color: '#4a4550', idea: 'Cámara con orejitas y bigotes que ella acomoda, y cuenta 3, 2, 1.' },
   { day: 21, emoji: '🧸', title: 'Abrázalo', gesture: 'mantener', piece: 'Peluche', size: 'S', color: '#8fbf7a', idea: 'Mientras lo abraza con el pulgar, suena tu voz; si suelta, hace pucheros.' },
   { day: 22, emoji: '🎠', title: 'Dale cuerda', gesture: 'girar', piece: 'Manillas de corazón y la prometida', size: 'M', color: '#d97aa0', idea: 'Gira la manivela: llega la prometida y, al ritmo justo, la pareja baila.' },
   { day: 23, emoji: '🎁', title: '¿Dónde quedó el corazón?', gesture: 'tocar y rasgar', piece: 'Regalitos', size: 'M', color: '#c8a23a', idea: 'Sigue el regalo que se revuelve y después desenvuelve los tres.' },

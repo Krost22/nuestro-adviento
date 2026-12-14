@@ -782,7 +782,7 @@ Cada día sigue la misma plantilla:
   - *Si sobra tiempo:* los bastones en el árbol del cuarto.
 
 ### Día 20 · Fotomatón gatuno
-`cámara` · pieza: gatito negro (pieza hecha en código)
+`cámara` · pieza: Nintendo Switch Lite rosada (`switch-lite.glb`)
 
 - **Significa:** jugar a ser gatos juntos.
 - **Hoy:** cámara o galería, stickers y un marco. Le falta la experiencia de cabina.
@@ -793,7 +793,7 @@ Cada día sigue la misma plantilla:
   4. *Cierre.* La tira de cuatro fotos sale por la ranura. Ella le pone stickers y la guarda.
 - **Momento firma:** la tira saliendo por la ranura con el motorcito.
 - **Tacto:** la tela de la cortina, el obturador, la impresora y los stickers que se pegan con "pop".
-- **La pieza:** el gatito negro de la colección es el anfitrión de la cabina.
+- **La pieza:** la Switch Lite rosada sale al final, girando en el visor; si la toca, se prende el jueguito. El gatito negro es el anfitrión de la cabina (dibujado en el juego, no es la pieza).
 - **Sin frustración:** sin cámara, usa la galería, y cualquier foto se puede repetir.
 - **Secreto:** tocar al gatito lo hace cambiar de pose.
 - **Qué entra:**

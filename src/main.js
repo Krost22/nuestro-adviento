@@ -55,6 +55,7 @@ const PIECE_SOUNDS = {
   coupleWatches: 'heartSend',
   knitKirby: 'inflate',
   groguPlush: 'levitate',
+  switchLite: 'console',
   groom: 'dance',
   bride: 'blossom',
 };
@@ -575,9 +576,8 @@ async function main() {
     ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     raycaster.setFromCamera(ndc, viewCamera);
     if (mode === 'collection') {
-      const h = raycaster.intersectObjects(collection.hitTargets, false)[0];
-      if (h) {
-        const slot = h.object.userData.slot;
+      const slot = collection.pickSlot(raycaster);
+      if (slot) {
         const locked = slot.state === 'locked';
         return { kind: 'slot', slot, label: locked ? 'Pronto' : slot.piece.label ?? 'Ver', locked };
       }

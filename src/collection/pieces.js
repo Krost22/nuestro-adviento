@@ -7,6 +7,7 @@ import { createRibbonMaterial } from '../box/ribbonMaterial.js';
 import { makeBow } from '../box/bow.js';
 import { riggedDoll } from './dolls.js';
 import { pieceModel, surfacePoints, hasPieceModel } from './pieceModels.js';
+import { createConsoleScreen, PLAY_TIME, JUMPS } from './consoleScreen.js';
 import { createBulbs } from '../scene/bulbs.js';
 import { createGlints } from '../fx/glints.js';
 import { fabric, goldMaterial, satinMaterial } from '../scene/pbr.js';
@@ -1837,6 +1838,80 @@ function coupleWatches() {
   };
 }
 
+// Nintendo Switch Lite rosada (tools/blender/switch_lite.py), recostada en su atril dorado. En la pantalla estamos los dos
+// en pixeles (consoleScreen.js). Al tocarla salta a las manos: la palanca corre, la A salta, y al final gira y vuelve.
+function switchLite() {
+  const model = blenderModel('switch-lite');
+  if (!model) return arcade();
+  const g = new THREE.Group();
+  g.add(model.group);
+  const [con, glass, stickL, stickR, btnA] = ['consola', 'pantalla', 'stick-izq', 'stick-der', 'boton-a'].map(model.find);
+
+  // La pantalla: vidrio oscuro con la imagen prendida por dentro
+  const game = createConsoleScreen();
+  const tex = new THREE.CanvasTexture(game.canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.NearestFilter; // pixeles bien marcados
+  tex.anisotropy = 8;
+  tex.flipY = false; // (las coordenadas del archivo vienen al derecho)
+  const screen = new THREE.MeshPhysicalMaterial({ color: '#08070c', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.85 });
+  glass.material = screen;
+  noShadow(glass);
+
+  con.rotation.reorder('YXZ'); // primero se inclina y después gira sobre la vertical
+  const rest = { x: con.rotation.x, y: con.position.y, z: con.position.z, a: btnA.position.z };
+  const fx = { lift: 0, spin: 0, rock: 0, run: 0, press: 0, play: -1 };
+  let from = 0; // cuándo empezó la partida
+  return {
+    group: g,
+    height: 0.9,
+    lights: [screen],
+    label: 'Jugar',
+    studio() {
+      model.studio([screen], 0.95);
+      screen.clearcoat = screen.specularIntensity = 0.06; // con las luces de estudio el vidrio se volvía un espejo blanco
+    },
+    update(t, speed) {
+      if (fx.play === 0) {
+        from = t;
+        fx.play = 1;
+      }
+      const p = fx.play > 0 ? t - from : null;
+      if (p !== null && p > PLAY_TIME) fx.play = -1;
+      if (game.draw(t, p !== null && p <= PLAY_TIME ? p : null)) tex.needsUpdate = true;
+      screen.emissiveIntensity = screen.userData.base ?? 0.85;
+      const air = Math.max(fx.lift, speed > 1.3 ? 0.18 : 0); // en el gran final flota un poquito
+      con.position.y = rest.y + air * 0.2 + Math.sin(t * 2.2) * 0.008 * air;
+      con.position.z = rest.z + fx.lift * 0.1;
+      con.rotation.x = rest.x * (1 - fx.lift * 0.45);
+      con.rotation.y = fx.spin;
+      con.rotation.z = fx.rock + Math.sin(t * 9) * 0.012 * fx.run;
+      stickL.rotation.y = 0.32 * fx.run;
+      stickR.rotation.x = Math.sin(t * 5) * 0.1 * fx.run;
+      btnA.position.z = rest.a - 0.0058 * fx.press;
+    },
+    tap(ctx) {
+      gsap.killTweensOf(fx);
+      Object.assign(fx, { spin: 0, rock: 0, press: 0, play: 0 });
+      const tl = gsap.timeline();
+      const press = (at) => tl.to(fx, { press: 1, duration: 0.06 }, at).to(fx, { press: 0, duration: 0.14, ease: 'power2.out' }, at + 0.1);
+      press(0);
+      tl.to(fx, { lift: 1, duration: 0.5, ease: 'back.out(1.8)' }, 0.05).to(fx, { run: 1, duration: 0.2 }, 0.2);
+      // En cada salto se hunde la A y la consola se ladea, como cuando uno juega con todo el cuerpo
+      JUMPS.forEach((at, i) => {
+        press(at - 0.05);
+        tl.to(fx, { rock: i % 2 ? -0.13 : 0.13, duration: 0.25, ease: 'sine.out' }, at).to(fx, { rock: 0, duration: 0.35, ease: 'sine.inOut' }, at + 0.3);
+        tl.call(() => ctx?.hearts?.(ctx.at(0.85), '#ff7fae', 3, 0.2), null, at + 0.36);
+      });
+      // Se acabó la partida: una vuelta (atrás dice E ♥ V) y de regreso al atril
+      tl.to(fx, { run: 0, duration: 0.2 }, PLAY_TIME - 0.5)
+        .fromTo(fx, { spin: 0 }, { spin: Math.PI * 2, duration: 1.5, ease: 'power2.inOut', immediateRender: false }, PLAY_TIME - 0.35)
+        .set(fx, { spin: 0 }, PLAY_TIME + 1.2)
+        .to(fx, { lift: 0, duration: 0.6, ease: 'bounce.out' }, PLAY_TIME + 1.1);
+    },
+  };
+}
+
 // Kirby tejido en su cojín: toma aire, se infla, flota un ratico y lo suelta.
 function knitKirby() {
   const model = pieceModel('kirby-tejido', { height: 0.98 });
@@ -1931,7 +2006,7 @@ function groguPlush() {
   };
 }
 
-const BUILDERS = { yarnDoll, house, cat, dog, lamp, palm, candles, clockTower, arcade, boat, bench, lighthouse, ferrisWheel, nativity, gingerHouse, miniTree, carousel, heart, gifts, candyCottage, mintTree, giftPile, loveBottle, flowerBear, bracelets, nameBaubles, smileCactus, initialsCactus, coupleWatches, knitKirby, groguPlush, groom, bride };
+const BUILDERS = { yarnDoll, house, cat, dog, lamp, palm, candles, clockTower, arcade, boat, bench, lighthouse, ferrisWheel, nativity, gingerHouse, miniTree, carousel, heart, gifts, candyCottage, mintTree, giftPile, loveBottle, flowerBear, bracelets, nameBaubles, smileCactus, initialsCactus, coupleWatches, knitKirby, groguPlush, switchLite, groom, bride };
 
 // Modelos 3D que necesita una pieza (para descargarlos antes de construirla).
 const PIECE_MODELS = {
@@ -1951,6 +2026,7 @@ const PIECE_MODELS = {
   coupleWatches: ['relojes-pareja'],
   knitKirby: ['kirby-tejido'],
   groguPlush: ['grogu-peluche'],
+  switchLite: ['switch-lite'],
   dog: ['yoshi'],
 };
 export const modelsOf = (def) => {

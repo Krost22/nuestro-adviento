@@ -635,6 +635,22 @@ export class AudioEngine {
       this.#thud(o, t + 2.95, { f: 90, gain: 0.1 });
     },
 
+    console: (t, o) => {
+      // la Switch: se prende, suena la partida (cada salto y su corazón, a tiempo con src/collection/consoleScreen.js) y el remate
+      const sq = (at, n, dur, gain = 0.045) => this.#tone(o, t + at, { type: 'square', f: midi(n), dur, gain });
+      this.#click(o, t, { f: 1800, gain: 0.12 });
+      [76, 83].forEach((n, i) => sq(0.06 + i * 0.08, n, 0.07));
+      [60, 67, 64, 67, 62, 69, 65, 69, 64, 71, 67, 71, 65, 72, 69, 72, 67, 74].forEach((n, i) => this.#tone(o, t + 0.35 + i * 0.2, { type: 'triangle', f: midi(n), dur: 0.15, gain: 0.07 }));
+      [0.85, 1.95, 3.05].forEach((at, i) => {
+        this.#tone(o, t + at, { type: 'square', f: 300, f2: 640, glide: 0.16, dur: 0.18, gain: 0.04 });
+        sq(at + 0.36, 83 + i * 2, 0.06);
+        sq(at + 0.43, 88 + i * 2, 0.22);
+      });
+      [72, 76, 79, 84, 88].forEach((n, i) => sq(4.05 + i * 0.08, n, 0.09));
+      this.#sparkle(o, t + 4.4, { count: 5, gain: 0.03, from: 6 });
+      this.#click(o, t + 5.6, { f: 1200, gain: 0.08 });
+    },
+
     // Gran final
     // Los muñecos y el hilo rojo
     hello: (t, o) => {

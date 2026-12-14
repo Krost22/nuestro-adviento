@@ -10,8 +10,8 @@
 //   bracelets (manillas de corazón), loveBottle (botella con foto), flowerBear (oso flor), candyCottage (casita de dulce),
 //   mintTree (arbolito de menta), giftPile (regalos), smileCactus (matera con carita), initialsCactus
 //   (matera E ♥ V), coupleWatches (relojes), knitKirby (Kirby) y groguPlush (Grogu).
-//   Las modeladas en Blender (tools/blender) son: house con balcón, palm, candles, clockTower, Mishy (cat con `model`), Yoshi (dog)
-//   y las manillas yin‑yang (bracelets del día 10).
+//   Las modeladas en Blender (tools/blender) son: house con balcón, palm, candles, clockTower, Mishy (cat con `model`), Yoshi (dog),
+//   la Switch Lite rosada (switchLite) y las manillas yin‑yang (bracelets del día 10).
 //   Para cambiarlas de día, basta mover su línea a otro `day`.
 // - Las piezas de formas simples que salieron para darles campo (lamp, bench, lighthouse, ferrisWheel,
 //   carousel) siguen en pieces.js: se pueden volver a usar poniendo su `type` en cualquier día.
@@ -35,7 +35,7 @@ export const COLLECTION = [
   { day: 17, type: 'flowerBear', name: 'Oso flor', message: 'Me quiere… ¡mucho! 🌼' },
   { day: 18, type: 'candyCottage', name: 'Casita de dulce', message: 'Glaseado, gomitas y las ventanas encendidas 🍬' },
   { day: 19, type: 'mintTree', name: 'Arbolito de menta', message: 'Tres palabras colgadas de sus ramas 🌿' },
-  { day: 20, type: 'cat', options: { color: '#4a4550', spots: '#f2f2f2' }, name: 'Gatito negro', message: 'El modelo del fotomatón gatuno 🐾' },
+  { day: 20, type: 'switchLite', name: 'Nintendo Switch Lite', message: 'Dos jugadores, siempre en el mismo equipo 🎮' },
   { day: 21, type: 'groguPlush', name: 'Grogu de peluche', message: 'Un abrazo que no se enfría 💚' },
   { day: 22, type: 'bracelets', options: { model: 'manillas-corazon', cushion: '#f6e7dc', gesture: 'beat' }, name: 'Manillas de corazón', message: 'Dos bailarines, una canción y un corazón 💖' },
   { day: 23, type: 'giftPile', name: 'Regalitos', message: 'Tres vales para cobrar cuando quieras 🎁' },
