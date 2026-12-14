@@ -18,8 +18,7 @@ const FRASES = [
   'Esta es la de aquella tarde de lluvia',
   'Esta es la de tu abrazo más largo',
 ];
-const FECHA = '14 · 02 · 2025';
-const MENSAJE = 'Ese día empezó todo.';
+const MENSAJE = 'Aquí empezó todo.';
 
 // Letras que se unen estrella por estrella: puntos normalizados (0..1) de su caja, en trazos continuos
 const LETRAS = [
@@ -797,11 +796,8 @@ export default async function (k) {
   }
   k.fromTo(medal, { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.6)' });
   k.say('Hasta las estrellas dicen E ♥ V ✨ Tócalo');
-  const date = k.el('div', 'd14-date', k.root, FECHA);
   const msg = k.el('div', 'd14-msg', k.root, MENSAJE);
-  date.style.top = `${Math.min(H - 110, cy + MD / 2 + 18)}px`;
-  msg.style.top = `${Math.min(H - 60, cy + MD / 2 + 68)}px`;
-  k.fromTo(date, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1.4, delay: 0.6, ease: 'power2.out' });
+  msg.style.top = `${Math.min(H - 60, cy + MD / 2 + 30)}px`;
   k.fromTo(msg, { opacity: 0 }, { opacity: 1, duration: 1.2, delay: 1.4 });
   music.sting('final');
   await new Promise((resolve) => {
@@ -866,7 +862,7 @@ export default async function (k) {
   k.finish({
     emoji: '✨',
     title: 'Nuestra constelación',
-    message: `${FECHA}\n${MENSAJE}`,
+    message: MENSAJE,
     note: 'Cuatro actos: el cielo con vía láctea y la silueta de Cartagena (con la Torre del Reloj), la E y la V estrella por estrella (melodía que sube, acorde al cerrar cada letra), el corazón dibujado a mano (las estrellas se acomodan a su dibujo; si no sale, se dibuja solo) y el deseo con la estrella fugaz. Firma: la constelación baja y se vuelve el cactus E ♥ V en 3D. Secreto: un trazo rápido en el cielo hace pasar otra estrella fugaz. Faltan la fecha especial y el mensaje reales (14b, 14c) y, si quieres, las frases de las estrellas sueltas (14a).',
   });
 }
