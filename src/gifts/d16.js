@@ -1,6 +1,6 @@
-// Día 16 · Arma el pesebre (empieza la Novena) — arrastrar; pieza: pesebre (hecha en código)
+// Día 16 · Arma el pesebre (empieza la Novena) — arrastrar; pieza: pesebre (modelado en Blender, tools/blender/pesebre.py)
 // Cuatro actos (PLAN-AAA.md, día 16):
-//   1) El pesebre vacío, de noche. Las figuras son de fieltro, como la pieza.
+//   1) El pesebre vacío, de noche. El establo y las figuras son fotos del modelo de la colección (`pieceParts`).
 //   2) Cada figura se levanta, planea y encaja con un "toc" de madera y una campanita; dice su frase y suma una
 //      voz a la caja de música.
 //   3) Las ovejitas se salen y ella las arrea de vuelta. Después sube la estrella a la punta del techo.
@@ -8,6 +8,8 @@
 //      nieve y arranca la Novena.
 // Sin frustración: imán grande (crece con la ayuda invisible) y las ovejas vuelven solas si ella no las arrea.
 // Secreto: tocar la mula 3 veces la hace rebuznar.
+
+import { pieceParts } from './model3d.js';
 
 // PROVISIONAL (16a–16f en TEXTOS-PENDIENTES.md): la frase que sale al encajar cada figura.
 const FRASES = {
@@ -36,7 +38,7 @@ const G7 = [43, [53, 59, 62]];
 const ACORDES = [C, C, C, C, G, G, C, C, F, F, C, C, F, F, C, C, G, G7, C, C, C, G7, C, C];
 const PULSO = 0.5; // segundos por pulso
 
-// ---------- Figuras de fieltro (SVG; cada color se rellena con textura de fieltro) ----------
+// ---------- Plan B: figuras dibujadas (SVG con textura de fieltro), por si el modelo 3D no carga ----------
 const humano = (tunica, manto, cubierta, extra = '') => `
   <path d="M13 62 L17 30 L35 30 L39 62Z" fill="${tunica}"/>
   <path d="M9 62 L14 28 Q26 22 38 28 L43 62 L36 62 L33 40 L19 40 L16 62Z" fill="${manto}"/>
@@ -70,17 +72,19 @@ const OVEJA = `
   <ellipse cx="37" cy="30" rx="3.5" ry="2" fill="#3b302c" transform="rotate(-25 37 30)"/>
   <circle cx="43.5" cy="32" r="1.3" fill="#f4ecdc"/>`;
 
-// dx: separación desde el centro del pesebre. front: va adelante, fuera del pesebre.
+// x, z: dónde va cada una en el establo (en unidades del modelo; z hacia adelante). front: se dibuja delante de las demás.
 const FIGURAS = [
-  { id: 'mula', dx: -99, svg: MULA },
+  { id: 'mula', x: -0.335, z: -0.1, svg: MULA },
   {
     id: 'maria',
-    dx: -36,
+    x: -0.165,
+    z: 0.1,
     svg: humano('#f5f2fb', '#8fbbe6', '<path d="M16.5 17 Q17 5 26 5.5 Q35 5 35.5 17 L35.5 21 Q26 14 16.5 21Z" fill="#c9e2fb"/>'),
   },
   {
     id: 'jose',
-    dx: 36,
+    x: 0.175,
+    z: 0.1,
     svg: humano(
       '#c08650',
       '#7a4b26',
@@ -88,10 +92,11 @@ const FIGURAS = [
       '<path d="M45 26 L45 64" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>'
     ),
   },
-  { id: 'buey', dx: 99, svg: BUEY },
+  { id: 'buey', x: 0.35, z: -0.1, svg: BUEY },
   {
     id: 'pastor',
-    dx: -60,
+    x: -0.455,
+    z: 0.27,
     front: true,
     svg: humano(
       '#5f9e6a',
@@ -100,8 +105,21 @@ const FIGURAS = [
       '<path d="M46 64 L46 30 Q46 22 51 24" fill="none" stroke="#8a5f32" stroke-width="3" stroke-linecap="round"/>'
     ),
   },
-  { id: 'oveja', dx: 60, front: true, svg: OVEJA },
+  { id: 'oveja', x: 0.45, z: 0.27, front: true, svg: OVEJA },
 ];
+// Las fotos del modelo: el establo, un poco más ancho que en la colección para que quepan todas sin taparse, y cada figura
+const ANCHO = 1.2;
+const PITCH = 0.3;
+const TOMAS = [
+  { id: 'establo', nodes: ['pesebre'], stretch: ANCHO, origin: true },
+  { id: 'estrella', nodes: ['estrella'] },
+  ...['mula', 'maria', 'jose', 'buey', 'pastor'].map((id) => ({ id, nodes: [id] })),
+  { id: 'oveja', nodes: ['oveja-0'] },
+  { id: 'ovejita-0', nodes: ['oveja-1'] },
+  { id: 'ovejita-1', nodes: ['oveja-2'] },
+  { id: 'ovejita-2', nodes: ['oveja-0'], flip: true },
+];
+const SUELO = 0.052; // altura del musgo
 // Cuántas capas suenan en la caja de música según las figuras puestas
 const CAPAS = [1, 1, 2, 2, 3, 4];
 
@@ -110,26 +128,23 @@ export default async function (k) {
   const { w: W, h: H } = k.size();
   const cx = W / 2;
 
-  // Medidas: el pesebre se ajusta al ancho y el resto sigue el alto
-  const SW = Math.min(W * 0.8, 300);
-  const SX = cx - SW / 2;
-  const RT = H * 0.28; // punta del techo
-  const ROOF = 56;
-  const HUT_T = RT + ROOF;
-  const HUT_H = 150;
-  const HUT_B = HUT_T + HUT_H;
-  const BACK_Y = HUT_T + 80; // centro de las figuras de atrás
-  const FRONT_Y = HUT_B + 4; // centro de las de adelante
-  const STAR_Y = RT - 22; // la estrella va en la punta del techo
-  const CABLE_Y = H * 0.16;
+  // Medidas: el establo se ajusta al ancho y lo demás sale de ahí. (x, alto, z) del modelo → pantalla
+  const U = (Math.min(W, 420) * 0.955) / (1.04 * ANCHO); // px por unidad del modelo
+  const FU = U * 1.1; // las figuras, un pelito más grandes
+  const RT = H * 0.3; // punta del techo
+  const alto = (y, z = 0) => (y * Math.cos(PITCH) - z * Math.sin(PITCH)) * U;
+  const Y0 = RT + alto(0.66, 0.1); // donde cae el centro de la base
+  const en = (x, y, z) => ({ x: cx + x * U, y: Y0 - alto(y, z) });
+  const PISO = en(0, 0, 0.45).y; // el borde de adelante de la base
+  const STAR_Y = en(0, 0.78, 0.104).y; // la estrella, en la punta del techo
+  const CABLE_Y = Math.min(H * 0.15, STAR_Y - 66);
   const X0 = W * 0.16;
   const X1 = W * 0.84;
   const sagY = (t) => CABLE_Y + 72 * t * (1 - t); // punto de la guirnalda (curva cuadrática)
-  const TRAY_Y = H * 0.82;
-  const FIG_W = 56;
-  const FIG_H = 66;
-  const TRAY_S = 0.78;
-  const LIFT = 26; // la figura va un poco arriba del dedo
+  // Las figuras esperan abajo, en dos filas de tres
+  const FILA = (H - 30 - PISO - 10) / 2; // (abajo del todo van los puntitos de los actos)
+  const TRAY_S = Math.min(1, (FILA - 6) / (0.3 * FU));
+  const LIFT = 30; // la figura va un poco arriba del dedo
   const iman = () => k.assist.pick(60, 76, 92, 112);
 
   // Textura de fieltro: cada color del SVG se rellena con un patrón hecho a mano
@@ -158,31 +173,33 @@ export default async function (k) {
     .d16-rays { position:absolute; left:${cx - 130}px; top:${STAR_Y - 130}px; width:260px; height:260px; border-radius:50%; opacity:0; pointer-events:none;
       background:repeating-conic-gradient(from 0deg, rgba(255,230,140,.55) 0deg 6deg, rgba(255,230,140,0) 6deg 30deg);
       -webkit-mask-image:radial-gradient(circle, #000 12%, transparent 70%); mask-image:radial-gradient(circle, #000 12%, transparent 70%); }
-    .d16-beam { position:absolute; left:${SX - 20}px; top:${STAR_Y}px; width:${SW + 40}px; height:${FRONT_Y + 40 - STAR_Y}px; pointer-events:none; opacity:0; z-index:8;
-      clip-path:polygon(47% 0, 53% 0, 100% 100%, 0 100%); mix-blend-mode:screen;
-      background:linear-gradient(180deg, rgba(255,236,170,.75), rgba(255,236,170,.08)); }
+    .d16-beam { position:absolute; left:6px; top:${STAR_Y}px; width:${cx * 2 - 12}px; height:${PISO + 6 - STAR_Y}px; pointer-events:none; opacity:0; z-index:8;
+      clip-path:polygon(47% 0, 53% 0, 88% 100%, 12% 100%); mix-blend-mode:screen;
+      background:linear-gradient(180deg, rgba(255,226,150,.55), rgba(255,226,150,0) 96%);
+      -webkit-mask-image:linear-gradient(90deg, transparent 12%, #000 42%, #000 58%, transparent 88%); mask-image:linear-gradient(90deg, transparent 12%, #000 42%, #000 58%, transparent 88%); }
     .d16-star { position:absolute; left:0; top:0; width:60px; height:60px; text-align:center; touch-action:none; z-index:20;
       font:52px/60px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; filter:drop-shadow(0 0 8px rgba(255,220,120,.7)); }
     .d16-cable { position:absolute; left:0; top:0; width:${W}px; height:${H}px; pointer-events:none; }
     .d16-bulb { position:absolute; width:14px; height:14px; border-radius:50%; background:#3d3658; transition:background .5s, box-shadow .5s; }
     .d16-bulb.on { background:#ffe58a; box-shadow:0 0 12px 5px rgba(255,220,120,.85); }
-    .d16-roof { position:absolute; left:${SX}px; top:${RT}px; width:0; height:0;
-      border-left:${SW / 2}px solid transparent; border-right:${SW / 2}px solid transparent; border-bottom:${ROOF}px solid #8b5a2e; }
-    .d16-hut { position:absolute; left:${SX}px; top:${HUT_T}px; width:${SW}px; height:${HUT_H}px;
-      background:repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 30px), linear-gradient(180deg,#7a4b2a,#5a3620); }
-    .d16-paja { position:absolute; left:${SX}px; top:${HUT_B - 34}px; width:${SW}px; height:34px;
-      background:repeating-linear-gradient(80deg, #ecc96c 0 4px, #c99f3e 4px 7px); box-shadow:inset 0 4px 0 #f6dd8c; }
-    .d16-post { position:absolute; top:${HUT_T - 6}px; width:12px; height:${HUT_H + 14}px; border-radius:3px; background:linear-gradient(90deg,#4a2a16,#7a4b2a); }
-    .d16-tag { position:absolute; left:${cx - 40}px; top:${HUT_T + 10}px; width:80px; padding:3px 0; border-radius:8px; border:1px solid #c79a4a;
-      background:#23150c; color:#ffe2a0; font:700 15px/1.3 var(--mono); text-align:center; }
-    .d16-cuna { position:absolute; left:${cx - 42}px; top:${HUT_B - 54}px; width:84px; height:40px; border-radius:6px 6px 14px 14px;
-      background:linear-gradient(#e9c66a 0 10px, #9a6236 10px, #5e3a1e); box-shadow:0 2px 0 rgba(0,0,0,.25); }
-    .d16-fig { position:absolute; left:0; top:0; width:${FIG_W}px; height:${FIG_H}px; display:flex; align-items:center; justify-content:center; touch-action:none; }
-    .d16-fig svg { width:${FIG_W}px; height:${FIG_H}px; overflow:visible; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); transition:filter .2s; }
-    .d16-fig.alza svg { filter:drop-shadow(0 14px 8px rgba(0,0,0,.35)); }
-    .d16-ghost { filter:brightness(0); opacity:.26; pointer-events:none; }
-    .d16-ovejita { position:absolute; left:0; top:0; width:34px; height:40px; touch-action:none; z-index:15; }
-    .d16-ovejita svg { width:34px; height:40px; overflow:visible; filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+    .d16-establo { position:absolute; left:0; top:0; pointer-events:none; z-index:1; }
+    .d16-establo img, .d16-fig img, .d16-ovejita img, .d16-star img { display:block; width:100%; height:100%; pointer-events:none; -webkit-user-drag:none; }
+    .d16-plano { position:absolute; left:${en(-0.44, 0, 0).x}px; top:${RT + 50}px; width:${0.88 * U}px; height:${PISO - RT - 60}px; z-index:1;
+      background:linear-gradient(transparent 80%, #d2a848 80%), repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 30px), linear-gradient(180deg,#7a4b2a,#5a3620); }
+    .d16-plano::before { content:''; position:absolute; left:-6%; right:-6%; bottom:100%; height:54px; background:#8b5a2e; clip-path:polygon(50% 0, 100% 100%, 0 100%); }
+    .d16-tag { position:absolute; left:${cx - 26}px; top:${en(0, 0.1, 0.23).y - 1}px; width:52px; padding:2px 0; border-radius:6px; border:1px solid #c79a4a; z-index:3;
+      background:#23150c; color:#ffe2a0; font:700 10px/1.25 var(--mono); text-align:center; }
+    .d16-fig { position:absolute; left:0; top:0; touch-action:none; }
+    .d16-fig svg { width:100%; height:100%; overflow:visible; }
+    .d16-fig img, .d16-fig svg { filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); transition:filter .2s; }
+    .d16-fig.alza img, .d16-fig.alza svg { filter:drop-shadow(0 16px 9px rgba(0,0,0,.4)); }
+    .d16-ghost { pointer-events:none; opacity:.42; animation:d16-espera 2.6s ease-in-out infinite; }
+    .d16-ghost img, .d16-ghost svg { filter:brightness(0) invert(1) sepia(.7) saturate(1.6); }
+    .d16-ghost.lista { animation:none; opacity:0; transition:opacity .3s; }
+    @keyframes d16-espera { 50% { opacity:.22; } }
+    .d16-ovejita { position:absolute; left:0; top:0; touch-action:none; z-index:15; }
+    .d16-ovejita svg { width:100%; height:100%; overflow:visible; }
+    .d16-ovejita img, .d16-ovejita svg { filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
     .d16-medal { position:absolute; z-index:30; left:50%; top:50%; width:min(62vw,250px); height:min(62vw,250px); margin:calc(min(62vw,250px) / -2) 0 0 calc(min(62vw,250px) / -2);
       border-radius:50%; overflow:hidden; touch-action:none; opacity:0;
       background:radial-gradient(circle at 50% 40%, #2b3b8a, #0a1233 75%); box-shadow:0 0 0 4px rgba(255,230,170,.8), 0 0 40px rgba(255,210,140,.55); }
@@ -218,38 +235,60 @@ export default async function (k) {
   // ---------- Pesebre ----------
   const glow = k.el('div', 'd16-glow', k.root);
   const rays = k.el('div', 'd16-rays', k.root);
-  k.el('div', 'd16-roof', k.root);
-  k.el('div', 'd16-hut', k.root);
-  k.el('div', 'd16-paja', k.root);
-  k.el('div', 'd16-post', k.root).style.left = `${SX - 6}px`;
-  k.el('div', 'd16-post', k.root).style.left = `${SX + SW - 6}px`;
+  k.say('El pesebre está vacío esta noche… 🌙', { keep: false });
+  // Las fotos salen del modelo de la colección; si no carga (o se demora mucho), el juego sigue con los dibujos
+  const desde = performance.now();
+  let fotos = await Promise.race([
+    pieceParts(16, TOMAS, { scale: U * Math.min(3, window.devicePixelRatio || 1) * 1.1, pitch: PITCH }).catch((err) => (console.warn('Pesebre sin fotos', err), null)),
+    k.wait(12000).then(() => null),
+  ]);
+  if (!k.alive) return;
+  if (!fotos?.establo) fotos = null;
+  if (fotos) k.cleanup(() => Object.values(fotos).forEach((f) => URL.revokeObjectURL(f.url)));
+  const img = (f) => `<img src="${f.url}" alt="" draggable="false">`;
+  let hut = null;
+  if (fotos) {
+    const e = fotos.establo;
+    hut = k.el('div', 'd16-establo', k.root, img(e));
+    Object.assign(hut.style, { width: `${e.w * U}px`, height: `${e.h * U}px`, left: `${cx + (e.x - e.w / 2) * U}px`, top: `${Y0 + (e.y - e.h / 2) * U}px` });
+    // en penumbra hasta que se encienda la estrella
+    k.fromTo(hut, { opacity: 0, scale: 0.94, filter: 'brightness(0.74) saturate(0.9)' }, { opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' });
+  } else k.el('div', 'd16-plano', k.root);
   k.el('div', 'd16-tag', k.root, '24 dic');
-  k.el('div', 'd16-cuna', k.root);
   const beam = k.el('div', 'd16-beam', k.root);
 
   // ---------- Sombras y figuras ----------
-  const place = (el, x, y, s) => k.set(el, s == null ? { x: x - FIG_W / 2, y: y - FIG_H / 2 } : { x: x - FIG_W / 2, y: y - FIG_H / 2, scale: s });
-  const slotOf = (f) => ({ x: cx + f.dx, y: f.front ? FRONT_Y : BACK_Y });
-  const trayX = (i) => ((W - 24) / FIGURAS.length) * (i + 0.5) + 12;
+  // Cada figura sabe su tamaño y dónde queda su centro cuando está de pie en su puesto
+  const figura = (f, i) => {
+    const foto = fotos?.[f.id];
+    const pie = en(f.x, SUELO, f.z);
+    const w = foto ? foto.w * FU : 0.2 * U;
+    const h = foto ? foto.h * FU : 0.235 * U;
+    return { f, w, h, html: foto ? img(foto) : figHTML(i), slot: { x: pie.x + (foto ? foto.x * FU : 0), y: pie.y + (foto ? foto.y * FU : -h / 2) } };
+  };
+  const place = (p, x, y, s) => k.set(p.el, { x: x - p.w / 2, y: y - p.h / 2, ...(s == null ? {} : { scale: s }) });
+  const nueva = (cls, d) => {
+    const el = k.el('div', cls, k.root, d.html);
+    Object.assign(el.style, { width: `${d.w}px`, height: `${d.h}px` });
+    return el;
+  };
   const trayOrder = FIGURAS.map((_, i) => i).sort(() => Math.random() - 0.5);
-
-  FIGURAS.forEach((f, i) => {
-    const g = k.el('div', 'd16-fig d16-ghost', k.root, figHTML(i));
-    g.style.zIndex = 2;
-    const s = slotOf(f);
-    place(g, s.x, s.y, 1);
-  });
+  const puesto = (n) => ({ x: W * (0.19 + 0.31 * (n % 3)), y: PISO + 10 + FILA * (Math.floor(n / 3) + 0.5) });
 
   const piezas = FIGURAS.map((f, i) => {
-    const el = k.el('div', 'd16-fig', k.root, figHTML(i));
-    const home = { x: trayX(trayOrder[i]), y: TRAY_Y };
+    const d = figura(f, i);
+    const ghost = nueva('d16-fig d16-ghost', d);
+    ghost.style.zIndex = f.front ? 3 : 2;
+    place({ ...d, el: ghost }, d.slot.x, d.slot.y, 1);
+    const el = nueva('d16-fig', d);
+    const p = { ...d, el, ghost, home: puesto(trayOrder[i]), locked: false };
     el.style.zIndex = 10;
-    place(el, home.x, home.y, TRAY_S);
-    return { f, el, home, slot: slotOf(f), locked: false };
+    place(p, p.home.x, p.home.y, TRAY_S);
+    k.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.08 * trayOrder[i] });
+    return p;
   });
 
-  k.say('El pesebre está vacío esta noche… 🌙', { keep: false });
-  await k.wait(1600);
+  await k.wait(Math.max(300, 1600 - (performance.now() - desde)));
   await acts.go(1, { titulo: '¡Arma el pesebre!' });
   k.say('Lleva cada figura a su sombra en el pesebre', { keep: false });
 
@@ -268,7 +307,7 @@ export default async function (k) {
     k.note(64, { type: 'sawtooth', dur: 0.32, gain: 0.04, glide: 10, when: t + 0.8 });
     k.note(74, { type: 'sawtooth', dur: 0.45, gain: 0.04, glide: -14, when: t + 1.14 });
     k.juice.wobble(p.el);
-    k.juice.float('¡Iii-aaa!', p.slot.x, p.slot.y - 46, { color: '#fff3d6', size: 22 });
+    k.juice.float('¡Iii-aaa!', p.slot.x, p.slot.y - p.h / 2 - 12, { color: '#fff3d6', size: 22 });
     k.haptic('golpe');
   };
 
@@ -277,10 +316,11 @@ export default async function (k) {
     if (p.locked) return;
     p.locked = true;
     p.el.classList.remove('alza');
-    p.el.style.zIndex = p.f.front ? 7 : 6;
+    p.el.style.zIndex = p.f.front ? 7 : p.f.z < 0 ? 5 : 6;
+    p.ghost.classList.add('lista');
     k.to(p.el, {
-      x: p.slot.x - FIG_W / 2,
-      y: p.slot.y - FIG_H / 2,
+      x: p.slot.x - p.w / 2,
+      y: p.slot.y - p.h / 2,
       scale: 1,
       duration: 0.28,
       ease: 'power2.in',
@@ -289,7 +329,7 @@ export default async function (k) {
         // "toc" de madera, un aplastón y polvito de paja
         k.fromTo(p.el, { scaleX: 1.16, scaleY: 0.84 }, { scaleX: 1, scaleY: 1, duration: 0.4, ease: 'back.out(3)' });
         k.material('madera').play(0.6);
-        k.fx.emit('punto', p.slot.x, p.slot.y + FIG_H / 2 - 4, { n: 7, size: 7, spread: 26, up: 16, life: 0.6, gravity: 220, colors: ['#ecc96c', '#c99f3e', '#f6dd8c'] });
+        k.fx.emit('punto', p.slot.x, p.slot.y + p.h / 2 - 4, { n: 7, size: 7, spread: 26, up: 16, life: 0.6, gravity: 220, colors: ['#ecc96c', '#c99f3e', '#f6dd8c'] });
       },
     });
     k.wait(220).then(() => k.material('campana').play(0.35));
@@ -324,7 +364,7 @@ export default async function (k) {
         p.el.style.zIndex = ++z;
         p.el.classList.add('alza');
         k.to(p.el, { scale: 1.12, duration: 0.18, ease: 'back.out(2)', overwrite: 'auto' });
-        place(p.el, pt.x, pt.y - LIFT);
+        place(p, pt.x, pt.y - LIFT);
         k.material('tela').play(0.3);
         k.haptic('toque');
         return undefined;
@@ -335,7 +375,7 @@ export default async function (k) {
         const r = iman();
         const d = Math.hypot(pt.x - p.slot.x, pt.y - LIFT - p.slot.y);
         const f = d < r ? 0.4 * (1 - d / r) : 0;
-        place(p.el, pt.x + (p.slot.x - pt.x) * f, pt.y - LIFT + (p.slot.y - pt.y + LIFT) * f);
+        place(p, pt.x + (p.slot.x - pt.x) * f, pt.y - LIFT + (p.slot.y - pt.y + LIFT) * f);
       },
       end: (pt) => {
         if (p.locked) return;
@@ -344,7 +384,7 @@ export default async function (k) {
           k.assist.fail();
           p.el.classList.remove('alza');
           p.el.style.zIndex = 10;
-          k.to(p.el, { x: p.home.x - FIG_W / 2, y: p.home.y - FIG_H / 2, scale: TRAY_S, duration: 0.4, ease: 'back.out(1.4)', overwrite: 'auto' });
+          k.to(p.el, { x: p.home.x - p.w / 2, y: p.home.y - p.h / 2, scale: TRAY_S, duration: 0.4, ease: 'back.out(1.4)', overwrite: 'auto' });
         }
       },
     });
@@ -360,17 +400,22 @@ export default async function (k) {
   await acts.go(2, { titulo: '¡Las ovejitas!' });
   const oveja = piezas.find((p) => p.f.id === 'oveja');
   const corral = { x: oveja.slot.x, y: oveja.slot.y + 6 };
-  const ovSvg = `<svg viewBox="0 0 52 64" aria-hidden="true">${svgs[FIGURAS.findIndex((f) => f.id === 'oveja')]}</svg>`;
+  const ovDatos = (i) => {
+    const foto = fotos?.[`ovejita-${i}`];
+    const e = [0.92, 0.95, 0.72][i]; // la tercera es la grande, en espejo: más chiquita
+    return foto ? { w: foto.w * FU * e, h: foto.h * FU * e, html: img(foto) } : { w: 34, h: 40, html: figHTML(FIGURAS.indexOf(oveja.f)) };
+  };
   const spots = [
     [W * 0.14, H * 0.74],
     [W * 0.86, H * 0.7],
     [W * 0.3, H * 0.92],
   ];
-  const mueve = (o) => k.set(o.el, { x: o.x - 17, y: o.y - 20 });
+  const mueve = (o) => k.set(o.el, { x: o.x - o.w / 2, y: o.y - o.h / 2 });
   const ovejitas = spots.map(([x, y], i) => {
-    const el = k.el('div', 'd16-ovejita', k.root, ovSvg);
-    const o = { el, x: corral.x, y: corral.y, home: false, dragging: false, i };
-    k.set(el, { x: o.x - 17, y: o.y - 20, scale: 0.4 });
+    const d = ovDatos(i);
+    const el = nueva('d16-ovejita', d);
+    const o = { el, w: d.w, h: d.h, x: corral.x, y: corral.y, home: false, dragging: false, i };
+    k.set(el, { x: o.x - o.w / 2, y: o.y - o.h / 2, scale: 0.4 });
     k.to(el, { scale: 1, duration: 0.3, delay: 0.15 * i });
     k.to(o, { x, y, duration: 1, delay: 0.15 * i, ease: 'power2.out', onUpdate: () => mueve(o) });
     return o;
@@ -384,8 +429,8 @@ export default async function (k) {
   const vuelve = (o) => {
     if (o.home) return;
     o.home = true;
-    const tx = corral.x - 26 + o.i * 26;
-    const ty = corral.y + 18;
+    const tx = corral.x + [-58, -30, 8][o.i];
+    const ty = corral.y + [10, 24, 26][o.i];
     k.to(o, { x: tx, y: ty, duration: 0.7, ease: 'power2.inOut', overwrite: true, onUpdate: () => mueve(o) });
     k.to(o.el, { scale: 0.8, duration: 0.7 });
     k.note(79 + o.i * 2, { type: 'triangle', dur: 0.16, gain: 0.05, glide: -2 });
@@ -443,8 +488,8 @@ export default async function (k) {
   await k.wait(700);
 
   // ---------- La estrella sube a la punta ----------
-  const star = k.el('div', 'd16-star', k.root, '⭐');
-  const starHome = { x: W / 2, y: TRAY_Y };
+  const star = k.el('div', 'd16-star', k.root, fotos ? img(fotos.estrella) : '⭐');
+  const starHome = { x: W / 2, y: PISO + 10 + FILA };
   const setStar = (x, y) => k.set(star, { x: x - 30, y: y - 30 });
   setStar(starHome.x, starHome.y);
   k.fromTo(star, { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(2)' });
@@ -494,6 +539,7 @@ export default async function (k) {
     { opacity: 0, clipPath: 'polygon(47% 0%, 53% 0%, 53% 0%, 47% 0%)' },
     { opacity: 1, clipPath: 'polygon(47% 0%, 53% 0%, 100% 100%, 0% 100%)', duration: 1.6, ease: 'power2.inOut' }
   );
+  if (hut) k.to(hut, { filter: 'brightness(1.12) saturate(1.08)', duration: 1.6, ease: 'power2.inOut' });
   k.wait(1200).then(() => k.juice.sweep({ color: 'rgba(255,236,170,.45)', duration: 1.1 }));
   for (const p of piezas) k.wait(1400).then(() => k.fromTo(p.el, { filter: 'brightness(1)' }, { filter: 'brightness(1.35)', duration: 0.8, yoyo: true, repeat: 1 }));
   await k.wait(1800);
@@ -533,44 +579,35 @@ export default async function (k) {
   const medal = k.el('div', 'd16-medal');
   let visor = null;
   try {
-    visor = await k.piece.viewer(medal, { auto: 0.4, pitch: 0.18, distance: 0.95 });
+    visor = await k.piece.viewer(medal, { auto: 0.1, pitch: 0.2, distance: 0.95 });
   } catch (err) {
     console.warn('Sin visor 3D', err);
   }
   if (visor) {
     k.fromTo(medal, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(1.6)' });
     k.say('Tu pesebre ya está en la colección 🌟');
-    await k.wait(3800);
+    await k.wait(900);
+    if (!k.alive) return;
+    visor.tap(); // la luz de la estrella baja a la cuna y las figuras se inclinan
+    await k.wait(4600);
     k.to(medal, { opacity: 0, duration: 0.5 });
   } else medal.remove();
 
-  // Recuerdo para el 24: el pesebre con su estrella
+  // Recuerdo para el 24: el pesebre con su estrella (la foto de la pieza, sobre un resplandor)
+  const foto = await k.piece.photo({ size: 720 }).catch(() => null);
   await k.souvenirCard({
     linea: 'Armamos el pesebre · 16 dic',
     fondo: ['#0a1233', '#2b2f6e'],
-    pieza: true,
+    pieza: false,
     dibujo: (g, S) => {
-      g.fillStyle = 'rgba(255,236,170,.25)';
-      g.beginPath();
-      g.moveTo(S * 0.3, S * 0.22);
-      g.lineTo(S * 0.34, S * 0.22);
-      g.lineTo(S * 0.6, S * 0.74);
-      g.lineTo(S * 0.04, S * 0.74);
-      g.fill();
-      g.fillStyle = '#8b5a2e';
-      g.beginPath();
-      g.moveTo(S * 0.06, S * 0.42);
-      g.lineTo(S * 0.32, S * 0.26);
-      g.lineTo(S * 0.58, S * 0.42);
-      g.fill();
-      g.fillStyle = '#6a4024';
-      g.fillRect(S * 0.08, S * 0.42, S * 0.48, S * 0.3);
-      g.fillStyle = '#ecc96c';
-      g.fillRect(S * 0.08, S * 0.64, S * 0.48, S * 0.08);
-      g.font = `${S * 0.14}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText('⭐', S * 0.32, S * 0.2);
+      const luz = g.createRadialGradient(S / 2, S * 0.3, 0, S / 2, S * 0.3, S * 0.5);
+      luz.addColorStop(0, 'rgba(255,226,150,.5)');
+      luz.addColorStop(1, 'rgba(255,226,150,0)');
+      g.fillStyle = luz;
+      g.fillRect(0, 0, S, S);
+      if (!foto) return;
+      const s = Math.min((S * 0.82) / foto.w, (S * 0.7) / foto.h);
+      g.drawImage(foto.canvas, S / 2 - (foto.w * s) / 2, S * 0.43 - (foto.h * s) / 2, foto.w * s, foto.h * s);
     },
   });
 
@@ -578,6 +615,5 @@ export default async function (k) {
     emoji: '🌟',
     title: 'Empieza la Novena',
     message: 'Las seis figuras ya están en su lugar.',
-    note: 'Cuatro actos: el pesebre vacío de noche; las seis figuras de fieltro que encajan con un toc de madera y una campanita y van sumando voces a la caja de música; las ovejitas que se salen (y vuelven solas si no las arrea) y la estrella que ella sube a la punta; y la luz que baja al pesebre con "Noche de paz" completa, con bajo y coro, mientras nieva. Secreto: tocar la mula 3 veces la hace rebuznar. Faltan las frases reales de cada figura (16a–16f). En el calendario: cada día hasta el 24 llega una figura nueva al pesebre del cuarto, y el Niño Dios llega en Nochebuena.',
   });
 }

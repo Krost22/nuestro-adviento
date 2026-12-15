@@ -334,7 +334,7 @@ Patrones para `navigator.vibrate` (Android); en iPhone, el experimento del inter
 | 12 | Tráela a la orilla | inclinar | sensación, narrativa | ~65 | M | 11 dic |
 | 13 | Dentro del reloj | tocar | narrativa, descubrimiento | ~40 | L | 12 dic |
 | 14 | Constelación E ♥ V | trazar | expresión, narrativa | ~50 | M | 13 dic |
-| 15 | Nuestra aventura pixel | un botón | reto, fantasía | ~65 | M | 14 dic |
+| 15 | Kirby se traga la Navidad | mantener y apuntar | fantasía, logro | ~65 | M | 15 dic |
 | 16 | Arma el pesebre | arrastrar | narrativa, relajo | ~55 | M | 15 dic |
 | 17 | Me quiere… ¡mucho! | jalar | sensación, narrativa | ~65 | S | 16 dic |
 | 18 | Decora la casita | dibujar | expresión | ~45 | L | 17 dic |
@@ -671,7 +671,11 @@ Cada día sigue la misma plantilla:
   - *Para el 90+:* el corazón a mano y el cactus.
   - *Si sobra tiempo:* la constelación en la ventana del cuarto (prometido).
 
-### Día 15 · Nuestra aventura pixel
+### Día 15 · Kirby se traga la Navidad (rehecho el 15 dic; antes: Nuestra aventura pixel)
+
+Lo de abajo es el plan del juego anterior, de plataformas. El nuevo está descrito al principio de `src/gifts/d15.js` y en REGALOS.md.
+
+#### Antes: Nuestra aventura pixel
 `tocar (un botón)` · pieza: Kirby tejido (`kirby-tejido.glb`)
 
 - **Significa:** la aventura de llegar el uno al otro.
@@ -695,7 +699,7 @@ Cada día sigue la misma plantilla:
   - *Si sobra tiempo:* ustedes dibujados con tu descripción.
 
 ### Día 16 · Arma el pesebre (empieza la Novena)
-`arrastrar` · pieza: pesebre (pieza hecha en código) · día especial
+`arrastrar` · pieza: pesebre (`pesebre.glb`) · día especial
 
 - **Significa:** armar la tradición juntos.
 - **Hoy:** seis figuras SVG que van a su sombra, bombillos y "Noche de paz". Le faltan figuras que combinen con la pieza, sensación al colocarlas y un cierre de Novena.

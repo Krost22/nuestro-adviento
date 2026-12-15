@@ -5,6 +5,7 @@
 //   modelPhoto('oso-flor')        foto de un modelo 3D (archivo de src/collection/models)
 //   piecePhoto(día)               foto de la pieza de ese día, sea modelo 3D o pieza hecha en código
 //   pieceSpin(día, { frames })    vistas alrededor de la pieza, para girarla con el dedo
+//   pieceParts(día, tomas)        fotos por separado de las partes de una pieza, todas a la misma escala
 //   buildDayPiece(día)            la pieza de la colección armada (para el visor 3D en vivo)
 //   buildDayPiece(día, def)       una pieza extra de ese día (los novios: NOVIOS en src/data/collection.js)
 import { COLLECTION } from '../data/collection.js';
@@ -199,9 +200,17 @@ export function prepareDayPiece(day, def = pieceDef(day)) {
 // La pieza tal como está en la colección (con sus animaciones y su gesto al tocarla).
 // Devuelve { def, piece: { group, height, update(t, speed), tap(ctx) } }.
 export async function buildDayPiece(day, def = pieceDef(day)) {
-  const { P } = await prepareDayPiece(day, def);
+  const [{ P }, THREE] = await Promise.all([prepareDayPiece(day, def), import('three')]);
   const piece = P.buildPiece(def);
   piece.studio?.(); // aquí la luz es de estudio, no la del cuarto
+  // Los brillos (destellos, halos, rayos) suman luz sin tapar lo de atrás: este lienzo es transparente y, si además
+  // sumaran opacidad, saldrían como una mancha negra sobre el fondo del regalo.
+  piece.group.traverse((o) => {
+    for (const m of [o.material ?? []].flat()) {
+      if (m.blending !== THREE.AdditiveBlending) continue;
+      Object.assign(m, { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+    }
+  });
   return { def, piece };
 }
 
@@ -224,6 +233,79 @@ export async function piecePhoto(day, { size = 640, yaw = 0, pitch = 0.16, pad =
   cache.set(id, job);
   job.catch(() => cache.delete(id));
   return job;
+}
+
+// Fotos sueltas de las partes de una pieza (por ejemplo, las figuras del pesebre), todas con la misma cámara y a la misma
+// escala, para armar con ellas un dibujo dentro del juego.
+// shots: [{ id, nodes: [nombres de los nodos], stretch: cuánto se estira a lo ancho (1), flip: en espejo, origin: medir
+//   desde el centro de la pieza y no desde el nodo (las mallas sueltas tienen corrido su punto por la compresión) }]
+// scale: píxeles por unidad del modelo · pitch: qué tan desde arriba se mira (radianes).
+// Devuelve { id: { url, w, h, x, y } }, en unidades del modelo: w × h es el tamaño de la foto, y (x, y) dónde queda su
+// centro, medido desde el pie del nodo (x hacia la derecha, y hacia abajo). Si hay varios nodos, desde el primero.
+export async function pieceParts(day, shots, { scale = 900, pitch = 0.3 } = {}) {
+  const { piece } = await buildDayPiece(day);
+  const r = await getRig();
+  const { THREE, renderer, scene } = r;
+  const root = new THREE.Group();
+  root.add(piece.group);
+  const all = [];
+  root.traverse((o) => (o.isMesh || o.isPoints || o.isSprite) && all.push(o));
+  const right = new THREE.Vector3(1, 0, 0);
+  const up = new THREE.Vector3(0, Math.cos(pitch), -Math.sin(pitch));
+  const back = new THREE.Vector3(0, Math.sin(pitch), Math.cos(pitch)); // hacia la cámara
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
+  const p = new THREE.Vector3();
+  const out = {};
+  for (const { id, nodes, stretch = 1, flip = false, origin = false } of shots) {
+    for (const o of all) o.visible = false;
+    const targets = nodes.map((n) => root.getObjectByName(n)).filter(Boolean);
+    const meshes = [];
+    for (const t of targets)
+      t.traverse((o) => {
+        o.visible = true;
+        if (o.isMesh) meshes.push(o);
+      });
+    if (!meshes.length) continue;
+    root.scale.x = stretch * (flip ? -1 : 1);
+    root.updateMatrixWorld(true);
+    // El marco justo, mirando dónde cae cada punto
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const o of meshes) {
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        const x = p.dot(right);
+        const y = p.dot(up);
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+    const pad = 3 / scale;
+    const w = x1 - x0 + pad * 2;
+    const h = y1 - y0 + pad * 2;
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    Object.assign(camera, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2 });
+    camera.position.copy(right).multiplyScalar(cx).addScaledVector(up, cy).addScaledVector(back, 6);
+    camera.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, back));
+    camera.updateProjectionMatrix();
+    renderer.setSize(Math.ceil(w * scale), Math.ceil(h * scale), false);
+    scene.add(root);
+    renderer.render(scene, camera);
+    scene.remove(root);
+    const cv = document.createElement('canvas');
+    cv.width = renderer.domElement.width;
+    cv.height = renderer.domElement.height;
+    cv.getContext('2d').drawImage(renderer.domElement, 0, 0);
+    if (origin) p.set(0, 0, 0);
+    else targets[0].getWorldPosition(p);
+    const { url } = await finish(cv);
+    out[id] = { url, w, h, x: cx - p.dot(right), y: p.dot(up) - cy };
+  }
+  release();
+  return out;
 }
 
 // Vistas alrededor de la pieza (girando), todas recortadas con el mismo marco para que no salte al girar.

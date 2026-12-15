@@ -240,6 +240,8 @@ export class CollectionTable {
     this.R = right;
     const outer = COLLECTION.filter((d) => d.day >= 2 && d.day <= 15);
     const inner = COLLECTION.filter((d) => d.day >= 16 && d.day <= 23);
+    // El pesebre (16) y los regalitos (23) cambian de puesto: en el suyo, el pesebre quedaba tapado por la casa del balcón
+    [inner[0], inner[7]] = [inner[7], inner[0]];
     this.slots = [];
     const place = (def, pos, rot, options) => {
       const slot = new Slot(def, pos.setY(PLATFORM_TOP), rot, options);
@@ -748,7 +750,11 @@ export class CollectionTable {
   // Estados según los días abiertos y las piezas ya vistas.
   // together: después del gran final los muñecos se quedan juntos, amarrados con el moñito.
   sync(opened, seen, { together = false } = {}) {
-    for (const s of this.slots) s.setState(!opened.has(s.day) ? 'locked' : seen.has(s.day) ? 'shown' : 'pending');
+    this.opened = opened;
+    for (const s of this.slots) {
+      s.setState(!opened.has(s.day) ? 'locked' : seen.has(s.day) ? 'shown' : 'pending');
+      s.piece.sync?.(opened); // (al pesebre le llega el Niño el 24)
+    }
     const [red, purple] = this.dolls;
     const fx = this.threadFx;
     const redHere = red.state === 'shown';
@@ -771,7 +777,10 @@ export class CollectionTable {
   // Los muñecos no entran: se cargan siempre al empezar y tienen el hilo amarrado a la mano.
   refreshPieces() {
     const ready = this.slots.filter((s) => s.piece.fallback && !this.dolls.includes(s) && modelsOf(s.def).every(hasPieceModel));
-    for (const s of ready) s.rebuildPiece();
+    for (const s of ready) {
+      s.rebuildPiece();
+      if (this.opened) s.piece.sync?.(this.opened);
+    }
     if (ready.some((s) => this.novios.includes(s))) this.#poseNovios();
     return ready.length;
   }

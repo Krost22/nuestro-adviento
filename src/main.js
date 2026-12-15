@@ -38,7 +38,7 @@ const PIECE_SOUNDS = {
   bench: 'heartbeat',
   lighthouse: 'foghorn',
   ferrisWheel: 'carnival',
-  nativity: 'angelic',
+  nativity: 'novena',
   gingerHouse: 'crunch',
   miniTree: 'sparkleUp',
   carousel: 'carousel',

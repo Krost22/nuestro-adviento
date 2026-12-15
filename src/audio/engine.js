@@ -562,6 +562,12 @@ export class AudioEngine {
       [72, 76, 79, 84].forEach((n) => this.#tone(o, t, { type: 'sine', f: midi(n), dur: 2.2, gain: 0.035, attack: 0.5, vib: 3, vibRate: 5 }));
       this.#sparkle(o, t + 0.4, { count: 5, gain: 0.035, from: 7 });
     },
+    novena: (t, o) => {
+      // el pesebre: el comienzo de "Noche de paz" en caja de música, con un coro muy suave detrás
+      [[0, 67], [0.6, 69], [0.8, 67], [1.2, 64], [2.4, 67], [3.0, 69], [3.2, 67], [3.6, 64]].forEach(([d, n]) => this.#tine(o, t + 0.15 + d, midi(n + 12), { gain: 0.075, decay: 2 }));
+      [48, 60, 64, 67].forEach((n) => this.#tone(o, t + 0.15, { type: 'sine', f: midi(n), dur: 4.6, gain: 0.026, attack: 0.7, vib: 3, vibRate: 5 }));
+      this.#sparkle(o, t + 0.1, { count: 5, gain: 0.03, from: 7 });
+    },
     crunch: (t, o) => {
       for (let i = 0; i < 6; i++) this.#noise(o, t + i * 0.04 + rand(0, 0.02), { dur: 0.025, gain: 0.14, type: 'bandpass', f: rand(2000, 4500), q: 2 });
       this.#sparkle(o, t + 0.25, { count: 4, gain: 0.03, from: 6 });

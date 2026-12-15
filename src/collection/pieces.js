@@ -578,7 +578,7 @@ function ferrisWheel() {
   };
 }
 
-function nativity() {
+function simpleNativity() {
   const g = new THREE.Group();
   const wood = mat('#7a4f30', { rough: 0.9 });
   const thatch = mat('#c9a05a', { rough: 1, flat: true });
@@ -1038,6 +1038,148 @@ function house(options) {
       flash(bulbs.control, 3, 2.2);
       squash(g);
       ctx?.sparkle(ctx.at(0.65, 0.35), '#ff8fc8', 14, 0.6); // pétalos de la buganvilla
+    },
+  };
+}
+
+// ---------- Pesebre (tools/blender/pesebre.py) ----------
+// Establo de paja con las figuras de fieltro del juego del día 16; la luz del farol viene horneada. Al tocarlo se enciende
+// la estrella, su luz baja hasta la cuna, las figuras se inclinan una por una y las ovejitas saltan.
+// La cuna está vacía hasta Nochebuena: el Niño llega cuando ya se abrió el día 24 (`sync`).
+function nativity() {
+  const model = blenderModel('pesebre');
+  if (!model) return simpleNativity();
+  const g = new THREE.Group();
+  g.add(model.group);
+  const barn = model.find('pesebre').material;
+  const felt = model.find('maria-malla').material;
+  barn.emissiveIntensity = 2.6;
+  felt.emissiveIntensity = 1.7;
+
+  // La estrella tiene su propio material: brilla sola
+  const star = model.find('estrella');
+  const gold = model.find('estrella-malla').material.clone();
+  Object.assign(gold, { emissiveMap: null, emissiveIntensity: 0.75 });
+  gold.emissive.set('#ffb733');
+  model.find('estrella-malla').material = gold;
+  const glint = createGlints([star.position.clone().add(new THREE.Vector3(0, 0, 0.05))], { size: 0.55, rate: 0.5, always: 0.4, bright: 1.6, color: '#ffe6a8' });
+  g.add(glint);
+
+  // Lucecitas en el alero (los puntos los imprime el script)
+  const eaves = [-0.45, -0.35, -0.25, -0.15, -0.05, 0.05, 0.15, 0.25, 0.35, 0.45];
+  const bulbs = fairyLights(eaves.map((x, i) => new THREE.Vector3(x, 0.647 - 0.489 * Math.abs(x) - (Math.round(Math.abs(x) * 10 - 0.5) % 2) * 0.012, 0.122)), 0.009);
+  g.add(bulbs.bulbs.mesh);
+
+  // El resplandor del farol
+  const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDotTexture(), color: new THREE.Color('#ff9d3c').multiplyScalar(0.9), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  lamp.position.set(0, 0.37, 0.06);
+  lamp.scale.setScalar(0.26);
+  g.add(lamp);
+
+  // El rayo que baja de la estrella a la cuna: un cono de luz suave, sin bordes, que se pierde abajo
+  const crib = new THREE.Vector3(0, 0.07, 0.185);
+  const drop = star.position.clone().sub(crib);
+  const beam = new THREE.Mesh(
+    new THREE.ConeGeometry(0.27, 1, 48, 12, true).translate(0, -0.5, 0), // la punta en el origen
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uRay: { value: 0 } },
+      vertexShader: /* glsl */ `
+        varying float vDown;
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          vDown = -position.y;
+          vec4 p = modelViewMatrix * vec4(position, 1.0);
+          vN = normalMatrix * normal;
+          vV = -p.xyz;
+          gl_Position = projectionMatrix * p;
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform float uRay;
+        varying float vDown;
+        varying vec3 vN;
+        varying vec3 vV;
+        void main() {
+          float soft = pow(abs(dot(normalize(vN), normalize(vV))), 2.4);
+          float a = uRay * soft * pow(1.0 - vDown, 0.8) * smoothstep(0.0, 0.06, vDown);
+          gl_FragColor = vec4(vec3(1.0, 0.74, 0.34) * a, a);
+        }`,
+    })
+  );
+  beam.position.copy(star.position);
+  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), drop.clone().normalize());
+  beam.userData.noShadow = true;
+  beam.visible = false;
+  g.add(beam);
+
+  // Cada figura se inclina hacia la cuna (todas están de pie, así que basta ladearlas en esa dirección)
+  const up = new THREE.Vector3(0, 1, 0);
+  const figure = (name) => {
+    const node = model.find(name);
+    const to = crib.clone().sub(node.position).setY(0).normalize();
+    return { node, axis: new THREE.Vector3().crossVectors(up, to), y: node.position.y };
+  };
+  const people = ['maria', 'jose', 'pastor', 'mula', 'buey'].map(figure);
+  const sheep = [0, 1, 2].map((i) => figure(`oveja-${i}`));
+  const child = model.find('nino');
+  child.visible = false;
+  const fx = { glow: 0, ray: 0, drop: 0, spin: 0, bow: people.map(() => 0), hop: sheep.map(() => 0) };
+  const TILT = [0.2, 0.2, 0.22, 0.13, 0.13];
+  return {
+    group: g,
+    height: 1.0,
+    lights: [barn, felt, gold, bulbs.control],
+    label: 'Iluminar',
+    studio() {
+      model.studio([barn, felt], 0.22);
+      lamp.material.color.multiplyScalar(0.4);
+      gold.color.multiplyScalar(0.5);
+      gold.userData.base = gold.userData.base0 = gold.emissiveIntensity = 0.5;
+    },
+    // Con los días abiertos: en Nochebuena ya está el Niño
+    sync: (opened) => (child.visible = opened.has(24)),
+    update(t) {
+      // el farol titila apenas, como una llama
+      const flame = 0.95 + 0.05 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 0.03 * Math.sin(t * 2.1);
+      litUp(barn, flame * (1 + 0.7 * fx.glow), 5.5);
+      litUp(felt, flame * (1 + 0.9 * fx.glow), 4);
+      litUp(gold, 1 + 0.12 * Math.sin(t * 1.9) + 2.6 * fx.glow, 5);
+      bulbs.update(t);
+      star.rotation.y = Math.sin(t * 0.6) * 0.22 + fx.spin;
+      beam.visible = fx.ray > 0.004;
+      beam.material.uniforms.uRay.value = fx.ray * (1.05 + 0.08 * Math.sin(t * 7));
+      lamp.material.opacity = 0.55 * flame * (1 + 0.5 * fx.glow);
+      beam.scale.set(0.35 + 0.65 * fx.drop, drop.length() * Math.max(0.01, fx.drop), 0.35 + 0.65 * fx.drop);
+      people.forEach((p, i) => p.node.quaternion.setFromAxisAngle(p.axis, TILT[i] * fx.bow[i] + Math.sin(t * 0.9 + i * 1.9) * 0.012));
+      sheep.forEach((s, i) => {
+        s.node.position.y = s.y + Math.abs(fx.hop[i]) * 0.07;
+        s.node.quaternion.setFromAxisAngle(up, Math.sin(t * 0.5 + i * 2.2) * 0.08);
+      });
+    },
+    tap(ctx) {
+      gsap.killTweensOf([fx, fx.bow, fx.hop]);
+      Object.assign(fx, { ray: 0, drop: 0, spin: 0 });
+      fx.hop.fill(0);
+      const tl = gsap.timeline();
+      tl.to(fx, { glow: 1, duration: 0.5, ease: 'power2.out' }, 0)
+        .fromTo(fx, { spin: 0 }, { spin: Math.PI * 4, duration: 2.2, ease: 'power2.out', immediateRender: false }, 0)
+        .set(fx, { spin: 0 }, 2.25)
+        .to(fx, { ray: 1, duration: 0.3 }, 0.35)
+        .to(fx, { drop: 1, duration: 0.9, ease: 'power2.inOut' }, 0.35)
+        .to(fx, { ray: 0, duration: 1.4, ease: 'sine.inOut' }, 3.4)
+        .to(fx, { glow: 0, duration: 1.8, ease: 'sine.inOut' }, 3.4);
+      people.forEach((_, i) => {
+        tl.to(fx.bow, { [i]: 1, duration: 0.7, ease: 'sine.inOut' }, 1.1 + i * 0.16).to(fx.bow, { [i]: 0, duration: 0.9, ease: 'sine.inOut' }, 2.9 + i * 0.12);
+      });
+      sheep.forEach((_, i) => {
+        for (const k of [0, 1]) tl.to(fx.hop, { [i]: 1, duration: 0.16, ease: 'power2.out' }, 1.5 + i * 0.18 + k * 0.36).to(fx.hop, { [i]: 0, duration: 0.2, ease: 'power2.in' }, 1.66 + i * 0.18 + k * 0.36);
+      });
+      bulbs.bulbs.chase(1.6);
+      ctx?.sparkle?.(ctx.at(0.8, 0.1), '#ffd76a', 18, 0.6);
+      gsap.delayedCall(1.2, () => ctx?.sparkle?.(ctx.at(0.17, 0.2), '#ffe9b0', 12, 0.3));
     },
   };
 }
@@ -2027,6 +2169,7 @@ const PIECE_MODELS = {
   knitKirby: ['kirby-tejido'],
   groguPlush: ['grogu-peluche'],
   switchLite: ['switch-lite'],
+  nativity: ['pesebre'],
   dog: ['yoshi'],
 };
 export const modelsOf = (def) => {

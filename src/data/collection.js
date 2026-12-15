@@ -11,7 +11,7 @@
 //   mintTree (arbolito de menta), giftPile (regalos), smileCactus (matera con carita), initialsCactus
 //   (matera E ♥ V), coupleWatches (relojes), knitKirby (Kirby) y groguPlush (Grogu).
 //   Las modeladas en Blender (tools/blender) son: house con balcón, palm, candles, clockTower, Mishy (cat con `model`), Yoshi (dog),
-//   la Switch Lite rosada (switchLite) y las manillas yin‑yang (bracelets del día 10).
+//   la Switch Lite rosada (switchLite), el pesebre (nativity) y las manillas yin‑yang (bracelets del día 10).
 //   Para cambiarlas de día, basta mover su línea a otro `day`.
 // - Las piezas de formas simples que salieron para darles campo (lamp, bench, lighthouse, ferrisWheel,
 //   carousel) siguen en pieces.js: se pueden volver a usar poniendo su `type` en cualquier día.
@@ -30,8 +30,8 @@ export const COLLECTION = [
   { day: 12, type: 'loveBottle', name: 'Amor en una botella', message: 'Cruzó el mar hasta llegar a tu orilla 🌊' },
   { day: 13, type: 'coupleWatches', name: 'Relojes de pareja', message: 'Contando nuestro tiempo juntos ⌚' },
   { day: 14, type: 'initialsCactus', name: 'Cactus E ♥ V', message: 'Hasta las estrellas dicen E ♥ V ✨' },
-  { day: 15, type: 'knitKirby', name: 'Kirby tejido', message: 'Nuestra aventura pixel 🎮' },
-  { day: 16, type: 'nativity', name: 'Pesebre', message: 'Empieza la Novena 🌟' },
+  { day: 15, type: 'knitKirby', name: 'Kirby tejido', message: 'Se tragó la Navidad y prendió Cartagena ⭐' },
+  { day: 16, type: 'nativity', name: 'Pesebre', message: 'Empieza la Novena: el Niño llega el 24 🌟' },
   { day: 17, type: 'flowerBear', name: 'Oso flor', message: 'Me quiere… ¡mucho! 🌼' },
   { day: 18, type: 'candyCottage', name: 'Casita de dulce', message: 'Glaseado, gomitas y las ventanas encendidas 🍬' },
   { day: 19, type: 'mintTree', name: 'Arbolito de menta', message: 'Tres palabras colgadas de sus ramas 🌿' },

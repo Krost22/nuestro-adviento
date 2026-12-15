@@ -50,6 +50,7 @@ const MODELS = [
   { out: 'radio', color: 2048, detail: 2048, luz: 1024 },
   { out: 'medias', color: 2048, detail: 1024 },
   { out: 'switch-lite', color: 2048, detail: 1024 },
+  { out: 'pesebre', color: 2048, detail: 1024, luz: 1024 },
 ];
 
 const project = process.argv[2];

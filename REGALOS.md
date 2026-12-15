@@ -52,7 +52,7 @@ Tamaño: S = sencillo · M = medio · L = grande. Así quedaron los juegos despu
 | 12 | Tráela a la orilla | ✨ Experiencia | inclinar | Amor en una botella | M | 🛠️ |
 | 13 | Dentro del reloj | 🎮 Juego | tocar | Relojes de pareja | L | 🛠️ |
 | 14 | Constelación E ♥ V | ✨ Experiencia | trazar | Cactus E ♥ V | S | 🛠️ |
-| 15 | Nuestra aventura pixel | 🎮 Juego | tocar | Kirby tejido | L | 🛠️ |
+| 15 | Kirby se traga la Navidad | 🎮 Juego | mantener | Kirby tejido | L | 🛠️ |
 | 16 | Arma el pesebre | 🕯️ Tradición | arrastrar | Pesebre | M | 🛠️ |
 | 17 | Me quiere… ¡mucho! | 🎁 Sorpresa | jalar | Oso flor | S | 🛠️ |
 | 18 | Decora la casita | 🎨 Crear | dibujar | Casita de dulce | M | 🛠️ |
@@ -257,14 +257,13 @@ Lo de abajo es la versión anterior (el relojero de los engranajes):
 - **En celular:** mucha tolerancia al unir (unos 40 px). Un toque deshace la última línea.
 - **Pista:** «Mañana mira al cielo ✨»
 
-### 15 · Nuestra aventura pixel
-**🎮 Juego · tocar · L** · Pieza: Kirby tejido (tu guiño gamer)
+### 15 · Kirby se traga la Navidad
+**🎮 Juego · mantener · L** · Pieza: Kirby tejido (es el protagonista, en 3D)
 
-- **Cómo es:** un jueguito original en pixel art donde ella es la protagonista y corre por Cartagena (murallas, Torre del Reloj, playa). Tocar es saltar y mantener es saltar más alto. Recoge corazones y esquiva charcos y palomas. Son tres niveles de un minuto.
-- **Al final:** te encuentra a ti, suenan campanas y aparece un mensaje.
-- **Preparar:** cómo se ven ustedes (pelo, ropa) para los personajes, 3 lugares para los niveles y el mensaje.
-- **En celular:** un solo botón, que es toda la pantalla: ideal con el pulgar. La pantalla no se apaga mientras juega y el juego se pausa si ella cambia de app. Todo lo hacemos nosotros: sin personajes ni música de otros videojuegos.
-- **Pista:** «Mañana eres la heroína de un videojuego 🕹️»
+- **Cómo es:** Cartagena de noche y apagada: la Torre del Reloj, la palmera y la casa del balcón de la colección. Ella mantiene el dedo en el cielo y Kirby aspira hacia donde apunta: estrellas, bolas y bastones, corazones y regalitos. Con la panza llena suelta el dedo, y Kirby escupe una estrella que prende la siguiente luz.
+- **Al final:** baja un regalo gigante; Kirby se lo traga inflándose hasta no poder más, lo escupe al cielo y estalla en fuegos con «¡Feliz Navidad, mi amor!». Tocar a Kirby lo hace saltar.
+- **Sin frustración:** nada se pierde, lo que flota vuelve a pasar, y si se queda quieta un par de cosas bajan solas a la boca.
+- **Pista:** «Mañana alguien tiene mucha hambre de Navidad ⭐» (antes del 15 cambio, decía «Mañana eres la heroína de un videojuego 🕹️»)
 
 ### 16 · Empieza la Novena: arma el pesebre
 **🕯️ Tradición · arrastrar · M** · Pieza: pesebre

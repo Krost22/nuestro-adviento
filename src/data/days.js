@@ -18,7 +18,7 @@ const TEXTS = {
   12: { teaser: 'Trae la botella hasta la orilla y destápala.', hint: 'Algo viene flotando por el mar 🌊' },
   13: { teaser: 'Un reloj que gira y, adentro, nosotros dos corriendo de la mano.', hint: 'Mañana nos metemos dentro de un reloj ⌚' },
   14: { teaser: 'Une las estrellas del cielo de Cartagena.', hint: 'Mañana mira al cielo ✨' },
-  15: { teaser: 'Un jueguito retro donde tú eres la protagonista.', hint: 'Mañana eres la heroína de un videojuego 🕹️' },
+  15: { teaser: 'Kirby tiene hambre… de Navidad.', hint: 'Mañana alguien tiene mucha hambre de Navidad ⭐' },
   16: { teaser: 'Arma el pesebre y empieza la Novena.', hint: 'Mañana empieza la Novena 🌟' },
   17: { teaser: '¿Me quiere o no me quiere? Deshoja la flor.', hint: 'Mañana una flor tiene algo que decirte 🌸' },
   18: { teaser: 'Decora tu propia casita de dulce.', hint: 'Mañana toca decorar con buen pulso 🍬' },

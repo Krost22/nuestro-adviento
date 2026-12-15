@@ -106,10 +106,8 @@ La carrera ya no necesita momentos ni fechas (7 dic). Estos textos son míos; c�
 - **14b** · La fecha especial que aparece en el cielo: "14 · 02 · 2025"
 - **14c** · Su mensaje: "Ese día empezó todo."
 
-## Día 15 · Nuestra aventura pixel
-- **15a** · Tu récord: 30
-- **15b** · Premio si te gana: "una cena con postre que elijas tú 🍰"
-- **15c** · Nombres de los 3 niveles: "LAS MURALLAS", "LA TORRE DEL RELOJ", "LA PLAYA"
+## Día 15 · Kirby se traga la Navidad
+- **15a** · Lo que dice el cielo cuando estalla el regalo gigante: "¡Feliz Navidad, mi amor!"
 
 ## Día 16 · Arma el pesebre
 Una frase por figura, cuando ella la pone en su sitio.
