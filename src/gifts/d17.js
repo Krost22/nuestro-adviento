@@ -72,7 +72,63 @@ function sinPetalos(src) {
     if (n) d[p * 4 + 3] *= n > 1 ? 0.25 : 0.6;
   }
   g.putImageData(im, 0, 0);
+  tallo(g, d, W, cv.height);
   return cv.toDataURL('image/png');
+}
+
+// Sin los pétalos queda un hueco entre la carita y el tallo: se alarga el tallo
+// hacia arriba, por detrás de la carita, copiando un tramo del mismo tallo tejido
+function tallo(g, d, W, H) {
+  const verde = (x, y) => {
+    const i = (y * W + x) * 4;
+    return d[i + 3] > 200 && d[i + 1] > d[i] + 20 && d[i + 1] > d[i + 2];
+  };
+  const fila = (y) => {
+    let a = -1;
+    let b = -1;
+    for (let x = 0; x < W; x++) if (verde(x, y)) { if (a < 0) a = x; b = x; }
+    return [a, b];
+  };
+  let y0 = Math.round(H * HEAD.y);
+  while (y0 < H * 0.5) {
+    const [a, b] = fila(y0);
+    if (a >= 0 && b - a > W * 0.05) break;
+    y0++;
+  }
+  if (y0 >= H * 0.5) return;
+  y0 += 4; // ya con el ancho completo
+  const [a, b] = fila(y0);
+  // un solo tramo largo, hasta el centro de la carita, que no llegue a las hojas
+  let L = Math.round(y0 - H * HEAD.y + 6);
+  for (let k = 0; k < L; k++) {
+    const [p, q] = fila(y0 + k);
+    if (p < 0 || q - p > (b - a) * 1.6) { L = k; break; }
+  }
+  if (L < 8) return;
+  const x = a - 1;
+  const w = b - a + 3;
+  // la puntita angosta del tallo original se borra para que no quede un escalón
+  const im = g.getImageData(0, 0, W, y0);
+  for (let y = Math.round(H * HEAD.y); y < y0; y++) {
+    for (let xx = Math.max(0, a - 8); xx < Math.min(W, b + 8); xx++) {
+      const i = (y * W + xx) * 4;
+      const e = im.data;
+      if (e[i + 1] > e[i] + 20 && e[i + 1] > e[i + 2]) e[i + 3] = 0;
+    }
+  }
+  g.putImageData(im, 0, 0);
+  const pieza = document.createElement('canvas');
+  pieza.width = w;
+  pieza.height = L;
+  // el tramo va volteado de arriba abajo: así su borde calza justo con el tallo en la unión
+  const pg = pieza.getContext('2d');
+  pg.translate(0, L);
+  pg.scale(1, -1);
+  pg.drawImage(g.canvas, x, y0, w, L, 0, 0, w, L);
+  g.save();
+  g.globalCompositeOperation = 'destination-over';
+  g.drawImage(pieza, x, y0 - L);
+  g.restore();
 }
 
 const dorado = (svg) => svg.replace(/d17y/g, 'd17g').replace('#cdb458', '#c9941c').replace(/#d2ba5c/g, '#d8a531');
@@ -80,6 +136,7 @@ const PETALO = `<svg viewBox="0 0 100 130" preserveAspectRatio="none">
   <defs>
     <radialGradient id="d17y" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#fff6c0"/><stop offset=".6" stop-color="#f6e493"/><stop offset="1" stop-color="#e2ca6c"/></radialGradient>
   </defs>
+  <path d="M50 130 C20 118 2 86 6 52 C8 30 22 8 38 6 C44 5 47 9 50 13 C53 9 56 5 62 6 C78 8 92 30 94 52 C98 86 80 118 50 130 Z" transform="translate(0 3.5)" fill="#78501e" opacity=".16"/>
   <path d="M50 130 C20 118 2 86 6 52 C8 30 22 8 38 6 C44 5 47 9 50 13 C53 9 56 5 62 6 C78 8 92 30 94 52 C98 86 80 118 50 130 Z" fill="url(#d17y)" stroke="#cdb458" stroke-width="2.5"/>
   <g fill="none" stroke="#d2ba5c" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="5 5" opacity=".7">
     <path d="M14 46 Q50 22 86 46"/><path d="M11 66 Q50 44 89 66"/><path d="M15 86 Q50 66 85 86"/><path d="M27 104 Q50 90 73 104"/>
@@ -102,10 +159,10 @@ export default async function (k) {
       radial-gradient(120% 70% at 50% 30%, #ffe9f0 0%, #f9c8d8 60%, #eea4be 100%), #f9c8d8; }
     .d17-load { position:absolute; inset:0; display:grid; place-items:center; font:700 17px var(--sans); color:#8a2452; }
     .d17-arm { position:absolute; width:0; height:0; z-index:2; }
-    .d17-pt { position:absolute; left:0; top:0; touch-action:none; cursor:grab; filter:drop-shadow(0 3px 4px rgba(120,80,20,.25)); }
+    .d17-pt { position:absolute; left:0; top:0; touch-action:none; cursor:grab; will-change:transform; backface-visibility:hidden; }
     .d17-pt svg { display:block; width:100%; height:100%; pointer-events:none; }
     .d17-fall { pointer-events:none; z-index:6; }
-    .d17-bear { position:absolute; z-index:3; pointer-events:none; transform-origin:50% 14%; }
+    .d17-bear { position:absolute; z-index:3; pointer-events:none; transform-origin:50% 14%; will-change:transform; backface-visibility:hidden; }
     .d17-bear img { display:block; width:100%; height:100%; }
     .d17-cheek { position:absolute; width:17%; aspect-ratio:1; margin:-8.5% 0 0 -8.5%; border-radius:50%; opacity:0; transition:opacity .7s;
       background:radial-gradient(circle, rgba(255,120,150,.85), rgba(255,120,150,0) 68%); }
@@ -113,7 +170,7 @@ export default async function (k) {
     .d17-line { position:absolute; left:12px; right:12px; z-index:7; text-align:center; font-family:var(--hand); font-size:40px; line-height:1.05;
       color:#8a2452; pointer-events:none; text-shadow:0 2px 0 rgba(255,255,255,.6); }
     .d17-line.big { font-size:66px; color:#c2185b; }
-    .d17-pt.oro { filter:drop-shadow(0 0 10px rgba(255,200,60,.8)) drop-shadow(0 3px 4px rgba(120,80,20,.25)); }
+    .d17-pt.oro { filter:drop-shadow(0 0 10px rgba(255,200,60,.8)); }
     .d17-nariz { position:absolute; z-index:4; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%; touch-action:none; }
     .d17-medal { position:absolute; z-index:9; left:50%; top:50%; width:min(64vw,260px); height:min(64vw,260px); margin:calc(min(64vw,260px) / -2) 0 0 calc(min(64vw,260px) / -2);
       border-radius:50%; overflow:hidden; touch-action:none; opacity:0;
