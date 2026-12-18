@@ -435,7 +435,7 @@ Los 24 juegos funcionan con textos y fotos de prueba. Cada archivo tiene su cont
 | 16 | `src/gifts/d16.js` | `FRASES`: una por figura del pesebre |
 | 17 | `src/gifts/d17.js` | `FRASES`: 12 pétalos; el último es la trampa ("¡ME QUIERE!") |
 | 18 | `src/gifts/d18.js` | `MENSAJE`, `TITULO`, `MENSAJE_FIN` y `PIE` |
-| 19 | `src/gifts/d19.js` | `PALABRAS`: 3 palabras de 5 letras y qué significa cada una |
+| 19 | `src/gifts/d19.js` | `PALABRAS`: 3 palabras (de 5 a 7 letras) y qué significa cada una |
 | 20 | `src/gifts/d20.js` | `TITULO` y `PIE` del marco |
 | 21 | `src/gifts/d21.js` | `CARTA`: lo que dice tu voz (unas 75 palabras) y tu voz grabada 🎙️ |
 | 22 | `src/gifts/d22.js` | `MENSAJE` final |

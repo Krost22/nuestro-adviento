@@ -1,5 +1,5 @@
 // Día 19 · Palabra de menta — tocar; pieza: arbolito de menta (arbolito-menta.glb)
-// Tres palabras de 5 letras con 6 intentos cada una, con un teclado propio de caramelo. Cuatro actos (PLAN-AAA.md, día 19):
+// Tres palabras con 6 intentos cada una (el tablero se arma con las letras que tenga cada palabra), con un teclado propio de caramelo. Cuatro actos (PLAN-AAA.md, día 19):
 //   1) Las teclas de caramelo se hunden con crujido de envoltura y las fichas giran al revisarse.
 //   2) Colores de dulce; cada ficha suena más alto cuanto más cerca está.
 //   3) La tercera palabra es la más de ustedes: las fichas se voltean una por una, todo queda en menta y aparece un recuerdo.
@@ -10,8 +10,8 @@
 
 // PROVISIONAL (19a–19c en TEXTOS-PENDIENTES.md): palabras y lo que significan.
 const PALABRAS = [
-  { palabra: 'MOCHI', significa: 'así te digo cuando estás cachetona' },
-  { palabra: 'PLAYA', significa: 'nuestro lugar favorito' },
+  { palabra: 'MOCHI', significa: 'pasta de dientes', soloPista: true }, // (soloPista: no dice con qué letra empieza)
+  { palabra: 'AVIARIO', significa: 'donde te propuse matrimonio' },
   { palabra: 'BESOS', significa: 'lo que nunca sobra' },
 ];
 // PROVISIONAL (19d): el recuerdo de la tercera palabra (una foto real y una frase suya).
@@ -33,7 +33,6 @@ export default async function (k) {
   const { w, h } = k.size();
   const KW = Math.floor(Math.min(34, (w - 60) / 10));
   const WIDE = Math.round(KW * 1.5);
-  const TILE = Math.max(34, Math.min((w - 56) / 5, 52, (h - 398) / 6));
 
   k.css(`
     .d19 { background: repeating-linear-gradient(90deg, rgba(255,255,255,0.5) 0 18px, rgba(255,255,255,0) 18px 40px), linear-gradient(180deg, #d7f8ea 0%, #b3ecd6 100%); color: #1f4d44; transition: background 1.2s; }
@@ -93,7 +92,7 @@ export default async function (k) {
     <header class="d19-head">
       <div>
         <p class="d19-title">Palabra 1 de 3</p>
-        <p class="d19-sub">6 intentos · 5 letras</p>
+        <p class="d19-sub">6 intentos · ${PALABRAS[0].palabra.length} letras</p>
       </div>
       <div class="d19-tree">
         <i class="d19-tri" style="top:2px;--hw:18px;--hh:34px;border-bottom-color:#1f9e77"></i>
@@ -125,22 +124,31 @@ export default async function (k) {
     return l;
   });
 
-  // Tablero: 6 filas de 5 casillas
-  board.style.gridTemplateRows = `repeat(6, ${TILE}px)`;
+  // Tablero: 6 filas con tantas casillas como letras tenga la palabra (las casillas se achican para que quepan)
   const rows = [];
-  for (let r = 0; r < 6; r++) {
-    const rowEl = k.el('div', 'd19-row', board);
-    rowEl.style.gridTemplateColumns = `repeat(5, ${TILE}px)`;
-    const tiles = [];
-    for (let c = 0; c < 5; c++) {
-      const t = k.el('div', 'd19-tile', rowEl);
-      t.style.width = `${TILE}px`;
-      t.style.height = `${TILE}px`;
-      t.style.fontSize = `${Math.round(TILE * 0.44)}px`;
-      tiles.push(t);
+  let largo = 0;
+  const armaTablero = (n) => {
+    if (n === largo) return;
+    largo = n;
+    const lado = Math.floor(Math.max(32, Math.min((w - 26 - 6 * (n - 1)) / n, 52, (h - 398) / 6)));
+    board.innerHTML = '';
+    board.style.gridTemplateRows = `repeat(6, ${lado}px)`;
+    rows.length = 0;
+    for (let r = 0; r < 6; r++) {
+      const rowEl = k.el('div', 'd19-row', board);
+      rowEl.style.gridTemplateColumns = `repeat(${n}, ${lado}px)`;
+      const tiles = [];
+      for (let c = 0; c < n; c++) {
+        const t = k.el('div', 'd19-tile', rowEl);
+        t.style.width = `${lado}px`;
+        t.style.height = `${lado}px`;
+        t.style.fontSize = `${Math.round(lado * 0.44)}px`;
+        tiles.push(t);
+      }
+      rows.push({ el: rowEl, tiles });
     }
-    rows.push({ el: rowEl, tiles });
-  }
+  };
+  armaTablero(PALABRAS[0].palabra.length);
 
   // ---------- Entrada: teclado de caramelo y teclado del computador ----------
   let keyResolve = null;
@@ -193,13 +201,13 @@ export default async function (k) {
   // ---------- Reglas ----------
   // Colorea las letras: primero las exactas, luego las que están en otra parte según cuántas quedan.
   const puntua = (txt, palabra) => {
-    const m = Array(5).fill('ab');
+    const m = Array(palabra.length).fill('ab');
     const quedan = {};
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < palabra.length; i++) {
       if (txt[i] === palabra[i]) m[i] = 'ex';
       else quedan[palabra[i]] = (quedan[palabra[i]] || 0) + 1;
     }
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < palabra.length; i++) {
       if (m[i] !== 'ex' && quedan[txt[i]] > 0) {
         m[i] = 'pr';
         quedan[txt[i]]--;
@@ -280,6 +288,12 @@ export default async function (k) {
 
   // Pista bonita: marca en el teclado las primeras letras (en su color de acierto) y dice lo que significa
   const pista = (palabra, significa, n) => {
+    if (PALABRAS.find((p) => p.palabra === palabra)?.soloPista) {
+      k.say(`Pista: “${significa}”`, { keep: true });
+      k.sfx('find', { gain: 0.5 });
+      sub.textContent = `Pista: ${significa}`;
+      return;
+    }
     for (let i = 0; i < n; i++) pintaTecla(palabra[i], 'ex');
     for (let i = 0; i < n; i++) halos.push(k.juice.glow(keys[palabra[i]], { color: '#2fbf8f', size: 14 }));
     const empieza = n === 1 ? `empieza con ${palabra[0]}` : `empieza con ${palabra.slice(0, n)}`;
@@ -293,8 +307,9 @@ export default async function (k) {
   const secretoTeamo = (fila) => {
     teamo = true;
     const r = rows[fila];
-    r.tiles.forEach((t, i) => k.fromTo(t, { y: 0 }, { y: -10, duration: 0.18, yoyo: true, repeat: 1, delay: i * 0.06 }));
-    r.tiles.forEach((t) => (t.className = 'd19-tile pr'));
+    const suyas = r.tiles.slice(0, 5); // (en una palabra más larga sobran casillas)
+    suyas.forEach((t, i) => k.fromTo(t, { y: 0 }, { y: -10, duration: 0.18, yoyo: true, repeat: 1, delay: i * 0.06 }));
+    suyas.forEach((t) => (t.className = 'd19-tile pr'));
     lights.forEach((l, i) => k.fromTo(l, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.3, duration: 0.3, delay: i * 0.05, yoyo: true, repeat: 3 }));
     const c = k.center(tree);
     k.fx.emit('corazon', c.x, c.y, { n: 14, size: 18, spread: 50, up: 70, colors: ['#ff5d8f', '#ff8fb4', '#2fbf8f'] });
@@ -305,28 +320,29 @@ export default async function (k) {
 
   // Una palabra: devuelve 'gano' si la acertó o 'sola' si se reveló sola al sexto intento
   const jugar = async (palabra, significa) => {
+    const n = palabra.length;
     let cur = '';
     let fila = 0;
     for (;;) {
       const ev = await nextKey();
-      if (ev.t === 'l' && cur.length < 5) {
+      if (ev.t === 'l' && cur.length < n) {
         cur += ev.c;
         pintaFila(fila, cur);
       } else if (ev.t === 'd') {
         cur = cur.slice(0, -1);
         pintaFila(fila, cur);
       } else if (ev.t === 'e') {
-        if (cur.length < 5) {
-          tiembla(fila);
-          k.say('Te faltan letras: escribe 5');
-          continue;
-        }
         if (cur === 'TEAMO' && palabra !== 'TEAMO' && !teamo) {
           secretoTeamo(fila);
           await k.wait(1600);
           cur = '';
           pintaFila(fila, '');
           continue; // el secreto no gasta intento
+        }
+        if (cur.length < n) {
+          tiembla(fila);
+          k.say(`Te faltan letras: escribe ${n}`);
+          continue;
         }
         const marcas = puntua(cur, palabra);
         await revela(fila, cur, marcas);
@@ -343,7 +359,7 @@ export default async function (k) {
         if (fila === 6) {
           // se revela sola: la última fila se voltea con la palabra completa
           await k.wait(400);
-          await revela(5, palabra, Array(5).fill('ex'), { paso: 0.2 });
+          await revela(5, palabra, Array(n).fill('ex'), { paso: 0.2 });
           await saltar(5);
           return 'sola';
         }
@@ -430,7 +446,7 @@ export default async function (k) {
   };
 
   // ---------- Entrada de la pantalla ----------
-  k.say('Escribe la palabra secreta: 5 letras');
+  k.say(`Escribe la palabra secreta: ${PALABRAS[0].palabra.length} letras`);
   k.fromTo(board, { opacity: 0 }, { opacity: 1, duration: 0.5 });
   k.fromTo(bottom, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.2 });
   let lesson = k.teach({ verbo: '¡Escribe!', mano: () => ({ ...k.center(keys.A), dx: 0, dy: 0 }), tiempos: [6, 14, 26] });
@@ -441,7 +457,8 @@ export default async function (k) {
     if (wi > 0) await acts.go(wi, { titulo: wi === 2 ? 'La palabra más nuestra' : 'Otra palabra' });
     music.level(wi + 1);
     ttl.textContent = `Palabra ${wi + 1} de 3`;
-    sub.textContent = '6 intentos · 5 letras';
+    sub.textContent = `6 intentos · ${palabra.length} letras`;
+    armaTablero(palabra.length);
     rows.forEach(({ el, tiles }) => {
       k.set(el, { x: 0 });
       tiles.forEach((t) => {
@@ -452,7 +469,7 @@ export default async function (k) {
     });
     resetTeclas();
     kb.style.visibility = 'visible';
-    if (wi > 0) k.say(wi === 2 ? 'La última es la más nuestra… 💚' : 'Otra palabra secreta: 5 letras');
+    if (wi > 0) k.say(wi === 2 ? 'La última es la más nuestra… 💚' : `Otra palabra secreta: ${palabra.length} letras`);
     const pending = jugar(palabra, significa);
     if (lesson) {
       // la manito se va en cuanto ella escribe la primera letra
@@ -508,10 +525,11 @@ export default async function (k) {
     fondo: ['#d7f8ea', '#4fd3a3'],
     tinta: '#1f4d44',
     dibujo: (g, S) => {
-      const t = S * 0.12;
+      // del tamaño justo para que quepa la palabra más larga
+      const t = Math.min(S * 0.12, (S * 0.82) / Math.max(...PALABRAS.map((p) => p.palabra.length)) - 6);
       PALABRAS.forEach(({ palabra }, r) => {
-        for (let i = 0; i < 5; i++) {
-          const x = S * 0.12 + i * (t + 6);
+        for (let i = 0; i < palabra.length; i++) {
+          const x = S * 0.1 + i * (t + 6);
           const y = S * 0.1 + r * (t + 8);
           g.fillStyle = r === 2 ? '#2fbf8f' : '#ffffff';
           k.roundRect(g, x, y, t, t, 8);
@@ -530,6 +548,6 @@ export default async function (k) {
     emoji: '🎄',
     title: 'Arbolito completo',
     message: 'Las tres palabras ya cuelgan del arbolito de menta.',
-    note: 'Cuatro actos: teclas de caramelo que crujen y fichas que giran sonando más alto cuanto más cerca está la letra; pistas bonitas al tercer y quinto intento y la palabra que se revela sola al sexto; la tercera palabra voltea todas las fichas a menta y trae un recuerdo; el arbolito se enciende y gira en 3D. Secreto: escribir TEAMO. Faltan las palabras reales (19a–19c), el recuerdo de la tercera palabra con una foto real (19d) y la respuesta del secreto (19e).',
+    note: 'Cuatro actos: teclas de caramelo que crujen y fichas que giran sonando más alto cuanto más cerca está la letra; pistas bonitas al tercer y quinto intento y la palabra que se revela sola al sexto; la tercera palabra voltea todas las fichas a menta y trae un recuerdo; el arbolito se enciende y gira en 3D. Secreto: escribir TEAMO. Faltan el recuerdo de la tercera palabra con una foto real (19d) y la respuesta del secreto (19e).',
   });
 }

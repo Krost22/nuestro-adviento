@@ -129,10 +129,10 @@ Doce frases, una por pétalo, en orden. La última es la trampa y sale grande.
 - **18d** · Pie de la postal: "Nuestro Adviento · 18 dic"
 
 ## Día 19 · Palabra de menta
-Tres palabras de 5 letras que ella adivina, y lo que significa cada una para ustedes.
-- **19a** · MOCHI · "así te digo cuando estás cachetona"
-- **19b** · PLAYA · "nuestro lugar favorito"
-- **19c** · BESOS · "lo que nunca sobra"
+Tres palabras que ella adivina (de 5 a 7 letras: el tablero se acomoda), y lo que significa cada una para ustedes.
+- **19a** · MOCHI · "pasta de dientes" (lista; es la única pista, sin decir con qué letra empieza)
+- **19b** · AVIARIO · "donde te propuse matrimonio" (lista)
+- **19c** · BESOS · "lo que nunca sobra" (lista)
 - **19d** · El recuerdo que aparece al acertar la tercera palabra: una foto real y una frase. Ahora: foto de ejemplo y "Esta es la palabra más nuestra."
 - **19e** · Lo que responde el arbolito si ella escribe TEAMO. Ahora: "Yo también te amo 💚"
 
