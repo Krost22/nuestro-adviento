@@ -3,7 +3,8 @@
 //   1) El peluche de la colección (la foto del modelo 3D) tiembla de frío entre copos de nieve y viento.
 //   2) Mientras ella lo abraza, el calor se expande desde su dedo (de azul a dorado), los copos se derriten,
 //      la carta se lee con subtítulos que se encienden palabra por palabra y la música crece con el calor.
-//   3) A mitad de la carta se queda dormido, y ella lo arropa deslizando dos dedos hacia arriba con una cobija.
+//   3) A mitad de la carta se queda dormido (cierra los ojitos) en su canastica tejida, y ella lo arropa
+//      deslizando dos dedos hacia arriba con una cobija tejida.
 //   4) Duerme abrazado, la última frase suena con el latido en la vibración, y la carta queda para releer.
 // Sin frustración: "Prefiero tocar una vez" hace que siga solo, siempre hay subtítulos, y la cobija
 // también sube con un dedo si le cuesta.
@@ -57,7 +58,174 @@ const PLUSH_SVG = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
   </g>
 </svg>`;
 
+// La cobija tejida: una cúpula sobre el cuerpo que se abre hacia abajo, con pliegues, el dobladillo
+// doblado de color crema con su costura y un corazoncito de fieltro
+function cobija(k, W, H) {
+  const cv = document.createElement('canvas');
+  const D = 2;
+  cv.width = W * D;
+  cv.height = H * D;
+  const g = cv.getContext('2d');
+  g.scale(D, D);
+  const forma = new Path2D();
+  forma.moveTo(W * 0.05, H);
+  forma.bezierCurveTo(W * 0.07, H * 0.55, W * 0.12, H * 0.2, W * 0.3, H * 0.1);
+  forma.quadraticCurveTo(W * 0.5, H * 0.01, W * 0.7, H * 0.1);
+  forma.bezierCurveTo(W * 0.88, H * 0.2, W * 0.93, H * 0.55, W * 0.95, H);
+  forma.closePath();
+  k.craft.fill(g, forma, 'tejido', '#ff9ec0');
+  g.save();
+  g.clip(forma);
+  // volumen: los lados y lo de abajo más oscuritos
+  const lados = g.createLinearGradient(0, 0, W, 0);
+  lados.addColorStop(0, 'rgba(150, 30, 80, 0.32)');
+  lados.addColorStop(0.3, 'rgba(150, 30, 80, 0)');
+  lados.addColorStop(0.7, 'rgba(150, 30, 80, 0)');
+  lados.addColorStop(1, 'rgba(150, 30, 80, 0.32)');
+  g.fillStyle = lados;
+  g.fillRect(0, 0, W, H);
+  const abajo = g.createLinearGradient(0, H * 0.5, 0, H);
+  abajo.addColorStop(0, 'rgba(150, 30, 80, 0)');
+  abajo.addColorStop(1, 'rgba(150, 30, 80, 0.25)');
+  g.fillStyle = abajo;
+  g.fillRect(0, 0, W, H);
+  // pliegues
+  g.lineCap = 'round';
+  for (const [x0, x1, x2] of [
+    [0.36, 0.3, 0.24],
+    [0.64, 0.7, 0.77],
+    [0.47, 0.45, 0.42],
+  ]) {
+    g.strokeStyle = 'rgba(150, 30, 80, 0.22)';
+    g.lineWidth = W * 0.022;
+    g.beginPath();
+    g.moveTo(W * x0, H * 0.34);
+    g.quadraticCurveTo(W * x1, H * 0.65, W * x2, H);
+    g.stroke();
+    g.strokeStyle = 'rgba(255, 220, 235, 0.25)';
+    g.lineWidth = W * 0.01;
+    g.beginPath();
+    g.moveTo(W * x0 + W * 0.018, H * 0.36);
+    g.quadraticCurveTo(W * x1 + W * 0.018, H * 0.7, W * x2 + W * 0.018, H);
+    g.stroke();
+  }
+  // el dobladillo crema, con su sombrita y su costura
+  const borde = (dy) => {
+    const p = new Path2D();
+    p.moveTo(0, H * 0.46 + dy);
+    p.bezierCurveTo(W * 0.25, H * 0.15 + dy, W * 0.75, H * 0.15 + dy, W, H * 0.46 + dy);
+    return p;
+  };
+  g.strokeStyle = 'rgba(140, 30, 80, 0.35)';
+  g.lineWidth = W * 0.035;
+  g.stroke(borde(W * 0.012));
+  const doblez = new Path2D();
+  doblez.moveTo(0, 0);
+  doblez.lineTo(W, 0);
+  doblez.lineTo(W, H * 0.46);
+  doblez.bezierCurveTo(W * 0.75, H * 0.15, W * 0.25, H * 0.15, 0, H * 0.46);
+  doblez.closePath();
+  k.craft.fill(g, doblez, 'tejido', '#fff1e4');
+  g.save();
+  g.clip(doblez);
+  const luz = g.createLinearGradient(0, 0, 0, H * 0.4);
+  luz.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+  luz.addColorStop(1, 'rgba(200, 160, 150, 0.2)');
+  g.fillStyle = luz;
+  g.fillRect(0, 0, W, H);
+  g.restore();
+  g.setLineDash([W * 0.018, W * 0.014]);
+  g.strokeStyle = 'rgba(255, 120, 165, 0.9)';
+  g.lineWidth = W * 0.008;
+  g.stroke(borde(-W * 0.028));
+  g.setLineDash([]);
+  g.restore();
+  // el corazoncito de fieltro cosido
+  const cx = W * 0.64;
+  const cy = H * 0.5;
+  const r = W * 0.07;
+  const cor = new Path2D();
+  cor.moveTo(cx, cy + r * 0.95);
+  cor.bezierCurveTo(cx - r * 1.4, cy + r * 0.1, cx - r * 1.1, cy - r * 1.05, cx, cy - r * 0.35);
+  cor.bezierCurveTo(cx + r * 1.1, cy - r * 1.05, cx + r * 1.4, cy + r * 0.1, cx, cy + r * 0.95);
+  g.save();
+  g.shadowColor = 'rgba(120, 20, 60, 0.35)';
+  g.shadowOffsetY = 1.5;
+  g.shadowBlur = 2;
+  k.craft.fill(g, cor, 'fieltro', '#ff5c8d');
+  g.restore();
+  g.setLineDash([2.4, 2]);
+  g.strokeStyle = '#fff';
+  g.lineWidth = 1.2;
+  g.stroke(cor);
+  g.setLineDash([]);
+  // el contorno, para que no se vea recortada
+  g.strokeStyle = 'rgba(160, 40, 90, 0.35)';
+  g.lineWidth = 1.5;
+  g.stroke(forma);
+  return cv;
+}
+
 const mezcla = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+
+// Dónde quedan los ojos en la foto del peluche (fracciones del ancho y del alto), para cerrarlos al dormir
+const OJOS = [
+  [0.404, 0.193],
+  [0.595, 0.193],
+];
+const OJO_RX = 0.05;
+const OJO_RY = 0.056;
+
+// Los párpados cerrados, pintados encima de la foto: piel verde clarita y una rayita curva con pestañas
+function parpados(W, H) {
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d');
+  for (const [fx, fy] of OJOS) {
+    const x = fx * W;
+    const y = fy * H;
+    const rx = OJO_RX * W;
+    const ry = OJO_RY * H;
+    const piel = g.createRadialGradient(x, y - ry * 0.3, 0, x, y, ry * 1.25);
+    piel.addColorStop(0, '#e4f2ea');
+    piel.addColorStop(0.7, '#d3e9de');
+    piel.addColorStop(1, 'rgba(196, 222, 210, 0)');
+    g.fillStyle = piel;
+    g.beginPath();
+    g.ellipse(x, y, rx * 1.32, ry * 1.32, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#d6ebe0';
+    g.beginPath();
+    g.ellipse(x, y, rx * 1.08, ry * 1.08, 0, 0, Math.PI * 2);
+    g.fill();
+    // la rayita del ojo cerrado, con una sombrita suave debajo
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(70, 110, 95, 0.35)';
+    g.lineWidth = rx * 0.32;
+    g.beginPath();
+    g.moveTo(x - rx * 0.9, y + ry * 0.05);
+    g.quadraticCurveTo(x, y + ry * 0.85, x + rx * 0.9, y + ry * 0.05);
+    g.stroke();
+    g.strokeStyle = '#26332d';
+    g.lineWidth = rx * 0.17;
+    g.beginPath();
+    g.moveTo(x - rx * 0.9, y);
+    g.quadraticCurveTo(x, y + ry * 0.75, x + rx * 0.9, y);
+    g.stroke();
+    // pestañas
+    g.lineWidth = rx * 0.1;
+    for (const t of [0.25, 0.5, 0.75]) {
+      const px = x - rx * 0.9 + rx * 1.8 * t;
+      const py = y + ry * 0.75 * 2 * t * (1 - t) * 1.0;
+      g.beginPath();
+      g.moveTo(px, py);
+      g.lineTo(px + (t - 0.5) * rx * 0.5, py + ry * 0.32);
+      g.stroke();
+    }
+  }
+  return cv;
+}
 
 export default async function (k) {
   const { w, h } = k.size();
@@ -67,10 +235,25 @@ export default async function (k) {
   const SUB_BOTTOM = 96;
 
   k.css(`
-    .d21 { background: radial-gradient(90% 60% at 50% 30%, #2a2f4a 0%, #171a2c 60%, #0b0c16 100%); }
+    .d21 { background: radial-gradient(120% 75% at 50% 22%, #2b3767 0%, #161c3a 52%, #080a18 100%); }
+    .d21 .d21-calido { position:absolute; inset:0; z-index:0; pointer-events:none; opacity:0;
+      background: radial-gradient(75% 42% at 50% ${Math.round(((PT + PS * 0.55) / h) * 100)}%, rgba(255, 206, 140, .62) 0%, rgba(255, 150, 140, .18) 55%, rgba(255, 150, 140, 0) 75%),
+        linear-gradient(180deg, #5b2b52 0%, #43203f 50%, #1d0d1f 100%); }
+    .d21 .d21-noche { position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0; background: linear-gradient(180deg, rgba(14,18,52,.55), rgba(8,8,26,.35)); }
+    .d21 .d21-cielo { position:absolute; inset:0; z-index:1; pointer-events:none; }
+    .d21 .d21-estrella { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; box-shadow:0 0 6px 1px rgba(200,220,255,.8); animation: d21-titila 3s ease-in-out infinite; }
+    @keyframes d21-titila { 0%,100% { opacity:.25; transform:scale(.7); } 50% { opacity:1; transform:scale(1.15); } }
+    .d21 .d21-luna { position:absolute; width:44px; height:44px; border-radius:50%; box-shadow: inset -11px -5px 0 0 #fff2c9; filter: drop-shadow(0 0 10px rgba(255,236,180,.55)); transform: rotate(-20deg); }
+    .d21 .d21-luces { position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0; overflow:hidden; }
+    .d21 .d21-luz { position:absolute; border-radius:50%; animation: d21-sube linear infinite; }
+    @keyframes d21-sube { 0% { transform: translateY(0); opacity:0; } 15% { opacity:1; } 85% { opacity:1; } 100% { transform: translateY(-90px); opacity:0; } }
     .d21 .d21-heat { z-index: 2; pointer-events: none; }
+    .d21 .d21-cesta { position:absolute; pointer-events:none; }
+    .d21 .d21-cesta.atras { z-index:1; border-radius:50%; box-shadow: inset 0 10px 18px rgba(40,18,8,.55); }
+    .d21 .d21-cesta.frente { z-index:3; border-radius: 10% 10% 50% 50% / 22% 22% 78% 78%;
+      box-shadow: inset 0 7px 0 rgba(255,236,205,.55), inset 0 -14px 20px rgba(70,32,10,.45), 0 12px 22px rgba(0,0,0,.35); }
     .d21 .d21-zone { position:absolute; left:0; right:0; top:0; z-index:5; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
-    .d21 .d21-plush { position:absolute; z-index:6; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; pointer-events:none; overflow:hidden; }
+    .d21 .d21-plush { position:absolute; z-index:2; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; pointer-events:none; overflow:hidden; }
     .d21 .d21-body { position:absolute; inset:0; transform-origin:50% 100%; }
     .d21 .d21-body canvas, .d21 .d21-body svg { position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; }
     .d21 .d21-body .s { display:none; }
@@ -78,13 +261,13 @@ export default async function (k) {
     .d21 .d21-plush[data-st="hug"] .s-hug,
     .d21 .d21-plush[data-st="sad"] .s-sad,
     .d21 .d21-plush[data-st="sleep"] .s-sleep { display:inline; }
-    .d21 .d21-manta { position:absolute; left:-4%; right:-4%; bottom:0; height:58%; border-radius: 40% 40% 0 0 / 22% 22% 0 0; transform: translateY(100%);
-      box-shadow: 0 -6px 14px rgba(0,0,0,.25), inset 0 6px 0 rgba(255,255,255,.35); }
-    .d21 .d21-zz { position:absolute; z-index:7; font:800 22px var(--sans); letter-spacing:.2em; color:#cfe4ff; opacity:0; pointer-events:none; }
+    .d21 .d21-manta { position:absolute; left:0; right:0; bottom:0; height:56%; filter: drop-shadow(0 -3px 6px rgba(60,10,40,.3)); }
+    .d21 .d21-manta canvas { display:block; width:100%; height:100%; }
+    .d21 .d21-zz { position:absolute; z-index:7; font:400 34px/1 var(--hand); letter-spacing:.12em; color:#dfe9ff; text-shadow:0 0 12px rgba(180,200,255,.7); opacity:0; pointer-events:none; }
     .d21 .d21-bub { position:absolute; z-index:9; top:${Math.max(56, PT - 46)}px; left:0; right:0; margin:0 auto; width:fit-content; max-width:88%; padding:8px 16px; border-radius:18px; background:#fff; color:#3b2230; font:700 18px/1.25 var(--sans); text-align:center; opacity:0; pointer-events:none; }
     .d21 .d21-subs { position:absolute; left:20px; right:20px; top:${SUB_TOP}px; bottom:${SUB_BOTTOM}px; z-index:7; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; pointer-events:none; }
-    .d21 .d21-subs p { margin:0; font:400 19px/1.5 var(--serif); color:#fff4ec; text-align:center; }
-    .d21 .d21-subs span { opacity:0.14; }
+    .d21 .d21-subs p { margin:0; font:400 19px/1.5 var(--serif); color:#fff4ec; text-align:center; text-shadow:0 1px 10px rgba(20,8,30,.55); }
+    .d21 .d21-subs span { opacity:0.18; }
     .d21 .d21-bar { position:absolute; left:24px; right:24px; bottom:76px; height:6px; border-radius:6px; background:rgba(255,255,255,.14); overflow:hidden; z-index:8; }
     .d21 .d21-bar i { position:absolute; inset:0; background:linear-gradient(90deg,#8ec5ff,#ffd166); transform-origin:0 50%; transform:scaleX(0); }
     .d21 .d21-once { position:absolute; left:0; right:0; margin:0 auto; width:max-content; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:9; min-height:44px; padding:0 16px; border:0; background:none; color:rgba(255,246,241,.75); font:600 15px var(--sans); text-decoration:underline; }
@@ -102,18 +285,58 @@ export default async function (k) {
   const acts = k.acts(['El frío', 'El abrazo', 'La cobija', 'Dormido']);
   acts.go(0, { barrido: false });
 
+  // El cuarto: de noche fría (luna, estrellas, nieve) a cálido (resplandor dorado y lucecitas que suben)
+  const calido = k.el('div', 'd21-calido', k.root);
+  const cielo = k.el('div', 'd21-cielo', k.root);
+  const luna = k.el('div', 'd21-luna', cielo);
+  Object.assign(luna.style, { left: '18px', top: `${Math.max(64, PT - 6)}px` });
+  for (let i = 0; i < 22; i++) {
+    const e = k.el('div', 'd21-estrella', cielo);
+    const y = 60 + Math.random() * (PT + PS * 0.75 - 60);
+    Object.assign(e.style, { left: `${Math.random() * 100}%`, top: `${y}px`, animationDelay: `${-Math.random() * 3}s`, animationDuration: `${2.4 + Math.random() * 2}s` });
+    if (Math.random() < 0.4) Object.assign(e.style, { width: '2px', height: '2px' });
+  }
+  const luces = k.el('div', 'd21-luces', k.root);
+  for (let i = 0; i < 16; i++) {
+    const e = k.el('div', 'd21-luz', luces);
+    const t = 6 + Math.random() * 16;
+    const col = ['255,214,140', '255,170,190', '255,236,200'][i % 3];
+    Object.assign(e.style, {
+      left: `${Math.random() * 100}%`,
+      top: `${PT + Math.random() * (h - PT - 40)}px`,
+      width: `${t}px`,
+      height: `${t}px`,
+      background: `radial-gradient(circle, rgba(${col},.85), rgba(${col},0) 70%)`,
+      animationDuration: `${5 + Math.random() * 5}s`,
+      animationDelay: `${-Math.random() * 8}s`,
+    });
+  }
+  const noche = k.el('div', 'd21-noche', k.root);
+
   // El calor que se expande desde su dedo (detrás del peluche)
   const heat = k.canvas(k.root, { cls: 'd21-heat' });
 
   // Zona amplia para mantener el dedo (contiene al peluche)
   const zone = k.el('div', 'd21-zone', k.root);
-  zone.style.height = `${PT + PS + 30}px`;
+  zone.style.height = `${PT + PS * 1.09 + 30}px`;
   const plush = k.el('div', 'd21-plush', zone);
   Object.assign(plush.style, { left: `${(w - PS) / 2}px`, top: `${PT}px`, width: `${PS}px`, height: `${PS}px` });
   plush.dataset.st = 'cold';
   const body = k.el('div', 'd21-body', plush);
+  // La cobija tejida, con su dobladillo y un corazoncito de fieltro (empieza escondida abajo, en la canasta)
   const manta = k.el('div', 'd21-manta', plush);
-  manta.style.background = `${k.craft.css('tejido', '#ff9ec0')}, #ff9ec0`;
+  const mantaCv = cobija(k, PS, Math.round(PS * 0.56));
+  manta.append(mantaCv);
+  // (con GSAP también la posición inicial: si va en el CSS, GSAP la suma y la cobija nunca se ve)
+  k.set(manta, { yPercent: 104 });
+  // La canastica tejida donde está sentado: la parte de atrás va detrás de él y el borde de adelante tapa la cobija
+  const CW = PS * 1.14;
+  const cestaAtras = k.el('div', 'd21-cesta atras', zone);
+  Object.assign(cestaAtras.style, { left: `${(w - CW) / 2}px`, top: `${PT + PS * 0.74}px`, width: `${CW}px`, height: `${PS * 0.24}px` });
+  cestaAtras.style.background = `${k.craft.css('tejido', '#9a6238')}, #9a6238`;
+  const cesta = k.el('div', 'd21-cesta frente', zone);
+  Object.assign(cesta.style, { left: `${(w - CW) / 2}px`, top: `${PT + PS * 0.85}px`, width: `${CW}px`, height: `${PS * 0.24}px` });
+  cesta.style.background = `${k.craft.css('tejido', '#d9a066')}, #d9a066`;
   const zz = k.el('div', 'd21-zz', k.root, 'z z z');
   Object.assign(zz.style, { left: `${(w + PS) / 2 - 40}px`, top: `${PT + 10}px` });
 
@@ -126,6 +349,7 @@ export default async function (k) {
   }
   if (!k.alive) return;
   let frioCv = null;
+  let dormidoCv = null;
   if (photo) {
     const fit = (cv) => {
       cv.style.objectFit = 'contain';
@@ -144,13 +368,16 @@ export default async function (k) {
     g.globalCompositeOperation = 'source-atop';
     g.fillStyle = 'rgba(120, 170, 255, 0.55)';
     g.fillRect(0, 0, base.width, base.height);
-    body.append(base, frioCv);
+    dormidoCv = fit(parpados(base.width, base.height));
+    dormidoCv.style.opacity = '0';
+    body.append(base, frioCv, dormidoCv);
   } else {
     // Sin 3D en este celular: el peluche dibujado, con sus caritas
     body.innerHTML = PLUSH_SVG;
   }
   const setFace = (s) => {
     plush.dataset.st = s;
+    if (dormidoCv) k.to(dormidoCv, { opacity: s === 'sleep' ? 1 : 0, duration: s === 'sleep' ? 0.9 : 0.2, overwrite: true });
   };
 
   const bub = k.el('div', 'd21-bub', k.root);
@@ -248,6 +475,8 @@ export default async function (k) {
     squish = null;
     k.to(body, { scaleX: 1, scaleY: 1, duration: 0.4, overwrite: 'auto' });
     setFace('sleep');
+    k.to(noche, { opacity: 1, duration: 2.2, ease: 'sine.inOut' });
+    k.to(cielo, { opacity: 1, duration: 2.2 });
     music.level(1);
     music.duck();
     k.tl({ repeat: -1 })
@@ -383,7 +612,8 @@ export default async function (k) {
     k.to(subs, { opacity: 0, duration: 0.5 });
     k.to(bar.parentNode, { opacity: 0, duration: 0.5 });
     await k.wait(600);
-    await k.to(plush, { scale: 0.5, y: -h * 0.1, duration: 1, ease: 'power2.inOut' });
+    // se encoge con su canastica y todo
+    await k.to(zone, { scale: 0.5, y: -h * 0.1, transformOrigin: `${w / 2}px ${PT + PS / 2}px`, duration: 1, ease: 'power2.inOut' });
     k.set(zz, { left: `${(w + PS * 0.5) / 2 - 20}px`, top: `${PT - h * 0.1 + PS * 0.3}px` });
 
     const pTop = Math.round(PT + PS / 2 - h * 0.1 + PS * 0.25 + 12);
@@ -414,6 +644,7 @@ export default async function (k) {
     // Recuerdo para el 24: dormido con su cobija
     await k.souvenirCard({
       linea: 'Un abrazo que no se enfría · 21 dic',
+      pieza: false,
       fondo: ['#2a2f4a', '#ffd9a0'],
       tinta: '#2a2f4a',
       dibujo: (g, S) => {
@@ -422,13 +653,34 @@ export default async function (k) {
         rg.addColorStop(1, 'rgba(255, 210, 120, 0)');
         g.fillStyle = rg;
         g.fillRect(0, 0, S, S);
-        if (photo) {
-          const s = (S * 0.6) / Math.max(photo.w, photo.h);
-          g.drawImage(photo.canvas, S / 2 - (photo.w * s) / 2, S * 0.12, photo.w * s, photo.h * s);
-        }
-        g.fillStyle = '#ff9ec0';
-        k.roundRect(g, S * 0.16, S * 0.56, S * 0.68, S * 0.2, S * 0.06);
+        // dormido en su canastica, con la cobija hasta el cuello (como en el juego)
+        const B = S * 0.62;
+        const bx = S / 2 - B / 2;
+        const by = S * 0.06;
+        const cw = B * 1.14;
+        const cx = S / 2 - cw / 2;
+        g.save();
+        g.fillStyle = k.craft.pattern(g, 'tejido', '#9a6238');
+        g.beginPath();
+        g.ellipse(S / 2, by + B * 0.86, cw / 2, B * 0.12, 0, 0, Math.PI * 2);
         g.fill();
+        g.restore();
+        if (photo) {
+          const ph = (B * photo.h) / photo.w;
+          g.drawImage(photo.canvas, bx, by + (B - ph) / 2, B, ph);
+          if (dormidoCv) g.drawImage(dormidoCv, bx, by + (B - ph) / 2, B, ph);
+        }
+        g.drawImage(mantaCv, bx, by + B * 0.44, B, B * 0.56);
+        g.save();
+        g.fillStyle = k.craft.pattern(g, 'tejido', '#d9a066');
+        g.beginPath();
+        g.moveTo(cx, by + B * 0.85);
+        g.lineTo(cx + cw, by + B * 0.85);
+        g.bezierCurveTo(cx + cw, by + B * 1.12, cx, by + B * 1.12, cx, by + B * 0.85);
+        g.fill();
+        g.fillStyle = 'rgba(255, 236, 205, 0.55)';
+        g.fillRect(cx, by + B * 0.85, cw, B * 0.025);
+        g.restore();
         g.fillStyle = '#ffffff';
         g.font = `700 ${Math.round(S * 0.08)}px sans-serif`;
         g.textAlign = 'center';
@@ -482,6 +734,9 @@ export default async function (k) {
       }
     }
     if (frioCv) frioCv.style.opacity = String(1 - st.warm);
+    calido.style.opacity = String(st.warm);
+    luces.style.opacity = String(Math.max(0, st.warm - 0.15) / 0.85);
+    if (st.fase === 'abrazo') cielo.style.opacity = String(1 - st.warm * 0.85);
     bar.style.transform = `scaleX(${st.p})`;
 
     // el calor desde su dedo, de azul a dorado
@@ -489,9 +744,9 @@ export default async function (k) {
     c.clearRect(0, 0, heat.w, heat.h);
     if (st.started && st.warm > 0) {
       const [r, g, b] = mezcla([110, 160, 255], [255, 200, 110], st.warm);
-      const R = 60 + st.warm * Math.max(heat.w, heat.h) * 0.9;
+      const R = 50 + st.warm * PS * 1.15;
       const grd = c.createRadialGradient(dedo.x, dedo.y, 0, dedo.x, dedo.y, R);
-      grd.addColorStop(0, `rgba(${r},${g},${b},${0.45 * (on ? 1 : 0.6)})`);
+      grd.addColorStop(0, `rgba(${r},${g},${b},${0.32 * (on ? 1 : 0.5)})`);
       grd.addColorStop(1, `rgba(${r},${g},${b},0)`);
       c.fillStyle = grd;
       c.fillRect(0, 0, heat.w, heat.h);
