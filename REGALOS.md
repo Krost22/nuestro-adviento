@@ -326,9 +326,10 @@ Lo de abajo es la versión anterior (el relojero de los engranajes):
 - **Cómo es:** una caja de música con dos muñequitos que llevan las manillas de corazón. Ella gira la manivela con el dedo: mientras gira, suena la melodía y la pareja baila. Si gira más rápido, la música va más rápido.
 - **Al final:** los corazones de las manillas se juntan, brillan y aparece un mensaje.
 - **Preparar:** la melodía: un villancico tradicional o una propia. Si es una canción con derechos, mejor dejarla para el día 10.
-- **En celular:** sirve girar en círculos en cualquier parte cerca de la manivela. La melodía la toca el motor de sonido, sin descargar audio.
+- **En celular:** sirve girar en círculos en cualquier parte de la pantalla. La melodía la toca el motor de sonido, sin descargar audio.
 - **Pista:** «Mañana hay que darle cuerda a algo 🎠»
 - **Versión con los novios (1 dic):** la caja de música es 3D (lacada, con molduras doradas, la tapa abierta con su espejo y, en la vitrina del frente, el cilindro con púas que pellizca el peine). En la base giratoria espera el novio junto a una cúpula vacía; con la primera vuelta de la manivela la cúpula sube y llega la novia. Bailan: lento cabecean dormidos, rápido se marean, y al ritmo justo él da pataditas y ella alza el ramo. Al final se juntan al frente, se toman de la mano y sus corazones se unen. La novia queda en la colección junto a él. Si no hay 3D, bailan dos figuritas planas.
+- **Manivela más fácil (22 dic):** la de la caja quedaba de perfil y pegada al borde, así que girarla era incómodo. Ahora hay una manivela grande de frente, abajo y al centro, con la perilla pegada al dedo (la de la caja se mueve con ella). También sirven los círculos en cualquier parte y los toquecitos, y al soltarla sigue con el impulso. El medidor de arriba se cambió por un aro alrededor: se llena con la cuerda y se pone verde al ritmo justo, que ahora es más amplio. Si se queda quieta, un dedito muestra el gesto.
 
 ### 23 · Desenvuelve los regalitos
 **🎁 Sorpresa · jalar y rasgar · M** · Pieza: regalitos

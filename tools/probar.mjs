@@ -14,6 +14,7 @@
 //   --capturas        guarda una captura de cada prueba en tools/capturas/
 //   --servidor=URL    por defecto http://localhost:5173
 //   --app             en la página de verdad (el cuarto 3D y su reproductor) en vez del laboratorio
+//   --puerto=N        puerto del Chrome de prueba (para correr varias a la vez: 9400, 9420…)
 //   --sonido          entra con el sonido prendido (como la mayoría la va a usar)
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -55,7 +56,7 @@ try {
 }
 
 const results = [];
-let port = 9400;
+let port = Number(opt('puerto', 9400));
 for (const [W, H] of SIZES) {
   const mobile = W <= 700;
   const { page, close } = await launch({ port: port++, width: W, height: H, mobile, gpu: GPU, reducedMotion: QUIET, cpuSlowdown: SLOW ? 4 : 1 });
