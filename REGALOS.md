@@ -445,7 +445,7 @@ Los 24 juegos funcionan con textos y fotos de prueba. Cada archivo tiene su cont
 | 21 | `src/gifts/d21.js` | `CARTA`: lo que dice tu voz (unas 75 palabras) y tu voz grabada 🎙️ |
 | 22 | `src/gifts/d22.js` | `MENSAJE` final |
 | 23 | `src/gifts/d23.js` | ✅ `VALES` listos. Falta `PISTA_LLAVE`: lo que dice la llavecita |
-| 24 | `src/gifts/d24.js` | `CARTA` final (unas 80 palabras) y `TEXTO_FUEGOS` (lo que escriben los fuegos artificiales) |
+| 24 | `src/gifts/d24.js` | ✅ `CARTA` lista. Falta confirmar `TEXTO_FUEGOS` (lo que escriben los fuegos artificiales; hoy «TE AMO») |
 | 24 | `src/gifts/catalog.js` | `SECRETO`: la frase con el escondite del regalo de verdad. Las letras se reparten solas entre los días 1 y 23 |
 | — | `src/config.js` | `devKey`: cámbiala por una clave tuya antes de publicar |
 

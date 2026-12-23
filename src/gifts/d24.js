@@ -15,14 +15,12 @@ import { SECRETO, letrasGanadas } from './catalog.js';
 import { leerRecuerdos } from './kit/recuerdos.js';
 import { modelPhoto } from './model3d.js';
 
-// PROVISIONAL: la carta final (~80 palabras).
-const CARTA = `Mi amor:
+// La carta final (24a en TEXTOS-PENDIENTES.md).
+const CARTA = `Mi Reina:
 
-Llegamos al último día, y mira todo lo que recorrimos para llegar hasta aquí. Cada recuerdo de este hilo es una parte de nosotros: la bola plateada, el gatito que nos complicó todo, las velitas, nuestro mapa, esa botella, el tiempo que llevamos juntos y el abrazo que siempre nos espera.
+Hoy has llegado al día final de este regalo, que más que un regalo es una oda a nuestra relación y todos nuestros recuerdos más bonitos. No están todos los recuerdos que atesoro, pero sí una gran mayoría. Espero que sigamos creando más recuerdos.
 
-Gracias por seguir cada pista, incluso las que te hicieron reír, y por dejarme ser parte de tu Adviento.
-
-Y ahora sí: ve a buscar tu regalo`;
+Espero que te guste el regalo sorpresa que te tengo. Feliz Navidad, mi amor. Te amo mucho.`;
 
 // La firma (la misma de la carta del día 1, 1a en TEXTOS-PENDIENTES.md).
 const FIRMA = 'Te Amo, tu Amorcito';
@@ -287,8 +285,14 @@ export default async function (k) {
     .d24-paper .d24-firma { text-align:right; margin-top:14px; font-size:1.12em; }
     .d24-paper .d24-firma i { font-style:normal; color:#e0313f; }
     .d24-paper { position:absolute; left:16px; right:16px; top:calc(64px + env(safe-area-inset-top)); bottom:96px; padding:16px 20px 24px;
+      -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
       border-radius:6px; overflow-y:auto; touch-action:pan-y; transform-origin:50% 0; }
     .d24-paper p { margin:0; white-space:pre-wrap; }
+    .d24-paper.corta { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 34px), rgba(0,0,0,.15)); mask-image: linear-gradient(180deg, #000 calc(100% - 34px), rgba(0,0,0,.15)); }
+    .d24-mas { position:absolute; left:0; right:0; bottom:66px; z-index:2; margin:0 auto; width:max-content; padding:6px 14px; border-radius:999px;
+      background:rgba(20,8,14,.78); color:#ffe7b0; font:700 14px var(--sans); pointer-events:none; opacity:0; transition:opacity .3s; }
+    .d24-mas.on { opacity:1; }
+    @media (max-width: 360px) { .d24-paper { font-size:20px; padding:14px 16px 22px; } }
   `);
 
   // ---------- Parte A · El hilo ----------
@@ -1305,11 +1309,31 @@ export default async function (k) {
   await k.fromTo(paper, { scaleY: 0.05, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.7, ease: 'power3.out' });
   k.say('Toca la carta para leerla de una vez', { keep: false });
 
-  // La carta se escribe sola
+  // La carta se escribe sola. Si no cabe en la pantalla, se baja con el dedo: mientras se escribe, el papel sigue
+  // al texto solo si ella no lo ha subido para releer, y abajo sale un aviso cuando queda texto por leer.
   let shown = 0;
+  let siguiendo = true;
+  const mas = k.el('div', 'd24-mas', D, 'Desliza para leer más ↓');
+  const alFondo = () => paper.scrollTop + paper.clientHeight >= paper.scrollHeight - 24;
+  const revisarAviso = () => {
+    const sobra = paper.scrollHeight > paper.clientHeight + 4 && !alFondo();
+    mas.classList.toggle('on', sobra && shown >= CARTA.length);
+    paper.classList.toggle('corta', sobra);
+  };
+  k.on(
+    paper,
+    'scroll',
+    () => {
+      siguiendo = alFondo();
+      revisarAviso();
+    },
+    { passive: true }
+  );
   k.on(paper, 'pointerdown', () => {
+    if (shown >= CARTA.length) return;
     shown = CARTA.length;
     txt.textContent = CARTA;
+    revisarAviso();
   });
   await new Promise((resolve) => {
     const stop = k.loop((dt) => {
@@ -1317,7 +1341,8 @@ export default async function (k) {
       shown = Math.min(CARTA.length, shown + dt * 40);
       if (Math.floor(shown) !== before) {
         txt.textContent = CARTA.slice(0, Math.floor(shown));
-        paper.scrollTop = paper.scrollHeight;
+        if (siguiendo) paper.scrollTop = paper.scrollHeight;
+        revisarAviso();
       }
       if (Math.random() < dt * 5) k.sfx('scribble', { gain: 0.2 });
       if (shown >= CARTA.length) {
@@ -1329,7 +1354,10 @@ export default async function (k) {
   // la firma, con un sello de corazón
   const firma = k.el('p', 'd24-firma', paper, `${FIRMA} <i>♥</i>`);
   k.fromTo(firma, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' });
-  k.wait(50).then(() => (paper.scrollTop = paper.scrollHeight));
+  k.wait(50).then(() => {
+    if (siguiendo) paper.scrollTop = paper.scrollHeight;
+    revisarAviso();
+  });
   k.sfx('heart', { gain: 0.5 });
   await k.wait(900);
 
@@ -1339,6 +1367,7 @@ export default async function (k) {
   await k.tap(seguir);
   bar.remove();
   k.sfx('paper');
+  mas.remove();
   await k.to(paper, { scaleY: 0, opacity: 0, y: -30, duration: 0.55, ease: 'power2.in' });
   D.remove();
   calma = false;
@@ -1350,6 +1379,6 @@ export default async function (k) {
     emoji: '🎄',
     title: 'Feliz Nochebuena',
     message: 'Ahora sí: ve a buscar tu regalo 🎁',
-    note: 'Cuatro actos: el hilo rojo con los recuerdos reales de los 23 días (lo que ella hizo, con campanita y "Noche de paz" mientras traza); al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D) y llega caminando su muñequito rojo a tomarle la mano, el hilo se amarra entre los dos y después salen girando en 3D; la frase secreta con sus letras; fuegos artificiales sobre Cartagena de noche (la ciudad amurallada, la Torre del Reloj, la catedral, Bocagrande al fondo y el reflejo en la bahía), con un corazón y el mensaje escrito con chispas; y la carta con su firma, con fuegos suaves detrás. Secreto: tocar los dos muñecos y se dan un beso. Falta la carta real (24a) y confirmar lo que dicen los fuegos (24b). Después sigue el gran final de la colección, que ya está hecho.',
+    note: 'Cuatro actos: el hilo rojo con los recuerdos reales de los 23 días (lo que ella hizo, con campanita y "Noche de paz" mientras traza); al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D) y llega caminando su muñequito rojo a tomarle la mano, el hilo se amarra entre los dos y después salen girando en 3D; la frase secreta con sus letras; fuegos artificiales sobre Cartagena de noche (la ciudad amurallada, la Torre del Reloj, la catedral, Bocagrande al fondo y el reflejo en la bahía), con un corazón y el mensaje escrito con chispas; y la carta con su firma, con fuegos suaves detrás. Secreto: tocar los dos muñecos y se dan un beso. Falta confirmar lo que dicen los fuegos (24b). Después sigue el gran final de la colección, que ya está hecho.',
   });
 }

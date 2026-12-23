@@ -155,5 +155,5 @@ Tres vales, uno por cada regalito que atrapa con la garra.
 - **23d** · Lo que dice la llavecita que sale en la última caja (pista para mañana): "Guárdala: mañana abre lo último 🗝️"
 
 ## Día 24 · Sigue el hilo rojo
-- **24a** · La carta final (unas 80 palabras). Ahora repasa los recuerdos del mes y termina con "Y ahora sí: ve a buscar tu regalo".
+- ✅ **24a** · La carta final: "Mi Reina: Hoy has llegado al día final de este regalo, que más que un regalo es una oda a nuestra relación y todos nuestros recuerdos más bonitos. No están todos los recuerdos que atesoro, pero sí una gran mayoría. Espero que sigamos creando más recuerdos. Espero que te guste el regalo sorpresa que te tengo. Feliz Navidad, mi amor. Te amo mucho." (firma: "Te Amo, tu Amorcito"). Si no cabe en la pantalla, se baja con el dedo.
 - **24b** · Lo que escriben los fuegos artificiales (corto): "TE AMO"
