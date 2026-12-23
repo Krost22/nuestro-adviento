@@ -3,8 +3,10 @@
 # abajo. Todo tejido en vueltas: cada vértice lleva su lugar en el tejido (punto, vuelta) para el material `lana`.
 #
 # Tienen huesos con los nombres que busca src/collection/dolls.js (Hips, Spine, Spine1, Spine2, Neck, Head y, de cada
-# lado, Shoulder, Arm, ForeArm, Hand, HandEnd, UpLeg, Leg, Foot y ToeBase, como los de Mixamo), en postura de T, y
-# una caminata ('Walk', de un segundo, con los brazos abajo) que el juego mezcla con la postura quieta.
+# lado, Shoulder, Arm, ForeArm, Hand, HandEnd, UpLeg, Leg, Foot y ToeBase, como los de Mixamo) y una caminata ('Walk',
+# de un segundo) que el juego mezcla con la postura quieta. Se modelan y se hornean en T (así la sombra de un brazo no
+# queda pintada en el cuerpo cuando el brazo se mueve para saludar o dar la mano), y después se les bajan los brazos
+# (con el codo un pelín adelante) y esa queda como su postura de reposo: el archivo ya no trae la pose en T.
 #
 #   blender -b --factory-startup --python tools/blender/munecos.py -- --cual=rojo|lila [--vista] [--prueba]
 #   (--prueba: sin hornear, exporta a la carpeta de salida para probar los huesos y la caminata en el juego)
@@ -322,6 +324,41 @@ def piel(ob, arm, pesos):
     md.object = arm
 
 
+def bajar_brazos(arm, ob):
+    """Baja los brazos (como la postura quieta de src/collection/dolls.js) y deja esa postura como la de reposo:
+    la malla toma la forma y los huesos la guardan, sin cambiar los pesos."""
+    pb = arm.pose.bones
+    for b in pb:
+        b.rotation_mode = 'QUATERNION'
+    B = {b.name: b.bone.matrix_local.to_quaternion() for b in pb}
+    for lado, s in (('Left', 1), ('Right', -1)):
+        r0 = Vector((s, 0, 0))                              # en T, el brazo va hacia el lado
+        d1 = Vector((s * 0.2, -0.05, -1)).normalized()      # el brazo: abajo, un pelín afuera
+        d2 = Vector((s * 0.1, -0.17, -1)).normalized()      # el antebrazo: el codo apenas doblado hacia adelante
+        q1 = r0.rotation_difference(d1)
+        pb[f'{lado}Arm'].rotation_quaternion = B[f'{lado}Arm'].inverted() @ q1 @ B[f'{lado}Arm']
+        q2 = r0.rotation_difference(q1.inverted() @ d2)
+        pb[f'{lado}ForeArm'].rotation_quaternion = B[f'{lado}ForeArm'].inverted() @ q2 @ B[f'{lado}ForeArm']
+    bpy.context.view_layer.update()
+    # la malla toma la postura…
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.modifier_apply(modifier='esqueleto')
+    ob.select_set(False)
+    # …y los huesos la guardan como su reposo
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode='POSE')
+    bpy.ops.pose.select_all(action='SELECT')
+    bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    arm.select_set(False)
+    md = ob.modifiers.new('esqueleto', 'ARMATURE')
+    md.object = arm
+
+
 def caminata(arm):
     """Un ciclo de caminar (30 cuadros, 1 s): pasitos con la rodilla que se dobla al pasar, brazos abajo que se
     mecen al revés de las piernas, y la cadera que sube y baja dos veces."""
@@ -359,9 +396,10 @@ def caminata(arm):
             gira(f'{lado}Leg', q(X, rod), k)
             gira(f'{lado}Foot', q(X, -0.85 * (cad + rod)), k)
             gira(f'{lado}Shoulder', Quaternion(), k)
-            gira(f'{lado}Arm', q(X, 18 * s * sg) @ q(Y, 76 * sg), k)
-            gira(f'{lado}ForeArm', q(Z, -sg * (14 + 10 * max(0.0, -s * sg))), k)
-            gira(f'{lado}Hand', q(Z, -sg * 6), k)
+            # los brazos ya están abajo en reposo: solo se mecen, y el codo se dobla hacia adelante al ir atrás
+            gira(f'{lado}Arm', q(X, 18 * s * sg), k)
+            gira(f'{lado}ForeArm', q(X, -(6 + 10 * max(0.0, -s * sg))), k)
+            gira(f'{lado}Hand', q(X, -4), k)
     arm.animation_data.action.name = 'Walk'
     sc.frame_set(0)
 
@@ -394,23 +432,26 @@ def fotos(nombre, arm):
     bpy.context.scene.frame_set(0)
 
 
+def armar(ob):
+    """Huesos, piel, los brazos abajo como reposo y la caminata."""
+    arm = esqueleto()
+    piel(ob, arm, m.pesos)
+    bajar_brazos(arm, ob)
+    caminata(arm)
+    return arm
+
+
 if VISTA:
-    arm = esqueleto()
-    piel(ob, arm, m.pesos)
-    caminata(arm)
-    fotos(NOMBRE, arm)
+    fotos(NOMBRE, armar(ob))
 elif '--prueba' in ARGS:
-    arm = esqueleto()
-    piel(ob, arm, m.pesos)
-    caminata(arm)
+    arm = armar(ob)
     exportar_muneco(arm, ob, os.path.join(SALIDA, f'{NOMBRE}.glb'))
 else:
+    # se hornea en T y después se arma (los brazos se bajan con la textura ya puesta)
     desplegar([ob], 0.0015)
     guardar_blend(NOMBRE)
     fin = hornear(NOMBRE, [ob], 2048, luz=False, ao_dist=0.1, sombra=0.35)
     poner_final([ob], fin)
-    arm = esqueleto()
-    piel(ob, arm, m.pesos)
-    caminata(arm)
+    arm = armar(ob)
     exportar_muneco(arm, ob)
     fotos(f'{NOMBRE}-final', arm)

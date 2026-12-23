@@ -149,7 +149,8 @@ export function riggedDoll({ model, sheen = '#ffffff' } = {}) {
     o.frustumCulled = false; // al caminar y saludar se sale de su caja original
   });
 
-  // Postura quieta: la del modelo (en T) con los brazos abajo, guardada como una animación de un cuadro.
+  // Postura quieta: los brazos abajo (el modelo ya viene así desde Blender; aquí se afinan), guardada como una
+  // animación de un cuadro.
   root.updateMatrixWorld(true);
   for (const s of [1, -1]) {
     aim(root, bones.arm[s], bones.fore[s], dir(s * 0.2, -1, 0.04));
@@ -265,6 +266,13 @@ export function riggedDoll({ model, sheen = '#ffffff' } = {}) {
     },
     hand: (side = threadSide) => hands[side],
     update,
+    // Estira un brazo (+1 izquierdo, -1 derecho) hacia `d` = [x, y, z] (espacio del muñeco), por ejemplo para
+    // darle la mano al otro en una foto. Se hace sobre la postura quieta; el próximo update() lo devuelve.
+    alcanzar(side, d) {
+      aim(root, bones.arm[side], bones.fore[side], dir(...d));
+      aim(root, bones.fore[side], bones.hand[side], dir(...d));
+      root.updateMatrixWorld(true);
+    },
     wave(side = waveSide) {
       waveSide = side;
       gsap.killTweensOf(fx, 'wave');
