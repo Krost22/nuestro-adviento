@@ -14,12 +14,8 @@
 // Secreto: tocar 3 veces el letrero prende el modo feria (luces que bailan y musiquita).
 import { modelPhoto } from './model3d.js';
 
-// PROVISIONAL (23a–23c en TEXTOS-PENDIENTES.md): los tres vales, en el orden en que salen.
-const VALES = [
-  'Vale por un día de «sí a todo»',
-  'Vale por una cita sorpresa (yo planeo todo)',
-  'Mañana es el gran día. Ten el celular cargado 😉',
-];
+// Los tres vales, en el orden en que salen (23a–23c en TEXTOS-PENDIENTES.md). Se cobran en la vida real.
+const VALES = ['Un regalo sorpresa el 24', 'Un helado de Yogu', 'Un matrimonio en 2027'];
 // PROVISIONAL (23d): lo que dice la llavecita.
 const PISTA_LLAVE = 'Guárdala: mañana abre lo último 🗝️';
 
@@ -973,6 +969,6 @@ export default async function (k) {
     emoji: '🎁',
     title: 'Tres regalitos',
     message: VALES.map((v) => `• ${v}`).join('\n'),
-    note: 'Cuatro actos: una máquina de garra de feria con cosas de su colección (Kirby, Grogu, su muñequito rojo) y los tres regalitos de la pieza; ella mueve la garra con el dedo (se mece si va rápido) y aprieta ¡YA!: centrada atrapa el regalito, de lado se le resbala y si agarra un peluche este protesta y se cae; cada regalito sale por la puertica y ella jala el moño hacia arriba con tensión hasta que la tapa sale volando y sube un vale como tiquete de feria; con los tres, premio extra: la cajita con la llavecita que brilla. Sin frustración: la garra perdona más con cada fallo, sale la mira y al final se va sola al regalito. Secreto: tocar 3 veces el letrero. Los vales se cobran en persona. Faltan los vales reales (23a–23c) y la frase de la llavecita (23d).',
+    note: 'Cuatro actos: una máquina de garra de feria con cosas de su colección (Kirby, Grogu, su muñequito rojo) y los tres regalitos de la pieza; ella mueve la garra con el dedo (se mece si va rápido) y aprieta ¡YA!: centrada atrapa el regalito, de lado se le resbala y si agarra un peluche este protesta y se cae; cada regalito sale por la puertica y ella jala el moño hacia arriba con tensión hasta que la tapa sale volando y sube un vale como tiquete de feria; con los tres, premio extra: la cajita con la llavecita que brilla. Sin frustración: la garra perdona más con cada fallo, sale la mira y al final se va sola al regalito. Secreto: tocar 3 veces el letrero. Los vales se cobran en persona. Falta la frase de la llavecita (23d).',
   });
 }

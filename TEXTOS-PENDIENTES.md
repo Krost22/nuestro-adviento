@@ -148,10 +148,10 @@ Tres palabras que ella adivina (de 5 a 7 letras: el tablero se acomoda), y lo qu
 - **22b** · Cuando llega la novia, con la primera vuelta de la manivela: "¡Llegó ella! 💐"
 
 ## Día 23 · La garrita
-Tres vales, uno por cada regalito que atrapa con la garra. El tercero anuncia el día 24.
-- **23a** · "Vale por un día de «sí a todo»"
-- **23b** · "Vale por una cita sorpresa (yo planeo todo)"
-- **23c** · "Mañana es el gran día. Ten el celular cargado 😉"
+Tres vales, uno por cada regalito que atrapa con la garra.
+- ✅ **23a** · "Un regalo sorpresa el 24"
+- ✅ **23b** · "Un helado de Yogu"
+- ✅ **23c** · "Un matrimonio en 2027"
 - **23d** · Lo que dice la llavecita que sale en la última caja (pista para mañana): "Guárdala: mañana abre lo último 🗝️"
 
 ## Día 24 · Sigue el hilo rojo

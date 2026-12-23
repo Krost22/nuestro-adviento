@@ -336,8 +336,8 @@ Lo de abajo es la versión anterior (el relojero de los engranajes):
 
 - **Cómo es:** una máquina de garra de feria llena de cosas de su colección (Kirby, Grogu y su muñequito rojo) y, adelante, los tres regalitos de la pieza: dorado, carmesí y plateado. Ella mueve la garra con el dedo y aprieta ¡YA! La garra baja justo donde se ve: si queda centrada atrapa el regalito y lo suelta por el hueco; si queda de lado, se le resbala; si la mueve rápido, se mece; y si agarra un peluche, este protesta y se vuelve a caer.
 - **Desenvolver:** cada regalito sale por la puertica de premios. Ella jala el moño hacia arriba (la cinta tiene tensión) hasta que la tapa sale volando, y de adentro sube un vale como tiquete de feria, que queda guardado en el tablero.
-- **Al final:** con los tres, la máquina da un premio extra: una cajita con la llavecita que brilla (la pista para mañana). Los vales se cobran en la vida real; el tercero dice que mañana es el gran día.
-- **Preparar:** 3 vales y la frase de la llavecita.
+- **Al final:** con los tres, la máquina da un premio extra: una cajita con la llavecita que brilla (la pista para mañana). Los vales se cobran en la vida real: un regalo sorpresa el 24, un helado de Yogu y un matrimonio en 2027.
+- **Preparar:** ✅ los 3 vales. Falta la frase de la llavecita.
 - **En celular:** la garra sigue el dedo en cualquier parte del vidrio. Con cada fallo perdona más, aparece una mira y al final se va sola hacia el regalito; si no jala el moño, la tapa se abre sola.
 - **Secreto:** tocar 3 veces el letrero prende el modo feria.
 - **Pista (la vio el 22):** «Mañana hay que tener buen ojo… y desenvolver 🎀»
@@ -443,7 +443,7 @@ Los 24 juegos funcionan con textos y fotos de prueba. Cada archivo tiene su cont
 | 20 | `src/gifts/d20.js` | `TITULO` y `PIE` del marco |
 | 21 | `src/gifts/d21.js` | `CARTA`: lo que dice tu voz (unas 75 palabras) y tu voz grabada 🎙️ |
 | 22 | `src/gifts/d22.js` | `MENSAJE` final |
-| 23 | `src/gifts/d23.js` | `VALES`: 3 vales, en el orden en que salen |
+| 23 | `src/gifts/d23.js` | ✅ `VALES` listos. Falta `PISTA_LLAVE`: lo que dice la llavecita |
 | 24 | `src/gifts/d24.js` | `CARTA` final (unas 80 palabras) y `TEXTO_FUEGOS` (lo que escriben los fuegos artificiales) |
 | 24 | `src/gifts/catalog.js` | `SECRETO`: la frase con el escondite del regalo de verdad. Las letras se reparten solas entre los días 1 y 23 |
 | — | `src/config.js` | `devKey`: cámbiala por una clave tuya antes de publicar |
