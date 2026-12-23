@@ -51,6 +51,12 @@ function release() {
     rig.models.forEach((m) =>
       m.traverse((o) => {
         if (!o.isMesh) return;
+        if (m.userData.muneco) {
+          // el muñeco comparte su malla y sus texturas con el de la colección: solo se suelta lo suyo
+          if (o.material.normalMap?.isCanvasTexture) o.material.normalMap.dispose();
+          o.material.dispose();
+          return;
+        }
         o.geometry.dispose();
         for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) o.material[k]?.dispose();
         o.material.dispose();
@@ -63,9 +69,39 @@ function release() {
   }, 2500);
 }
 
+// Los muñecos de crochet tienen huesos. Para las fotos se usa el muñeco de la colección (dolls.js): parado en su
+// postura quieta, con los brazos abajo, y con su material de lana (la pelusa de su color); así también se le puede
+// estirar un brazo (opción `mano`).
+const DOLLS = { 'muneco-rojo': 'rojo', 'muneco-lila': 'lila' };
+async function dollPiece(model) {
+  const dolls = await import('../collection/dolls.js');
+  // con las mismas opciones que en la colección (la pelusa de su color)
+  const options = COLLECTION.find((d) => d.type === 'yarnDoll' && d.options?.model === model)?.options ?? { model };
+  let d = dolls.riggedDoll(options);
+  if (!d) {
+    await dolls.preloadDolls();
+    d = dolls.riggedDoll(options);
+  }
+  if (!d) return null;
+  d.update(0);
+  d.group.userData.muneco = true;
+  // con la luz de estudio de las fotos, la pelusa completa lo aclara de más: un poco menos, para que conserve su color
+  d.group.traverse((o) => {
+    if (o.isMesh && 'sheen' in o.material) o.material.sheen = 0.45;
+  });
+  return d;
+}
+
 async function loadModel(r, name) {
   let model = r.models.get(name);
   if (model) return model;
+  if (DOLLS[name]) {
+    const d = await dollPiece(DOLLS[name]);
+    if (d) {
+      r.models.set(name, d.group);
+      return d.group;
+    }
+  }
   const url = URLS[`../collection/models/${name}.glb`];
   if (!url) throw new Error(`No existe el modelo "${name}"`);
   model = (await r.loader.loadAsync(url)).scene;
@@ -135,10 +171,35 @@ async function finish(out) {
 
 // name: archivo de src/collection/models (sin .glb).
 // yaw / pitch: desde dónde se mira (radianes). size: lado del lienzo en px.
+// mano (solo los muñecos): { lado: 1 izquierda | -1 derecha, dir: [x, y, z] } estira ese brazo hacia dir, y la foto
+// devuelve además `mano: { x, y }`, dónde quedó la palma (en píxeles de la foto recortada).
 // Devuelve { url, w, h, canvas } con la imagen ya recortada a lo que ocupa el modelo.
-export async function modelPhoto(name, { size = 640, yaw = 0, pitch = 0.16, pad = 6 } = {}) {
-  const id = `m|${name}|${size}|${yaw}|${pitch}`;
+export async function modelPhoto(name, { size = 640, yaw = 0, pitch = 0.16, pad = 6, mano = null } = {}) {
+  const id = `m|${name}|${size}|${yaw}|${pitch}|${mano ? `${mano.lado}:${mano.dir.join(',')}` : ''}`;
   if (cache.has(id)) return cache.get(id);
+  if (mano && DOLLS[name]) {
+    const job = (async () => {
+      const r = await getRig();
+      const d = await dollPiece(DOLLS[name]);
+      if (!d) throw new Error(`No cargó el muñeco "${name}"`);
+      d.alcanzar(mano.lado, mano.dir);
+      const full = shoot(r, d.group, { size, yaw, pitch });
+      const p = d.hand(mano.lado).getWorldPosition(new r.THREE.Vector3()).project(r.camera);
+      const b = bounds(full, pad);
+      const res = await finish(crop(full, b));
+      res.mano = { x: (p.x * 0.5 + 0.5) * size - b[0], y: (-p.y * 0.5 + 0.5) * size - b[1] };
+      d.group.traverse((o) => {
+        if (!o.isMesh) return;
+        if (o.material.normalMap?.isCanvasTexture) o.material.normalMap.dispose();
+        o.material.dispose();
+      });
+      release();
+      return res;
+    })();
+    cache.set(id, job);
+    job.catch(() => cache.delete(id));
+    return job;
+  }
   const job = (async () => {
     const r = await getRig();
     const model = await loadModel(r, name);

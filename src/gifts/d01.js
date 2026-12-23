@@ -110,6 +110,8 @@ const heartPts = (cx, cy, r, p) => {
 // Dónde está la mano en la foto del muñeco: la columna más a la izquierda con algo dibujado
 function handInPhoto(foto) {
   if (!foto) return { hx: 0.03, hy: 0.36 };
+  // la foto ya dice dónde quedó la palma de la mano que sostiene el hilo
+  if (foto.mano) return { hx: foto.mano.x / foto.w, hy: foto.mano.y / foto.h };
   const d = foto.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, foto.w, foto.h).data;
   for (let x = 0; x < foto.w; x++) {
     let n = 0;
@@ -128,7 +130,8 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 export default async function (k) {
   const { rand, clamp } = k;
   const { w, h } = k.size();
-  const dollP = modelPhoto('muneco-rojo', { size: 640 }).catch(() => null); // recuerdo (y plan B si no hay 3D)
+  // recuerdo (y plan B si no hay 3D): parado, con la mano derecha un poco afuera, la del lado del ovillo
+  const dollP = modelPhoto('muneco-rojo', { size: 640, mano: { lado: -1, dir: [-0.55, -0.8, 0.16] } }).catch(() => null);
   k.piece.preload(); // el muñeco 3D se prepara desde ya: así abre al instante en el acto 4
 
   k.css(`

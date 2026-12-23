@@ -4,7 +4,7 @@
 //      puede soltar y seguir). Mientras lo sigue suena "Noche de paz", nota a nota, sobre la música.
 //   2) Pasa por los recuerdos de los 23 días, que son lo que ella hizo (k.souvenir de cada día, guardados en
 //      el celular); si no hay, salen los dibujos de siempre. Cada recuerdo suena con una campanita.
-//   3) Al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D, con los brazos abiertos);
+//   3) Al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D, con la mano estirada);
 //      el rojo del día 1 llega caminando, le da la mano y el hilo se amarra entre los dos (momento firma, con los
 //      dos en el visor 3D). Las letras que ganó forman la frase secreta.
 //   4) Fuegos artificiales sobre Cartagena de noche (la ciudad amurallada, la Torre del Reloj, la catedral,
@@ -338,53 +338,23 @@ export default async function (k) {
   // Si el celular no puede con el 3D, quedan los dibujados.
   const fotos = { lila: null, rojo: null };
   const cajas = { lila: null, rojo: null }; // dónde quedó dibujado cada uno (para el secreto)
-  // dónde quedan las manos en la foto: la columna más a la derecha (o a la izquierda) que tiene muñeco
-  const manosDe = (ph) => {
-    const W = ph.canvas.width;
-    const H = ph.canvas.height;
-    const d = ph.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
-    const fila = (x) => {
-      let a = -1;
-      let b = -1;
-      for (let y = 0; y < H; y++)
-        if (d[(y * W + x) * 4 + 3] > 140) {
-          if (a < 0) a = y;
-          b = y;
-        }
-      return a < 0 ? null : (a + b) / 2;
-    };
-    let der = null;
-    let izq = null;
-    for (let x = W - 1; x >= 0 && !der; x--) {
-      const y = fila(x);
-      if (y !== null) der = { fx: (x - W * 0.012) / W, fy: y / H };
-    }
-    for (let x = 0; x < W && !izq; x++) {
-      const y = fila(x);
-      if (y !== null) izq = { fx: (x + W * 0.012) / W, fy: y / H };
-    }
-    return der && izq ? { der, izq } : null;
-  };
-  Promise.all(['muneco-lila', 'muneco-rojo'].map((id) => modelPhoto(id, { size: 420, pitch: 0.08 }).catch(() => null))).then(([l, r]) => {
-    if (!k.alive || !l || !r) return;
-    try {
-      const ml = manosDe(l);
-      const mr = manosDe(r);
-      if (ml && mr) {
-        fotos.lila = { ph: l, manos: ml };
-        fotos.rojo = { ph: r, manos: mr };
-      }
-    } catch {
-      // sin lectura de píxeles: quedan los dibujados
-    }
+  // Él estira la mano izquierda hacia ella (a la derecha de la pantalla) y ella la derecha hacia él; la foto dice
+  // dónde quedó cada palma, y ahí se amarra el hilo.
+  Promise.all([
+    modelPhoto('muneco-lila', { size: 460, pitch: 0.08, mano: { lado: 1, dir: [0.8, -0.58, 0.14] } }),
+    modelPhoto('muneco-rojo', { size: 460, pitch: 0.08, mano: { lado: -1, dir: [-0.8, -0.58, 0.14] } }),
+  ].map((p) => p.catch(() => null))).then(([l, r]) => {
+    if (!k.alive || !l?.mano || !r?.mano) return;
+    fotos.lila = { ph: l, mano: { fx: l.mano.x / l.canvas.width, fy: l.mano.y / l.canvas.height } };
+    fotos.rojo = { ph: r, mano: { fx: r.mano.x / r.canvas.width, fy: r.mano.y / r.canvas.height } };
   });
   // Alto de los muñecos: que quepan entre el final del hilo y el borde de abajo de la pantalla
-  const altoMuneco = (eyPantalla) => clamp(Math.min(cv.h * 0.22, (cv.h - 46 - eyPantalla) / 0.6), 90, 210);
-  // Dibuja un muñeco con su mano (der o izq) en (ex, ey); se inclina desde los pies
-  const drawFoto = (f, lado, ex, ey, dh, lean = 0, alpha = 1, bob = 0) => {
+  const altoMuneco = (eyPantalla, fy) => clamp(Math.min(cv.h * 0.22, (cv.h - 46 - eyPantalla) / Math.max(0.3, 1 - fy)), 90, 210);
+  // Dibuja un muñeco con la palma de su mano estirada en (ex, ey); se inclina desde los pies
+  const drawFoto = (f, ex, ey, dh, lean = 0, alpha = 1, bob = 0) => {
     const cvf = f.ph.canvas;
     const dw = (dh * cvf.width) / cvf.height;
-    const m = f.manos[lado];
+    const m = f.mano;
     const x = ex - m.fx * dw;
     const y = ey - m.fy * dh - bob;
     c.save();
@@ -619,9 +589,9 @@ export default async function (k) {
     // Él: el muñequito morado al final del hilo
     const e = poly[n - 1];
     if (fotos.lila) {
-      const dh = altoMuneco(e.y - camY);
-      cajas.lila = drawFoto(fotos.lila, 'der', e.x, e.y, dh, rojo.lean * 0.8);
-      if (rojo.a > 0.01) cajas.rojo = drawFoto(fotos.rojo, 'izq', e.x + rojo.dx, e.y, dh, -rojo.lean, rojo.a, rojo.bob);
+      const dh = altoMuneco(e.y - camY, Math.max(fotos.lila.mano.fy, fotos.rojo.mano.fy));
+      cajas.lila = drawFoto(fotos.lila, e.x, e.y, dh, rojo.lean * 0.8);
+      if (rojo.a > 0.01) cajas.rojo = drawFoto(fotos.rojo, e.x + rojo.dx, e.y, dh, -rojo.lean, rojo.a, rojo.bob);
     } else {
       drawDoll(e.x, e.y, LILA, false, -rojo.lean);
       if (rojo.a > 0.01) {
@@ -1379,6 +1349,6 @@ export default async function (k) {
     emoji: '🎄',
     title: 'Feliz Nochebuena',
     message: 'Ahora sí: ve a buscar tu regalo 🎁',
-    note: 'Cuatro actos: el hilo rojo con los recuerdos reales de los 23 días (lo que ella hizo, con campanita y "Noche de paz" mientras traza); al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D) y llega caminando su muñequito rojo a tomarle la mano, el hilo se amarra entre los dos y después salen girando en 3D; la frase secreta con sus letras; fuegos artificiales sobre Cartagena de noche (la ciudad amurallada, la Torre del Reloj, la catedral, Bocagrande al fondo y el reflejo en la bahía), con un corazón y el mensaje escrito con chispas; y la carta con su firma, con fuegos suaves detrás. Secreto: tocar los dos muñecos y se dan un beso. Falta confirmar lo que dicen los fuegos (24b). Después sigue el gran final de la colección, que ya está hecho.',
+    note: 'Cuatro actos: el hilo rojo con los recuerdos reales de los 23 días (lo que ella hizo, con campanita y "Noche de paz" mientras traza); al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D, con la mano estirada) y llega caminando su muñequito rojo a tomarle la mano, el hilo se amarra entre los dos y después salen girando en 3D; la frase secreta con sus letras; fuegos artificiales sobre Cartagena de noche (la ciudad amurallada, la Torre del Reloj, la catedral, Bocagrande al fondo y el reflejo en la bahía), con un corazón y el mensaje escrito con chispas; y la carta con su firma, con fuegos suaves detrás. Secreto: tocar los dos muñecos y se dan un beso. Falta confirmar lo que dicen los fuegos (24b). Después sigue el gran final de la colección, que ya está hecho.',
   });
 }
