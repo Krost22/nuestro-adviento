@@ -351,6 +351,7 @@ Lo de abajo es la versión anterior (el relojero de los engranajes):
 - **Preparar:** la carta final o el video, la pista del regalo físico y el nombre para los fuegos artificiales.
 - **En celular:** el trazo perdona si el dedo se sale un poco del hilo. Si hay video: MP4 con `playsinline` (si no, el iPhone lo abre en su propio reproductor) y de máximo unos 20 MB; si pesa más, mejor un enlace.
 - **Pista:** «Mañana es el regalo más grande de todos 🎄»
+- **Revisión (23 dic):** al final del hilo ya no hay muñecos dibujados con figuras: la espera su muñequito morado de verdad (la foto del modelo 3D, con los brazos abiertos) y el rojo llega caminando a darle la mano; ahí se amarra el hilo (y tocando a los dos, se dan un beso). El momento de los dos en 3D tiene su propio fondo y el morado resalta en un círculo más oscuro. Los fuegos artificiales ahora son sobre Cartagena de noche: la ciudad amurallada con sus casitas de balcón, San Pedro Claver, la Torre del Reloj y la catedral, palmeras, Bocagrande al fondo con sus ventanas y el reflejo en la bahía; hay estallidos redondos, anillos, sauces dorados y un corazón, y el mensaje se escribe con chispas. La carta sale sobre los fuegos (que siguen suaves detrás), con la fecha arriba y la firma «Te Amo, tu Amorcito», y la tarjeta final dice «Ahora sí: ve a buscar tu regalo 🎁».
 
 ## Cómo se arma cada regalo
 

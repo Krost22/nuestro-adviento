@@ -4,12 +4,16 @@
 //      puede soltar y seguir). Mientras lo sigue suena "Noche de paz", nota a nota, sobre la música.
 //   2) Pasa por los recuerdos de los 23 días, que son lo que ella hizo (k.souvenir de cada día, guardados en
 //      el celular); si no hay, salen los dibujos de siempre. Cada recuerdo suena con una campanita.
-//   3) Al llegar, el muñeco rojo del día 1 entra y el hilo se amarra entre los dos (momento firma, con los dos
-//      en el visor 3D). Las letras que ganó forman la frase secreta.
-//   4) Fuegos artificiales y la carta final.
+//   3) Al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D, con los brazos abiertos);
+//      el rojo del día 1 llega caminando, le da la mano y el hilo se amarra entre los dos (momento firma, con los
+//      dos en el visor 3D). Las letras que ganó forman la frase secreta.
+//   4) Fuegos artificiales sobre Cartagena de noche (la ciudad amurallada, la Torre del Reloj, la catedral,
+//      Bocagrande al fondo y el reflejo en la bahía), con un corazón y el mensaje escrito con chispas; y la carta
+//      con su firma, con fuegos suaves detrás.
 // Secreto: tocar los dos muñecos hace que se den un beso.
 import { SECRETO, letrasGanadas } from './catalog.js';
 import { leerRecuerdos } from './kit/recuerdos.js';
+import { modelPhoto } from './model3d.js';
 
 // PROVISIONAL: la carta final (~80 palabras).
 const CARTA = `Mi amor:
@@ -19,6 +23,9 @@ Llegamos al último día, y mira todo lo que recorrimos para llegar hasta aquí.
 Gracias por seguir cada pista, incluso las que te hicieron reír, y por dejarme ser parte de tu Adviento.
 
 Y ahora sí: ve a buscar tu regalo`;
+
+// La firma (la misma de la carta del día 1, 1a en TEXTOS-PENDIENTES.md).
+const FIRMA = 'Te Amo, tu Amorcito';
 
 // PROVISIONAL: el texto que forman los fuegos artificiales.
 const TEXTO_FUEGOS = 'TE AMO';
@@ -45,6 +52,188 @@ const SEG = 8; // muestras por tramo (~630 puntos)
 const PAL_FUEGO = ['#ff6b8a', '#ffd166', '#7fd3ff', '#b39ce6', '#8fe388', '#ffffff'];
 const PAL_TEXTO = ['#ffd9e6', '#ff9cc0', '#ffe9a8', '#fff6f1', '#ffd166'];
 
+// Cartagena de noche, en silueta: la ciudad amurallada (casitas de balcón, San Pedro Claver, la Torre del Reloj y
+// la catedral), palmeras en la orilla y, al otro lado de la bahía, los edificios de Bocagrande con sus ventanas.
+// Se dibuja una vez en un lienzo aparte; devuelve también las luces de la orilla (para su reflejo en el agua).
+function siluetaCartagena(W, hz, dpr, rand) {
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(hz * dpr);
+  const g = cv.getContext('2d');
+  g.scale(dpr, dpr);
+  const U = W / 100;
+  const B = hz;
+  const luces = [];
+  const ventana = (x, y, w, h, col, p) => {
+    if (Math.random() > p) return;
+    g.globalAlpha = rand(0.45, 1);
+    g.fillStyle = col;
+    g.fillRect(x, y, w, h);
+    g.globalAlpha = 1;
+  };
+  // 1) Bocagrande, al fondo a la derecha (más clarito, por la bruma)
+  const torres = [[57, 7, 21], [63.5, 6, 29], [69, 7, 24], [74.5, 6, 37], [80, 7, 28], [85.5, 6, 33], [90.5, 7, 25], [96, 6, 30]];
+  for (const [x, w, h] of torres) {
+    const X = x * U;
+    const Wd = w * U;
+    const T = B - h * U;
+    g.fillStyle = '#2a1a45';
+    g.fillRect(X, T, Wd, h * U);
+    for (let yy = T + 1.4 * U; yy < B - 1.2 * U; yy += 2.3 * U)
+      for (let xx = X + 0.9 * U; xx < X + Wd - 1.2 * U; xx += 1.7 * U) ventana(xx, yy, 0.75 * U, 1 * U, '#ffe9b8', 0.32);
+    if (h > 33) {
+      g.fillStyle = '#ff5d6e';
+      g.beginPath();
+      g.arc(X + Wd / 2, T - 0.6 * U, 0.5 * U, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  // 2) La ciudad amurallada, a la izquierda
+  const MID = '#1e1131';
+  g.fillStyle = MID;
+  // casitas de balcón (alto variado, techos de teja bajitos)
+  let x = 0;
+  const casas = [];
+  while (x < 64 * U) {
+    const w = rand(5, 9) * U;
+    const h = rand(8, 13) * U;
+    casas.push({ x, w, h });
+    x += w + rand(-0.4, 0.6) * U;
+  }
+  for (const k2 of casas) {
+    g.fillStyle = MID;
+    g.fillRect(k2.x, B - k2.h, k2.w, k2.h);
+    g.beginPath();
+    g.moveTo(k2.x - 0.5 * U, B - k2.h);
+    g.lineTo(k2.x + k2.w / 2, B - k2.h - 1.6 * U);
+    g.lineTo(k2.x + k2.w + 0.5 * U, B - k2.h);
+    g.fill();
+    // el balcón de madera y sus ventanas encendidas
+    const yb = B - k2.h * 0.62;
+    g.fillStyle = '#2b1a40';
+    g.fillRect(k2.x + k2.w * 0.12, yb, k2.w * 0.76, 0.7 * U);
+    for (let px = k2.x + k2.w * 0.14; px < k2.x + k2.w * 0.86; px += 1.1 * U) g.fillRect(px, yb - 1.6 * U, 0.25 * U, 1.6 * U);
+    ventana(k2.x + k2.w * 0.22, yb - 1.4 * U, 1.2 * U, 1.3 * U, '#ffcf7a', 0.7);
+    ventana(k2.x + k2.w * 0.6, yb - 1.4 * U, 1.2 * U, 1.3 * U, '#ffcf7a', 0.7);
+    ventana(k2.x + k2.w * 0.4, yb + 2 * U, 1.1 * U, 1.6 * U, '#ffbf6a', 0.45);
+  }
+  // San Pedro Claver: cúpula y campanario
+  g.fillStyle = MID;
+  g.fillRect(5 * U, B - 15 * U, 11 * U, 15 * U);
+  g.beginPath();
+  g.arc(10.5 * U, B - 15 * U, 3.6 * U, Math.PI, 0);
+  g.fill();
+  g.fillRect(10.1 * U, B - 21.2 * U, 0.8 * U, 2.8 * U);
+  g.fillRect(14 * U, B - 23 * U, 3.4 * U, 23 * U);
+  g.beginPath();
+  g.arc(15.7 * U, B - 23 * U, 1.7 * U, Math.PI, 0);
+  g.fill();
+  ventana(14.9 * U, B - 20 * U, 1.6 * U, 2.2 * U, '#ffcf7a', 1);
+  // la Torre del Reloj: arcos encendidos abajo, el reloj y su cupulita con veleta
+  const TX = 23 * U;
+  const TW = 7.4 * U;
+  g.fillStyle = MID;
+  g.fillRect(TX - 1.5 * U, B - 9 * U, TW + 3 * U, 9 * U);
+  g.fillRect(TX, B - 27 * U, TW, 27 * U);
+  g.fillRect(TX + 1 * U, B - 31.5 * U, TW - 2 * U, 4.5 * U);
+  g.beginPath();
+  g.moveTo(TX + 0.6 * U, B - 31.5 * U);
+  g.lineTo(TX + TW / 2, B - 35.5 * U);
+  g.lineTo(TX + TW - 0.6 * U, B - 31.5 * U);
+  g.fill();
+  g.fillRect(TX + TW / 2 - 0.15 * U, B - 38 * U, 0.3 * U, 2.6 * U);
+  g.fillStyle = '#ffcf7a';
+  for (let i = 0; i < 3; i++) {
+    const ax = TX - 0.8 * U + i * 3.25 * U;
+    g.globalAlpha = 0.85;
+    g.beginPath();
+    g.moveTo(ax, B);
+    g.lineTo(ax, B - 3.8 * U);
+    g.arc(ax + 1.15 * U, B - 3.8 * U, 1.15 * U, Math.PI, 0);
+    g.lineTo(ax + 2.3 * U, B);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  g.fillStyle = '#ffe3a1';
+  g.beginPath();
+  g.arc(TX + TW / 2, B - 22.5 * U, 2 * U, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = MID;
+  g.lineWidth = 0.35 * U;
+  g.beginPath();
+  g.moveTo(TX + TW / 2, B - 22.5 * U);
+  g.lineTo(TX + TW / 2, B - 23.9 * U);
+  g.moveTo(TX + TW / 2, B - 22.5 * U);
+  g.lineTo(TX + TW / 2 + 1 * U, B - 22 * U);
+  g.stroke();
+  // la catedral: nave, torre y cúpula
+  g.fillStyle = MID;
+  g.fillRect(38 * U, B - 16 * U, 11 * U, 16 * U);
+  g.fillRect(43 * U, B - 31 * U, 4.6 * U, 31 * U);
+  g.beginPath();
+  g.arc(45.3 * U, B - 31 * U, 2.5 * U, Math.PI, 0);
+  g.fill();
+  g.fillRect(44.9 * U, B - 35.6 * U, 0.8 * U, 2.4 * U);
+  g.fillRect(44.2 * U, B - 35 * U, 2.2 * U, 0.4 * U);
+  ventana(44.4 * U, B - 27 * U, 1.6 * U, 2.6 * U, '#ffcf7a', 1);
+  ventana(39.5 * U, B - 11 * U, 1.3 * U, 2.4 * U, '#ffcf7a', 0.8);
+  // 3) La muralla adelante, con sus garitas y faroles
+  const FR = '#150a24';
+  g.fillStyle = FR;
+  g.fillRect(0, B - 4.4 * U, 66 * U, 4.4 * U);
+  g.fillStyle = '#24163a';
+  g.fillRect(0, B - 4.4 * U, 66 * U, 0.5 * U);
+  for (const gx of [3, 33, 61]) {
+    g.fillStyle = FR;
+    g.fillRect(gx * U, B - 7.6 * U, 2.6 * U, 3.4 * U);
+    g.beginPath();
+    g.arc(gx * U + 1.3 * U, B - 7.6 * U, 1.3 * U, Math.PI, 0);
+    g.fill();
+    g.fillStyle = '#ffcf7a';
+    g.globalAlpha = 0.7;
+    g.fillRect(gx * U + 1 * U, B - 6.6 * U, 0.6 * U, 1 * U);
+    g.globalAlpha = 1;
+  }
+  for (let lx = 6; lx < 64; lx += 7) {
+    g.fillStyle = '#ffd98a';
+    g.beginPath();
+    g.arc(lx * U, B - 5 * U, 0.42 * U, 0, Math.PI * 2);
+    g.fill();
+    luces.push({ x: lx * U, c: '#ffd98a' });
+  }
+  // la orilla de Bocagrande, con sus luces
+  g.fillStyle = '#1b1030';
+  g.fillRect(56 * U, B - 1.6 * U, 44 * U, 1.6 * U);
+  for (let lx = 59; lx < 100; lx += 6) luces.push({ x: lx * U, c: '#ffe9b8' });
+  // 4) Palmeras en la orilla
+  const palmera = (px, alto, inclina) => {
+    g.strokeStyle = FR;
+    g.fillStyle = FR;
+    g.lineCap = 'round';
+    g.lineWidth = 0.75 * U;
+    const tx = px + inclina * U;
+    const ty = B - alto * U;
+    g.beginPath();
+    g.moveTo(px, B);
+    g.quadraticCurveTo(px + inclina * 0.2 * U, B - alto * 0.6 * U, tx, ty);
+    g.stroke();
+    g.lineWidth = 0.55 * U;
+    for (let i = 0; i < 7; i++) {
+      const a = -Math.PI + (i / 6) * Math.PI + rand(-0.15, 0.15);
+      const L = rand(4.2, 5.6) * U;
+      g.beginPath();
+      g.moveTo(tx, ty);
+      g.quadraticCurveTo(tx + Math.cos(a) * L * 0.6, ty + Math.sin(a) * L * 0.6 - 1.2 * U, tx + Math.cos(a) * L, ty + Math.sin(a) * L * 0.5 + 1.4 * U);
+      g.stroke();
+    }
+  };
+  palmera(1.5 * U, 15, 1.5);
+  palmera(66 * U, 16, -2);
+  palmera(71 * U, 13, 1.8);
+  palmera(52 * U, 12, 1);
+  return { cv, luces };
+}
+
 export default async function (k) {
   const { rand, clamp } = k;
 
@@ -69,10 +258,11 @@ export default async function (k) {
     .d24-mem { position:absolute; left:0; top:0; width:52px; height:52px; }
     .d24-mem-b img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
     .d24-mem small { display:block; font-size:11px; font-weight:600; opacity:.75; }
-    .d24-duo { position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; gap:14px; pointer-events:none; opacity:0; }
+    .d24-duo { position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; gap:14px; pointer-events:none; opacity:0;
+      background: radial-gradient(70% 45% at 50% 50%, rgba(255,120,160,.22) 0%, rgba(255,120,160,0) 70%), radial-gradient(120% 80% at 50% 40%, rgba(58,20,48,.96) 0%, rgba(18,8,17,.98) 100%); }
     .d24-duo-m { width:min(40vw,170px); height:min(40vw,170px); border-radius:50%; overflow:hidden; pointer-events:auto; touch-action:none;
       background:radial-gradient(circle at 50% 40%, #fff3f6, #f2b8c8 78%); box-shadow:0 0 0 4px #fff, 0 0 34px rgba(255,140,170,.6); }
-    .d24-duo-m.lila { background:radial-gradient(circle at 50% 40%, #f4efff, #c9b6ff 78%); box-shadow:0 0 0 4px #fff, 0 0 34px rgba(190,160,255,.6); }
+    .d24-duo-m.lila { background:radial-gradient(circle at 50% 38%, #cdbdf5, #6f56b8 82%); box-shadow:0 0 0 4px #fff, 0 0 34px rgba(190,160,255,.6); }
     .d24-duo svg { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
     .d24-mem-b { width:52px; height:52px; border-radius:50%; display:grid; place-items:center; font-size:26px; background:#2b1630;
       box-shadow:0 0 0 3px rgba(255,236,200,.35), 0 4px 12px rgba(0,0,0,.4); }
@@ -92,7 +282,10 @@ export default async function (k) {
     }
     .d24-b-go { position:absolute; left:16px; right:16px; bottom:calc(40px + env(safe-area-inset-bottom)); text-align:center;
       font-family:var(--serif); font-size:28px; color:#fff; }
-    .d24-d { position:absolute; inset:0; z-index:16; background:#120811; }
+    .d24-d { position:absolute; inset:0; z-index:16; background: linear-gradient(180deg, rgba(8,4,16,.45), rgba(8,4,16,.7)); }
+    .d24-paper .d24-fecha { text-align:right; font-size:.82em; opacity:.55; margin-bottom:6px; }
+    .d24-paper .d24-firma { text-align:right; margin-top:14px; font-size:1.12em; }
+    .d24-paper .d24-firma i { font-style:normal; color:#e0313f; }
     .d24-paper { position:absolute; left:16px; right:16px; top:calc(64px + env(safe-area-inset-top)); bottom:96px; padding:16px 20px 24px;
       border-radius:6px; overflow-y:auto; touch-action:pan-y; transform-origin:50% 0; }
     .d24-paper p { margin:0; white-space:pre-wrap; }
@@ -134,7 +327,80 @@ export default async function (k) {
   let dragging = false;
   let stopHand = null;
   const bow = { s: 0 };
-  const rojo = { dx: 0, a: 0, lean: 0 }; // el muñeco rojo del día 1 (entra al final)
+  const rojo = { dx: 0, a: 0, lean: 0, bob: 0 }; // el muñeco rojo del día 1 (entra al final)
+
+  // Los dos muñequitos de verdad: las fotos de sus modelos 3D de la colección, con los brazos abiertos.
+  // Él (morado) espera al final del hilo con la mano derecha; ella (roja) llega y le da la izquierda.
+  // Si el celular no puede con el 3D, quedan los dibujados.
+  const fotos = { lila: null, rojo: null };
+  const cajas = { lila: null, rojo: null }; // dónde quedó dibujado cada uno (para el secreto)
+  // dónde quedan las manos en la foto: la columna más a la derecha (o a la izquierda) que tiene muñeco
+  const manosDe = (ph) => {
+    const W = ph.canvas.width;
+    const H = ph.canvas.height;
+    const d = ph.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    const fila = (x) => {
+      let a = -1;
+      let b = -1;
+      for (let y = 0; y < H; y++)
+        if (d[(y * W + x) * 4 + 3] > 140) {
+          if (a < 0) a = y;
+          b = y;
+        }
+      return a < 0 ? null : (a + b) / 2;
+    };
+    let der = null;
+    let izq = null;
+    for (let x = W - 1; x >= 0 && !der; x--) {
+      const y = fila(x);
+      if (y !== null) der = { fx: (x - W * 0.012) / W, fy: y / H };
+    }
+    for (let x = 0; x < W && !izq; x++) {
+      const y = fila(x);
+      if (y !== null) izq = { fx: (x + W * 0.012) / W, fy: y / H };
+    }
+    return der && izq ? { der, izq } : null;
+  };
+  Promise.all(['muneco-lila', 'muneco-rojo'].map((id) => modelPhoto(id, { size: 420, pitch: 0.08 }).catch(() => null))).then(([l, r]) => {
+    if (!k.alive || !l || !r) return;
+    try {
+      const ml = manosDe(l);
+      const mr = manosDe(r);
+      if (ml && mr) {
+        fotos.lila = { ph: l, manos: ml };
+        fotos.rojo = { ph: r, manos: mr };
+      }
+    } catch {
+      // sin lectura de píxeles: quedan los dibujados
+    }
+  });
+  // Alto de los muñecos: que quepan entre el final del hilo y el borde de abajo de la pantalla
+  const altoMuneco = (eyPantalla) => clamp(Math.min(cv.h * 0.22, (cv.h - 46 - eyPantalla) / 0.6), 90, 210);
+  // Dibuja un muñeco con su mano (der o izq) en (ex, ey); se inclina desde los pies
+  const drawFoto = (f, lado, ex, ey, dh, lean = 0, alpha = 1, bob = 0) => {
+    const cvf = f.ph.canvas;
+    const dw = (dh * cvf.width) / cvf.height;
+    const m = f.manos[lado];
+    const x = ex - m.fx * dw;
+    const y = ey - m.fy * dh - bob;
+    c.save();
+    c.globalAlpha = alpha * 0.35;
+    c.fillStyle = '#12060f';
+    c.beginPath();
+    c.ellipse(x + dw / 2, ey - m.fy * dh + dh * 0.985, dw * 0.26, dh * 0.035, 0, 0, Math.PI * 2);
+    c.fill();
+    c.globalAlpha = alpha;
+    if (lean) {
+      const px = x + dw / 2;
+      const py = y + dh;
+      c.translate(px, py);
+      c.rotate(lean);
+      c.translate(-px, -py);
+    }
+    c.drawImage(cvf, x, y, dw, dh);
+    c.restore();
+    return { x, y, w: dw, h: dh };
+  };
   let notaIdx = -1;
 
   const worldH = () => cv.h * ALTO_MUNDO;
@@ -348,11 +614,17 @@ export default async function (k) {
 
     // Él: el muñequito morado al final del hilo
     const e = poly[n - 1];
-    drawDoll(e.x, e.y, LILA, false, -rojo.lean);
-    if (rojo.a > 0.01) {
-      c.globalAlpha = rojo.a;
-      drawDoll(e.x + rojo.dx, e.y, ROJO, true, rojo.lean);
-      c.globalAlpha = 1;
+    if (fotos.lila) {
+      const dh = altoMuneco(e.y - camY);
+      cajas.lila = drawFoto(fotos.lila, 'der', e.x, e.y, dh, rojo.lean * 0.8);
+      if (rojo.a > 0.01) cajas.rojo = drawFoto(fotos.rojo, 'izq', e.x + rojo.dx, e.y, dh, -rojo.lean, rojo.a, rojo.bob);
+    } else {
+      drawDoll(e.x, e.y, LILA, false, -rojo.lean);
+      if (rojo.a > 0.01) {
+        c.globalAlpha = rojo.a;
+        drawDoll(e.x + rojo.dx, e.y, ROJO, true, rojo.lean);
+        c.globalAlpha = 1;
+      }
     }
     drawBow(e.x, e.y, bow.s);
 
@@ -428,7 +700,13 @@ export default async function (k) {
     music.sting('giro');
     k.say('Alguien venía por el otro lado…', { keep: true });
     k.sfx('hello');
-    await k.fromTo(rojo, { dx: cv.w * 0.6, a: 0 }, { dx: 0, a: 1, duration: 1.4, ease: 'power2.out' });
+    // ella llega caminando (con su saltito) desde el otro lado
+    await k.fromTo(
+      rojo,
+      { dx: cv.w * 0.6, a: 0 },
+      { dx: 0, a: 1, duration: 1.6, ease: 'power2.out', onUpdate: () => (rojo.bob = Math.abs(Math.sin(rojo.dx * 0.07)) * Math.min(7, rojo.dx * 0.2)) }
+    );
+    rojo.bob = 0;
     k.sfx('tie');
     k.material('lana').play(0.6);
     k.haptic('exito');
@@ -497,6 +775,19 @@ export default async function (k) {
   });
 
   const stopWorld = k.loop(drawWorld);
+  // Para los bots de prueba: dónde está la punta y el hilo que sigue (en coordenadas de la pantalla)
+  k.root.__bot = {
+    fase: () => phase,
+    punta: () => ({ x: poly[tipIdx].x, y: poly[tipIdx].y - camY }),
+    adelante: (n) => {
+      const q = poly[Math.min(poly.length - 1, tipIdx + n)];
+      return { x: q.x, y: q.y - camY };
+    },
+    munecos: () => {
+      const m = (b) => b && { x: b.x + b.w / 2, y: b.y - camY + b.h * 0.3 };
+      return cajas.lila && cajas.rojo ? { lila: m(cajas.lila), rojo: m(cajas.rojo) } : null;
+    },
+  };
   k.say('Pon el dedo en la punta roja y sigue el hilo 🧵');
   // Enseñanza escalonada: manito, y si se atasca mucho rato el hilo avanza un tramo solo
   const lesson = k.teach({
@@ -536,16 +827,24 @@ export default async function (k) {
     const e = poly[poly.length - 1];
     const ey = e.y - camY - 20;
     const now = performance.now();
-    if (Math.hypot(p.x - (e.x - 33), p.y - ey) < 46) tocados.lila = now;
-    if (Math.hypot(p.x - (e.x + 33), p.y - ey) < 46) tocados.rojo = now;
+    const dentro = (b) => b && p.x > b.x && p.x < b.x + b.w && p.y + camY > b.y && p.y + camY < b.y + b.h;
+    if (fotos.lila) {
+      if (dentro(cajas.lila)) tocados.lila = now;
+      if (dentro(cajas.rojo)) tocados.rojo = now;
+    } else {
+      if (Math.hypot(p.x - (e.x - 33), p.y - ey) < 46) tocados.lila = now;
+      if (Math.hypot(p.x - (e.x + 33), p.y - ey) < 46) tocados.rojo = now;
+    }
     if (tocados.lila && tocados.rojo && Math.abs(tocados.lila - tocados.rojo) < 2500) {
       beso = true;
-      k.to(rojo, { lean: 0.32, duration: 0.45, yoyo: true, repeat: 1, repeatDelay: 0.9, ease: 'power2.inOut' });
+      k.to(rojo, { lean: fotos.lila ? 0.36 : 0.32, duration: 0.45, yoyo: true, repeat: 1, repeatDelay: 0.9, ease: 'power2.inOut' });
       k.wait(450).then(() => {
-        k.juice.float('💋', e.x, e.y - camY - 70, { size: 34 });
+        // entre las dos caritas
+        const yb = fotos.lila && cajas.lila ? cajas.lila.y - camY + cajas.lila.h * 0.12 : e.y - camY - 70;
+        k.juice.float('💋', e.x, yb, { size: 34 });
         k.sfx('heart');
         k.haptic('latido');
-        k.fx.emit('corazon', e.x, e.y - camY - 60, { n: 10, size: 16, spread: 60, up: 60 });
+        k.fx.emit('corazon', e.x, yb + 10, { n: 10, size: 16, spread: 60, up: 60 });
       });
     }
   });
@@ -684,11 +983,20 @@ export default async function (k) {
   await k.to(B, { opacity: 0, duration: 0.6 });
   B.remove();
 
-  // ---------- Parte C · Fuegos artificiales ----------
+  // ---------- Parte C · Fuegos artificiales sobre Cartagena ----------
   music.level(4);
   const parts = [];
-  const rk = { on: false, x: 0, y: 0 };
+  const cohetes = [];
+  const destellos = [];
   let release = false;
+  let calma = false; // detrás de la carta: fuegos suaves de vez en cuando
+  const hexRgb = (hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const HZ = () => cv.h * 0.86; // la orilla de la bahía
+  let ciudad = null;
+  let ciudadW = 0;
 
   // Muestrea los píxeles de un texto dibujado fuera de pantalla (~320 puntos)
   const textTargets = (text, cx, cy) => {
@@ -700,12 +1008,12 @@ export default async function (k) {
     const oc = off.getContext('2d', { willReadFrequently: true });
     const familia = '"Instrument Serif", "Times New Roman", serif';
     oc.font = `400 150px ${familia}`;
-    const fs = Math.min(cv.h * 0.2, (150 * (cv.w * 0.84)) / oc.measureText(text).width);
+    const fs = Math.min(cv.h * 0.2, (150 * (cv.w * 0.84)) / oc.measureText(text.replace(/ /g, '\u2002')).width);
     oc.font = `400 ${fs}px ${familia}`;
     oc.textAlign = 'center';
     oc.textBaseline = 'middle';
     oc.fillStyle = '#fff';
-    oc.fillText(text, W / 2, Hh / 2);
+    oc.fillText(text.replace(/ /g, '\u2002'), W / 2, Hh / 2); // las palabras bien separadas
     const d = oc.getImageData(0, 0, W, Hh).data;
     let total = 0;
     for (let i = 3; i < d.length; i += 4) if (d[i] > 128) total++;
@@ -719,13 +1027,59 @@ export default async function (k) {
     return pts;
   };
 
-  const explode = (x, y, n, pal, speed) => {
+  // Un estallido: peonía (redondo), anillo, sauce (dorado que cae despacio) o corazón
+  const estallido = (x, y, { n = 70, pal = PAL_FUEGO, speed = 160, tipo = 'peonia' } = {}) => {
+    destellos.push({ x, y, rgb: hexRgb(pal[0]), life: 1 });
+    const sauce = tipo === 'sauce';
     for (let i = 0; i < n; i++) {
-      const a = rand(0, Math.PI * 2);
-      const s = rand(speed * 0.35, speed);
-      parts.push({ mode: 'burst', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, dec: rand(0.4, 0.7), r: rand(1.4, 2.6), c: pal[i % pal.length] });
+      let vx;
+      let vy;
+      if (tipo === 'corazon') {
+        const t = (i / n) * Math.PI * 2;
+        vx = Math.sin(t) ** 3 * speed;
+        vy = (-(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16) * speed;
+      } else if (tipo === 'anillo') {
+        const a = (i / n) * Math.PI * 2;
+        vx = Math.cos(a) * speed;
+        vy = Math.sin(a) * speed * 0.85;
+      } else {
+        const a = rand(0, Math.PI * 2);
+        const sp = rand(speed * 0.3, speed);
+        vx = Math.cos(a) * sp;
+        vy = Math.sin(a) * sp;
+      }
+      parts.push({
+        mode: 'burst', x, y, px: x, py: y, vx, vy, life: 1,
+        dec: sauce ? rand(0.26, 0.36) : rand(0.5, 0.8),
+        r: sauce ? rand(1.1, 1.8) : rand(1.3, 2.3),
+        c: pal[i % pal.length],
+        g: sauce ? 62 : 34,
+        drag: sauce ? 1.3 : tipo === 'corazon' ? 2.4 : 1.9,
+        chispa: !sauce && Math.random() < 0.25,
+      });
     }
   };
+
+  // Un cohete que sube desde detrás de la ciudad y estalla arriba
+  const lanzar = (x, y, op = {}, dur = 1.1) =>
+    new Promise((res) => {
+      const r = { x: x + rand(-14, 14), y: HZ() - 6 };
+      cohetes.push(r);
+      k.sfx('rocket', { gain: op.suave ? 0.1 : 0.22 });
+      k.to(r, {
+        x,
+        y,
+        duration: dur,
+        ease: 'power2.out',
+        onComplete: () => {
+          cohetes.splice(cohetes.indexOf(r), 1);
+          estallido(x, y, op);
+          k.sfx('boom', { gain: op.gain ?? 0.3 });
+          if (!op.suave) k.haptic('suave');
+          res({ x, y });
+        },
+      });
+    });
 
   // Partículas que vuelan desde el estallido y se acomodan en el texto
   const formAt = (x, y, pts) => {
@@ -733,7 +1087,7 @@ export default async function (k) {
       const a = rand(0, Math.PI * 2);
       const s = rand(140, 280);
       parts.push({
-        mode: 'form', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+        mode: 'form', x, y, px: x, py: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
         tx: g.x, ty: g.y, life: 1, age: 0, seed: rand(0, 6), r: rand(1.6, 2.3),
         c: PAL_TEXTO[i % PAL_TEXTO.length], fall: false,
       });
@@ -743,41 +1097,56 @@ export default async function (k) {
   const drawFx = (dt, t) => {
     const W = cv.w;
     const H = cv.h;
+    const hz = HZ();
+    if (!ciudad || ciudadW !== W) {
+      ciudad = siluetaCartagena(W, hz, cv.dpr, rand);
+      ciudadW = W;
+    }
     c.setTransform(cv.dpr, 0, 0, cv.dpr, 0, 0);
     c.globalCompositeOperation = 'source-over';
-    c.clearRect(0, 0, W, H);
-    const bg = c.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#05030d');
-    bg.addColorStop(1, '#16091f');
+    // el cielo de la noche, más clarito cerca del horizonte
+    const bg = c.createLinearGradient(0, 0, 0, hz);
+    bg.addColorStop(0, '#04020b');
+    bg.addColorStop(0.62, '#150a26');
+    bg.addColorStop(1, '#43203f');
     c.fillStyle = bg;
-    c.fillRect(0, 0, W, H);
-    drawStars(W, H, t, 0.8);
+    c.fillRect(0, 0, W, hz + 1);
+    drawStars(W, hz * 0.72, t, 0.8);
     c.globalCompositeOperation = 'lighter';
-
-    // Cohete subiendo
-    if (rk.on) {
-      for (let j = 0; j < 2; j++) {
-        parts.push({ mode: 'burst', x: rk.x + rand(-2, 2), y: rk.y + 10, vx: rand(-25, 25), vy: rand(30, 90), life: 1, dec: 2.2, r: rand(1, 1.8), c: '#ffd38a' });
+    // cada estallido ilumina el cielo
+    for (let i = destellos.length - 1; i >= 0; i--) {
+      const f = destellos[i];
+      f.life -= dt * 1.5;
+      if (f.life <= 0) {
+        destellos.splice(i, 1);
+        continue;
       }
+      const g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, W * 0.8);
+      g.addColorStop(0, `rgba(${f.rgb[0]},${f.rgb[1]},${f.rgb[2]},${0.2 * f.life})`);
+      g.addColorStop(1, `rgba(${f.rgb[0]},${f.rgb[1]},${f.rgb[2]},0)`);
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, hz);
+    }
+    // cohetes subiendo, con su estela de chispas
+    for (const r of cohetes) {
+      parts.push({ mode: 'burst', x: r.x + rand(-1.5, 1.5), y: r.y + 6, px: r.x, py: r.y + 6, vx: rand(-18, 18), vy: rand(20, 70), life: 1, dec: 2.4, r: rand(0.9, 1.5), c: '#ffd38a', g: 20, drag: 2 });
       c.globalAlpha = 1;
       c.fillStyle = '#fff6f1';
       c.beginPath();
-      c.arc(rk.x, rk.y, 4, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = '#ffb347';
-      c.beginPath();
-      c.arc(rk.x, rk.y + 9, 3.5 + rand(0, 1.5), 0, Math.PI * 2);
+      c.arc(r.x, r.y, 2.6, 0, Math.PI * 2);
       c.fill();
     }
-
+    c.lineCap = 'round';
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i];
       p.age = (p.age || 0) + dt;
+      p.px = p.x;
+      p.py = p.y;
       let a = 1;
       if (p.mode === 'burst') {
-        const d = Math.exp(-dt * 1.8);
+        const d = Math.exp(-dt * p.drag);
         p.vx *= d;
-        p.vy = p.vy * d + 35 * dt;
+        p.vy = p.vy * d + p.g * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.life -= dt * p.dec;
@@ -786,8 +1155,9 @@ export default async function (k) {
           continue;
         }
         a = p.life;
+        if (p.chispa && p.life < 0.45) a *= Math.random() < 0.5 ? 1 : 0.15; // chisporrotea al apagarse
       } else if (release) {
-        // Se sueltan y caen suave
+        // se sueltan y caen suave, como un sauce
         if (!p.fall) {
           p.fall = true;
           p.vx = rand(-10, 10);
@@ -797,7 +1167,7 @@ export default async function (k) {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.life -= dt * 0.22;
-        if (p.life <= 0 || p.y > H + 20) {
+        if (p.life <= 0 || p.y > hz) {
           parts.splice(i, 1);
           continue;
         }
@@ -809,69 +1179,129 @@ export default async function (k) {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
       } else {
-        // Se acomodan en el texto y brillan
+        // se acomodan en el texto y brillan
         const k2 = 1 - Math.exp(-dt * 3.2);
         p.x += (p.tx - p.x) * k2;
         p.y += (p.ty - p.y) * k2;
         a = 0.7 + 0.3 * Math.sin(t * 7 + p.seed);
       }
       c.globalAlpha = clamp(a, 0, 1);
-      c.fillStyle = p.c;
-      c.beginPath();
-      c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      c.fill();
+      if (p.mode === 'form' && !release) {
+        c.fillStyle = p.c;
+        c.beginPath();
+        c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        // con estela corta
+        c.strokeStyle = p.c;
+        c.lineWidth = p.r * 1.3;
+        c.beginPath();
+        c.moveTo(p.px - (p.x - p.px) * 2.2, p.py - (p.y - p.py) * 2.2);
+        c.lineTo(p.x, p.y);
+        c.stroke();
+      }
     }
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+    // Cartagena en silueta: lo que cae detrás de la ciudad se esconde
+    c.drawImage(ciudad.cv, 0, 0, W, hz);
+    // la bahía, con el reflejo de los fuegos y de las luces de la orilla
+    const ag = c.createLinearGradient(0, hz, 0, H);
+    ag.addColorStop(0, '#170c27');
+    ag.addColorStop(1, '#05030a');
+    c.fillStyle = ag;
+    c.fillRect(0, hz, W, H - hz);
+    c.save();
+    c.beginPath();
+    c.rect(0, hz, W, H - hz);
+    c.clip();
+    c.globalCompositeOperation = 'lighter';
+    for (const p of parts) {
+      const ry = hz + (hz - p.y) * 0.3;
+      if (ry > H) continue;
+      c.globalAlpha = clamp((p.mode === 'burst' ? p.life : 0.7) * 0.22, 0, 0.3);
+      c.fillStyle = p.c;
+      c.fillRect(p.x - p.r, ry, p.r * 2, p.r * 3.4);
+    }
+    for (const f of destellos) {
+      c.globalAlpha = 0.25 * f.life;
+      c.fillStyle = `rgb(${f.rgb.join(',')})`;
+      c.fillRect(f.x - W * 0.3, hz + 1, W * 0.6, 1.5);
+    }
+    for (const l of ciudad.luces) {
+      for (let j = 0; j < 4; j++) {
+        c.globalAlpha = (0.16 + 0.1 * Math.sin(t * 2.3 + l.x * 0.3 + j * 1.7)) * (1 - j * 0.2);
+        c.fillStyle = l.c;
+        c.fillRect(l.x - 2 + Math.sin(t * 1.7 + j + l.x) * 1.5, hz + 3 + j * 5, 4, 1.4);
+      }
+    }
+    c.restore();
     c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';
   };
 
   cv.cv.style.display = '';
-  const stopFx = k.loop(drawFx);
-  await k.fromTo(cv.cv, { opacity: 0 }, { opacity: 1, duration: 0.8 });
+  k.loop(drawFx);
+  await k.fromTo(cv.cv, { opacity: 0 }, { opacity: 1, duration: 1 });
+  k.say('Nochebuena en Cartagena 🌃', { keep: false });
+  await k.wait(700);
 
-  // Explosiones de antes
-  for (let i = 0; i < 4; i++) {
-    explode(rand(cv.w * 0.15, cv.w * 0.85), rand(cv.h * 0.12, cv.h * 0.5), 40, [PAL_FUEGO[i], '#ffffff'], 150);
-    k.sfx('boom', { gain: 0.3 });
-    await k.wait(480);
-  }
+  // Abren los fuegos: redondo, anillo y un sauce dorado
+  lanzar(cv.w * 0.26, cv.h * 0.3, { pal: [PAL_FUEGO[0], '#ffffff'], n: 70 });
+  await k.wait(550);
+  lanzar(cv.w * 0.74, cv.h * 0.24, { pal: [PAL_FUEGO[2], '#ffffff'], tipo: 'anillo', n: 60 });
+  await k.wait(700);
+  lanzar(cv.w * 0.5, cv.h * 0.18, { pal: ['#ffd166', '#ffe9a8'], tipo: 'sauce', n: 80, speed: 150 });
+  await k.wait(1300);
+  // un corazón en el cielo
+  await lanzar(cv.w * 0.5, cv.h * 0.3, { pal: ['#ff6b8a', '#ff9cc0', '#ffffff'], tipo: 'corazon', n: 96, speed: 150, gain: 0.35 }, 1.2);
+  k.haptic('latido');
+  await k.wait(1900);
 
-  // El cohete sube y explota
-  const pts = textTargets(TEXTO_FUEGOS, cv.w / 2, cv.h * 0.38);
-  rk.on = true;
-  rk.x = cv.w / 2;
-  rk.y = cv.h + 10;
-  k.sfx('rocket');
-  await k.to(rk, { y: cv.h * 0.38, duration: 1.5, ease: 'power2.in' });
-  rk.on = false;
-  k.sfx('boom');
+  // El cohete del mensaje: sube, explota y sus chispas escriben en el cielo
+  const pts = textTargets(TEXTO_FUEGOS, cv.w / 2, cv.h * 0.36);
+  const rk = await lanzar(cv.w / 2, cv.h * 0.36, { pal: PAL_FUEGO, n: 110, speed: 230, gain: 0.4 }, 1.5);
   k.haptic('golpe');
-  explode(rk.x, rk.y, 110, PAL_FUEGO, 230);
   formAt(rk.x, rk.y, pts);
-
-  // Las partículas forman el texto y brillan
   await k.wait(2600);
   k.sfx('angelic', { gain: 0.6 });
-  await k.wait(2400);
+  await k.wait(2600);
 
-  // Se sueltan y caen; después, más explosiones
+  // Se sueltan como un sauce; después, la ráfaga final
   release = true;
-  for (let i = 0; i < 5; i++) {
-    explode(rand(cv.w * 0.15, cv.w * 0.85), rand(cv.h * 0.15, cv.h * 0.5), 36, [PAL_FUEGO[(i + 2) % PAL_FUEGO.length], '#ffffff'], 140);
-    k.sfx('boom', { gain: 0.25 });
-    await k.wait(420);
+  for (let i = 0; i < 6; i++) {
+    lanzar(rand(cv.w * 0.15, cv.w * 0.85), rand(cv.h * 0.14, cv.h * 0.42), { pal: [PAL_FUEGO[(i + 2) % PAL_FUEGO.length], '#ffffff'], tipo: ['peonia', 'anillo', 'peonia'][i % 3], n: 56, gain: 0.22 }, rand(0.9, 1.2));
+    await k.wait(300);
   }
-  await k.wait(1400);
-  stopFx();
-  await k.to(cv.cv, { opacity: 0, duration: 0.6 });
-  cv.cv.style.display = 'none';
+  await k.wait(900);
+  lanzar(cv.w * 0.5, cv.h * 0.2, { pal: ['#ffd166', '#ffe9a8', '#fff3c4'], tipo: 'sauce', n: 130, speed: 200, gain: 0.4 }, 1.2);
+  await k.wait(2800);
+
+  // Detrás de la carta siguen fuegos suaves de vez en cuando
+  calma = true;
+  (async () => {
+    while (k.alive && calma) {
+      await k.wait(rand(1900, 3300));
+      if (!calma) break;
+      lanzar(rand(0.15, 0.85) * cv.w, rand(0.12, 0.4) * cv.h, {
+        pal: [PAL_FUEGO[Math.floor(rand(0, PAL_FUEGO.length))], '#ffffff'],
+        n: 46,
+        speed: 130,
+        tipo: ['peonia', 'anillo', 'sauce', 'corazon'][Math.floor(rand(0, 4))],
+        gain: 0.1,
+        suave: true,
+      }, 1.2);
+    }
+  })();
 
   // ---------- Parte D · La carta ----------
   await acts.go(3, { barrido: false });
   music.level(1);
   const D = k.el('div', 'd24-d');
   const paper = k.el('div', 'g-paper d24-paper', D);
+  k.el('p', 'd24-fecha', paper, 'Nochebuena · 24 · 12 · 2026');
   const txt = k.el('p', '', paper);
+  k.fromTo(D, { opacity: 0 }, { opacity: 1, duration: 0.6 });
   await k.fromTo(paper, { scaleY: 0.05, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.7, ease: 'power3.out' });
   k.say('Toca la carta para leerla de una vez', { keep: false });
 
@@ -896,6 +1326,12 @@ export default async function (k) {
       }
     });
   });
+  // la firma, con un sello de corazón
+  const firma = k.el('p', 'd24-firma', paper, `${FIRMA} <i>♥</i>`);
+  k.fromTo(firma, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' });
+  k.wait(50).then(() => (paper.scrollTop = paper.scrollHeight));
+  k.sfx('heart', { gain: 0.5 });
+  await k.wait(900);
 
   const bar = k.el('div', 'g-bottom', D);
   const seguir = k.el('button', 'g-btn primary', bar, 'Seguir 🎁');
@@ -905,10 +1341,15 @@ export default async function (k) {
   k.sfx('paper');
   await k.to(paper, { scaleY: 0, opacity: 0, y: -30, duration: 0.55, ease: 'power2.in' });
   D.remove();
+  calma = false;
+  // un último corazón antes de la tarjeta
+  lanzar(cv.w * 0.5, cv.h * 0.3, { pal: ['#ff6b8a', '#ff9cc0', '#ffffff'], tipo: 'corazon', n: 96, speed: 150, gain: 0.3 }, 1.1);
+  await k.wait(1500);
 
   k.finish({
     emoji: '🎄',
     title: 'Feliz Nochebuena',
-    note: 'Cuatro actos: el hilo rojo con los recuerdos reales de los 23 días (lo que ella hizo, con campanita y "Noche de paz" mientras traza), el muñeco rojo que llega y el hilo que los amarra (los dos en el visor 3D), la frase secreta con sus letras, y fuegos y carta. Secreto: tocar los dos muñecos. Faltan la carta real (24a) y lo que dicen los fuegos (24b). Después sigue el gran final de la colección, que ya está hecho.',
+    message: 'Ahora sí: ve a buscar tu regalo 🎁',
+    note: 'Cuatro actos: el hilo rojo con los recuerdos reales de los 23 días (lo que ella hizo, con campanita y "Noche de paz" mientras traza); al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D) y llega caminando su muñequito rojo a tomarle la mano, el hilo se amarra entre los dos y después salen girando en 3D; la frase secreta con sus letras; fuegos artificiales sobre Cartagena de noche (la ciudad amurallada, la Torre del Reloj, la catedral, Bocagrande al fondo y el reflejo en la bahía), con un corazón y el mensaje escrito con chispas; y la carta con su firma, con fuegos suaves detrás. Secreto: tocar los dos muñecos y se dan un beso. Falta la carta real (24a) y confirmar lo que dicen los fuegos (24b). Después sigue el gran final de la colección, que ya está hecho.',
   });
 }
