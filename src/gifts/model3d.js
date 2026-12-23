@@ -399,3 +399,118 @@ export async function pieceSpin(day, { frames = 24, size = 280, pitch = 0.14, mo
 export function forgetSpins() {
   for (const key of [...cache.keys()]) if (key.startsWith('s|')) cache.delete(key);
 }
+
+// ---------- El abrazo de los dos muñequitos (día 24) ----------
+// Cuadros de los dos muñecos dibujados con la misma cámara: empiezan tomados de la mano y de frente (como las fotos con
+// `mano`), se sueltan, se voltean a mirarse, dan unos pasitos y se abrazan (él por encima de los hombros de ella, ella
+// por la cintura de él, frente con frente). Se dibujan en el celular mientras ella sigue el hilo.
+// Devuelve { frames, w, h, ancla, centro, alto } en píxeles de los cuadros recortados: ancla = donde se tocan las
+// manos en el primer cuadro, centro = entre los dos en el abrazo, alto = lo que mide un muñeco.
+export async function parejaAbrazo({ cuadros = 18, size = 560, pitch = 0.08, yaw = 0 } = {}) {
+  const id = `abrazo|${cuadros}|${size}|${pitch}|${yaw}`;
+  if (cache.has(id)) return cache.get(id);
+  const job = (async () => {
+    const r = await getRig();
+    const { THREE, renderer, scene, camera } = r;
+    const [el, ella] = await Promise.all([dollPiece('lila'), dollPiece('rojo')]);
+    if (!el || !ella) throw new Error('Sin muñecos para el abrazo');
+    const pareja = new THREE.Group();
+    pareja.add(el.group, ella.group);
+    const suave = (x) => x * x * (3 - 2 * x);
+    const tramo = (t, a, b) => suave(Math.min(1, Math.max(0, (t - a) / (b - a))));
+    const DIR_EL = [0.8, -0.58, 0.14];
+    const DIR_ELLA = [-0.8, -0.58, 0.14];
+    // tomados de la mano: cada uno a la distancia justa para que las palmas se toquen en el centro
+    const palma = (d, lado, dirMano) => {
+      d.group.position.set(0, 0, 0);
+      d.group.rotation.set(0, 0, 0);
+      d.fijar({ reach: 1, ladoMano: lado, dirMano });
+      d.update(0);
+      d.group.updateMatrixWorld(true);
+      return d.hand(lado).getWorldPosition(new THREE.Vector3()).x;
+    };
+    const X0el = Math.abs(palma(el, 1, DIR_EL)) - 0.012;
+    const X0ella = Math.abs(palma(ella, -1, DIR_ELLA)) - 0.012;
+    const X1 = 0.215; // abrazados
+    const GIRO = 1.08; // ~62°: se miran, y la cámara alcanza a verles la carita
+    const pose = (t) => {
+      const suelta = tramo(t, 0, 0.22);
+      const giro = tramo(t, 0.05, 0.4);
+      const paso = tramo(t, 0.16, 0.62);
+      const abrazo = tramo(t, 0.48, 0.86);
+      el.group.position.x = -(X0el + (X1 - X0el) * paso);
+      ella.group.position.x = X0ella + (X1 - X0ella) * paso;
+      el.group.rotation.y = GIRO * giro;
+      ella.group.rotation.y = -GIRO * giro;
+      const andar = Math.sin(paso * Math.PI) * (1 - abrazo);
+      el.fijar({ walk: andar, reach: 1 - suelta, ladoMano: 1, dirMano: DIR_EL, hug: abrazo, alto: 0.55, cabeza: -0.16 });
+      ella.fijar({ walk: andar, reach: 1 - suelta, ladoMano: -1, dirMano: DIR_ELLA, hug: abrazo, alto: -0.4, cabeza: 0.16 });
+      el.update(t * 2.4);
+      ella.update(t * 2.4 + 0.35);
+      pareja.updateMatrixWorld(true);
+    };
+    const caja = () => {
+      pareja.traverse((o) => o.isSkinnedMesh && o.computeBoundingBox());
+      return new THREE.Box3().setFromObject(pareja);
+    };
+    // la cámara: que quepan el primer y el último cuadro
+    scene.add(pareja);
+    pose(0);
+    const box = caja();
+    pose(1);
+    box.union(caja());
+    const c = box.getCenter(new THREE.Vector3());
+    const radius = box.getSize(new THREE.Vector3()).length() / 2 || 1;
+    const dist = radius / Math.sin((camera.fov * Math.PI) / 360);
+    renderer.setSize(size, size, false);
+    camera.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * dist, c.y + Math.sin(pitch) * dist, c.z + Math.cos(yaw) * Math.cos(pitch) * dist);
+    camera.lookAt(c);
+    camera.near = dist / 50;
+    camera.far = dist * 4;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(); // (para proyectar puntos antes del primer render)
+    const enPixel = (v) => {
+      const p = v.clone().project(camera);
+      return { x: (p.x * 0.5 + 0.5) * size, y: (-p.y * 0.5 + 0.5) * size };
+    };
+    const fulls = [];
+    let ancla = null;
+    for (let i = 0; i < cuadros; i++) {
+      pose(i / (cuadros - 1));
+      if (i === 0) {
+        const a = el.hand(1).getWorldPosition(new THREE.Vector3());
+        const b = ella.hand(-1).getWorldPosition(new THREE.Vector3());
+        ancla = enPixel(a.add(b).multiplyScalar(0.5));
+      }
+      renderer.render(scene, camera);
+      const full = document.createElement('canvas');
+      full.width = full.height = size;
+      full.getContext('2d', { willReadFrequently: true }).drawImage(renderer.domElement, 0, 0);
+      fulls.push(full);
+      await new Promise((res) => setTimeout(res, 0)); // no trabar el juego mientras se dibujan
+    }
+    scene.remove(pareja);
+    const pies = enPixel(new THREE.Vector3(0, 0, 0));
+    const cabeza = enPixel(new THREE.Vector3(0, el.height, 0));
+    const centro = enPixel(new THREE.Vector3(0, el.height * 0.6, 0));
+    // un mismo recorte para todos los cuadros
+    let b = null;
+    for (const f of fulls) {
+      const q = bounds(f, 6);
+      b = b ? [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])] : q;
+    }
+    const frames = fulls.map((f) => crop(f, b));
+    for (const d of [el, ella])
+      d.group.traverse((o) => {
+        if (!o.isMesh) return;
+        if (o.material.normalMap?.isCanvasTexture) o.material.normalMap.dispose();
+        o.material.dispose();
+      });
+    release();
+    const menos = (p) => ({ x: p.x - b[0], y: p.y - b[1] });
+    return { frames, w: b[2] - b[0], h: b[3] - b[1], ancla: menos(ancla), centro: menos(centro), alto: pies.y - cabeza.y };
+  })();
+  cache.set(id, job);
+  job.catch(() => cache.delete(id));
+  return job;
+}

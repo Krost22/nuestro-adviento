@@ -199,7 +199,12 @@ export function riggedDoll({ model, sheen = '#ffffff' } = {}) {
     hands[s] = p;
   }
 
-  const fx = { walk: 0, pull: 0, wave: 0 };
+  const fx = { walk: 0, pull: 0, wave: 0, reach: 0, hug: 0 };
+  // estirar un brazo (dar la mano) y abrazar: para armar cuadros sin el reloj del juego (ver fijar())
+  let reachSide = 1;
+  let reachDir = [0.8, -0.58, 0.14];
+  let hugAlto = 0; // en el abrazo: + los brazos por encima (por los hombros del otro), − por debajo (por la cintura)
+  let hugCabeza = 0; // en el abrazo: cuánto ladea la cabeza (+ a su izquierda)
   const phase = model === 'lila' ? 1.7 : 0;
   let threadSide = 1;
   let waveSide = -1;
@@ -246,6 +251,24 @@ export function riggedDoll({ model, sheen = '#ffffff' } = {}) {
       aim(root, bones.fore[s], bones.hand[s], dir(s * (0.16 + sway), 1, 0.28), fx.wave);
       turnBone(root, bones.head, Z, -s * 0.12 * fx.wave);
     }
+    // Dar la mano: un brazo estirado hacia reachDir
+    if (fx.reach > 0) {
+      const s = reachSide;
+      aim(root, bones.arm[s], bones.fore[s], dir(...reachDir), fx.reach);
+      aim(root, bones.fore[s], bones.hand[s], dir(...reachDir), fx.reach);
+    }
+    // Abrazar: se inclina hacia el otro (que está adelante), los brazos lo rodean y la cabeza se ladea
+    if (fx.hug > 0) {
+      const h = fx.hug;
+      turnBone(root, bones.spine, X, 0.12 * h);
+      turnBone(root, bones.spine1, X, 0.06 * h);
+      for (const s of [1, -1]) {
+        aim(root, bones.arm[s], bones.fore[s], dir(s * 0.55, hugAlto * 0.45, 0.85), h);
+        aim(root, bones.fore[s], bones.hand[s], dir(-s * 0.55, hugAlto * 0.25, 0.85), h);
+      }
+      turnBone(root, bones.head, Z, hugCabeza * h);
+      turnBone(root, bones.head, X, 0.1 * h);
+    }
   }
 
   return {
@@ -273,6 +296,17 @@ export function riggedDoll({ model, sheen = '#ffffff' } = {}) {
       aim(root, bones.fore[side], bones.hand[side], dir(...d));
       root.updateMatrixWorld(true);
     },
+    // Fija los gestos a mano (0..1) para dibujar cuadros fuera del juego; después se llama update(t).
+    //   { walk, reach, ladoMano, dirMano, hug, alto, cabeza }
+    fijar({ walk = 0, reach = 0, ladoMano = reachSide, dirMano = reachDir, hug = 0, alto = hugAlto, cabeza = hugCabeza } = {}) {
+      gsap.killTweensOf(fx);
+      Object.assign(fx, { walk, reach, hug, wave: 0, pull: 0 });
+      reachSide = ladoMano;
+      reachDir = dirMano;
+      hugAlto = alto;
+      hugCabeza = cabeza;
+    },
+    body,
     wave(side = waveSide) {
       waveSide = side;
       gsap.killTweensOf(fx, 'wave');

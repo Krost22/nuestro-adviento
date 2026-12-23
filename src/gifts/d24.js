@@ -5,15 +5,16 @@
 //   2) Pasa por los recuerdos de los 23 días, que son lo que ella hizo (k.souvenir de cada día, guardados en
 //      el celular); si no hay, salen los dibujos de siempre. Cada recuerdo suena con una campanita.
 //   3) Al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D, con la mano estirada);
-//      el rojo del día 1 llega caminando, le da la mano y el hilo se amarra entre los dos (momento firma, con los
-//      dos en el visor 3D). Las letras que ganó forman la frase secreta.
+//      el rojo del día 1 llega caminando, le da la mano y el hilo se amarra entre los dos. Se sueltan, se voltean,
+//      dan unos pasitos y se abrazan (cuadros dibujados con los huesos de los muñecos en 3D, model3d.parejaAbrazo) y se
+//      quedan meciéndose (momento firma, y después los dos en el visor 3D). Las letras que ganó forman la frase secreta.
 //   4) Fuegos artificiales sobre Cartagena de noche (la ciudad amurallada, la Torre del Reloj, la catedral,
 //      Bocagrande al fondo y el reflejo en la bahía), con un corazón y el mensaje escrito con chispas; y la carta
 //      con su firma, con fuegos suaves detrás.
-// Secreto: tocar los dos muñecos hace que se den un beso.
+// Secreto: tocar a los dos mientras se abrazan hace que se den un besito.
 import { SECRETO, letrasGanadas } from './catalog.js';
 import { leerRecuerdos } from './kit/recuerdos.js';
-import { modelPhoto } from './model3d.js';
+import { modelPhoto, parejaAbrazo } from './model3d.js';
 
 // La carta final (24a en TEXTOS-PENDIENTES.md).
 const CARTA = `Mi Reina:
@@ -337,16 +338,24 @@ export default async function (k) {
   // Él (morado) espera al final del hilo con la mano derecha; ella (roja) llega y le da la izquierda.
   // Si el celular no puede con el 3D, quedan los dibujados.
   const fotos = { lila: null, rojo: null };
-  const cajas = { lila: null, rojo: null }; // dónde quedó dibujado cada uno (para el secreto)
+  const cajas = { lila: null, rojo: null, abrazo: null }; // dónde quedó dibujado cada uno (para el secreto)
   // Él estira la mano izquierda hacia ella (a la derecha de la pantalla) y ella la derecha hacia él; la foto dice
   // dónde quedó cada palma, y ahí se amarra el hilo.
-  Promise.all([
-    modelPhoto('muneco-lila', { size: 460, pitch: 0.08, mano: { lado: 1, dir: [0.8, -0.58, 0.14] } }),
-    modelPhoto('muneco-rojo', { size: 460, pitch: 0.08, mano: { lado: -1, dir: [-0.8, -0.58, 0.14] } }),
-  ].map((p) => p.catch(() => null))).then(([l, r]) => {
+  // Después se dibujan, también en 3D, los cuadros del abrazo: se sueltan, se voltean, dan unos pasitos y se abrazan.
+  let abrazo = null; // { frames, w, h, ancla, centro, alto }
+  const hug = { on: false, a: 0, f: 0, mece: 0, apreta: 0 }; // a: de las fotos a los cuadros · f: cuadro
+  Promise.all(
+    [
+      modelPhoto('muneco-lila', { size: 460, pitch: 0.08, mano: { lado: 1, dir: [0.8, -0.58, 0.14] } }),
+      modelPhoto('muneco-rojo', { size: 460, pitch: 0.08, mano: { lado: -1, dir: [-0.8, -0.58, 0.14] } }),
+    ].map((p) => p.catch(() => null))
+  ).then(([l, r]) => {
     if (!k.alive || !l?.mano || !r?.mano) return;
     fotos.lila = { ph: l, mano: { fx: l.mano.x / l.canvas.width, fy: l.mano.y / l.canvas.height } };
     fotos.rojo = { ph: r, mano: { fx: r.mano.x / r.canvas.width, fy: r.mano.y / r.canvas.height } };
+    parejaAbrazo({ cuadros: 24, size: 560, pitch: 0.08 })
+      .then((a) => k.alive && (abrazo = a))
+      .catch((err) => console.warn('Sin cuadros del abrazo', err));
   });
   // Alto de los muñecos: que quepan entre el final del hilo y el borde de abajo de la pantalla
   const altoMuneco = (eyPantalla, fy) => clamp(Math.min(cv.h * 0.22, (cv.h - 46 - eyPantalla) / Math.max(0.3, 1 - fy)), 90, 210);
@@ -590,8 +599,38 @@ export default async function (k) {
     const e = poly[n - 1];
     if (fotos.lila) {
       const dh = altoMuneco(e.y - camY, Math.max(fotos.lila.mano.fy, fotos.rojo.mano.fy));
-      cajas.lila = drawFoto(fotos.lila, e.x, e.y, dh, rojo.lean * 0.8);
-      if (rojo.a > 0.01) cajas.rojo = drawFoto(fotos.rojo, e.x + rojo.dx, e.y, dh, -rojo.lean, rojo.a, rojo.bob);
+      if (hug.a < 1) {
+        c.save();
+        c.globalAlpha = 1 - hug.a;
+        cajas.lila = drawFoto(fotos.lila, e.x, e.y, dh, rojo.lean * 0.8);
+        if (rojo.a > 0.01) cajas.rojo = drawFoto(fotos.rojo, e.x + rojo.dx, e.y, dh, -rojo.lean, rojo.a, rojo.bob);
+        c.restore();
+      }
+      if (hug.on && abrazo) {
+        // el abrazo: los cuadros en 3D, con las manos del primero donde se amarró el hilo y del mismo tamaño
+        const sc = dh / abrazo.alto;
+        const fw = abrazo.w * sc;
+        const fh = abrazo.h * sc;
+        const fx0 = e.x - abrazo.ancla.x * sc;
+        const fy0 = e.y - abrazo.ancla.y * sc;
+        const pieY = fy0 + fh - 6 * sc;
+        c.save();
+        c.globalAlpha = hug.a * 0.35;
+        c.fillStyle = '#12060f';
+        c.beginPath();
+        c.ellipse(fx0 + fw / 2, pieY, fw * 0.32, fh * 0.03, 0, 0, Math.PI * 2);
+        c.fill();
+        c.globalAlpha = hug.a;
+        // se mecen juntos desde los pies, y se aprietan un poquito
+        c.translate(fx0 + fw / 2, pieY);
+        c.rotate(hug.mece);
+        c.scale(1 + hug.apreta, 1 - hug.apreta);
+        c.translate(-(fx0 + fw / 2), -pieY);
+        const fr = abrazo.frames[Math.min(abrazo.frames.length - 1, Math.max(0, Math.round(hug.f)))];
+        c.drawImage(fr, fx0, fy0, fw, fh);
+        c.restore();
+        cajas.abrazo = { x: fx0, y: fy0, w: fw, h: fh, cx: fx0 + abrazo.centro.x * sc, cy: fy0 + abrazo.centro.y * sc };
+      }
     } else {
       drawDoll(e.x, e.y, LILA, false, -rojo.lean);
       if (rojo.a > 0.01) {
@@ -688,6 +727,27 @@ export default async function (k) {
     const e = poly[poly.length - 1];
     k.fx.emit('corazon', e.x, e.y - camY, { n: 14, size: 20, spread: 110, up: 90 });
     k.say('El hilo los amarró a los dos 🎀', { keep: false });
+    await k.wait(1500);
+    // …y por fin se abrazan (si los cuadros alcanzaron a dibujarse; si no, se quedan tomados de la mano)
+    for (let i = 0; i < 20 && !abrazo && k.alive; i++) await k.wait(100);
+    if (abrazo && fotos.lila) {
+      hug.on = true;
+      await k.to(hug, { a: 1, duration: 0.3, ease: 'sine.inOut' });
+      k.to(bow, { s: 0, duration: 0.5, delay: 0.3, ease: 'back.in(2)' }); // se sueltan: el moñito ya no hace falta
+      k.material('lana').play(0.35);
+      const n = abrazo.frames.length - 1;
+      // los pasitos suenan bajito; al cerrar los brazos, el latido
+      [0.42, 0.62].forEach((t) => k.wait(t * 2100).then(() => k.material('lana').play(0.3)));
+      await k.to(hug, { f: n, duration: 2.1, ease: 'none' });
+      k.haptic('latido');
+      k.sfx('heart', { gain: 0.6 });
+      k.material('lana').play(0.6);
+      k.to(hug, { apreta: 0.03, duration: 0.25, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+      const b = cajas.abrazo;
+      if (b) k.fx.emit('corazon', b.cx, b.cy - camY - b.h * 0.25, { n: 16, size: 20, spread: 120, up: 100 });
+      k.say('Por fin juntos 💞', { keep: false });
+      k.to(hug, { mece: 0.028, duration: 1.5, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    }
     onArrive();
   };
 
@@ -802,6 +862,21 @@ export default async function (k) {
     const ey = e.y - camY - 20;
     const now = performance.now();
     const dentro = (b) => b && p.x > b.x && p.x < b.x + b.w && p.y + camY > b.y && p.y + camY < b.y + b.h;
+    if (hug.on && cajas.abrazo) {
+      // abrazados: la mitad de la izquierda es él y la de la derecha, ella
+      const b = cajas.abrazo;
+      if (dentro(b)) tocados[p.x < b.cx ? 'lila' : 'rojo'] = now;
+      if (tocados.lila && tocados.rojo && Math.abs(tocados.lila - tocados.rojo) < 2500) {
+        beso = true;
+        k.to(hug, { apreta: 0.045, duration: 0.22, yoyo: true, repeat: 3, ease: 'sine.inOut' });
+        const yb = b.y - camY + b.h * 0.12;
+        k.juice.float('💋', b.cx, yb, { size: 34 });
+        k.sfx('heart');
+        k.haptic('latido');
+        k.fx.emit('corazon', b.cx, yb + 10, { n: 12, size: 16, spread: 70, up: 70 });
+      }
+      return;
+    }
     if (fotos.lila) {
       if (dentro(cajas.lila)) tocados.lila = now;
       if (dentro(cajas.rojo)) tocados.rojo = now;
@@ -811,8 +886,9 @@ export default async function (k) {
     }
     if (tocados.lila && tocados.rojo && Math.abs(tocados.lila - tocados.rojo) < 2500) {
       beso = true;
-      k.to(rojo, { lean: fotos.lila ? 0.36 : 0.32, duration: 0.45, yoyo: true, repeat: 1, repeatDelay: 0.9, ease: 'power2.inOut' });
-      k.wait(450).then(() => {
+      // (sin el abrazo en 3D: solo los dibujados se inclinan; las fotos se quedan tomadas de la mano)
+      if (!fotos.lila) k.to(rojo, { lean: 0.32, duration: 0.45, yoyo: true, repeat: 1, repeatDelay: 0.9, ease: 'power2.inOut' });
+      k.wait(fotos.lila ? 0 : 450).then(() => {
         // entre las dos caritas
         const yb = fotos.lila && cajas.lila ? cajas.lila.y - camY + cajas.lila.h * 0.12 : e.y - camY - 70;
         k.juice.float('💋', e.x, yb, { size: 34 });
@@ -824,7 +900,7 @@ export default async function (k) {
   });
 
   await arrived;
-  await k.wait(3200); // un momento para mirarlos (y para el secreto)
+  await k.wait(3400); // un momento para mirarlos abrazados (y para el secreto)
 
   // Momento firma: los dos muñecos, el rojo y el morado, juntos en el visor 3D y amarrados por el hilo
   const duo = k.el('div', 'd24-duo');
@@ -1349,6 +1425,6 @@ export default async function (k) {
     emoji: '🎄',
     title: 'Feliz Nochebuena',
     message: 'Ahora sí: ve a buscar tu regalo 🎁',
-    note: 'Cuatro actos: el hilo rojo con los recuerdos reales de los 23 días (lo que ella hizo, con campanita y "Noche de paz" mientras traza); al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D, con la mano estirada) y llega caminando su muñequito rojo a tomarle la mano, el hilo se amarra entre los dos y después salen girando en 3D; la frase secreta con sus letras; fuegos artificiales sobre Cartagena de noche (la ciudad amurallada, la Torre del Reloj, la catedral, Bocagrande al fondo y el reflejo en la bahía), con un corazón y el mensaje escrito con chispas; y la carta con su firma, con fuegos suaves detrás. Secreto: tocar los dos muñecos y se dan un beso. Falta confirmar lo que dicen los fuegos (24b). Después sigue el gran final de la colección, que ya está hecho.',
+    note: 'Cuatro actos: el hilo rojo con los recuerdos reales de los 23 días (lo que ella hizo, con campanita y "Noche de paz" mientras traza); al final del hilo la espera su muñequito morado de verdad (la foto del modelo 3D, con la mano estirada) y llega caminando su muñequito rojo a tomarle la mano, el hilo se amarra entre los dos y entonces se sueltan, se voltean, dan unos pasitos y se abrazan (animado con los huesos de los muñecos en 3D: él por los hombros, ella por la cintura) y se quedan meciéndose; después salen girando en 3D; la frase secreta con sus letras; fuegos artificiales sobre Cartagena de noche (la ciudad amurallada, la Torre del Reloj, la catedral, Bocagrande al fondo y el reflejo en la bahía), con un corazón y el mensaje escrito con chispas; y la carta con su firma, con fuegos suaves detrás. Secreto: tocar a los dos mientras se abrazan y se dan un besito. Falta confirmar lo que dicen los fuegos (24b). Después sigue el gran final de la colección, que ya está hecho.',
   });
 }
