@@ -147,8 +147,8 @@ Tres palabras que ella adivina (de 5 a 7 letras: el tablero se acomoda), y lo qu
 - **22a** · Mensaje final: "Dos bailarines, una canción y un corazón para los dos 💖" (debajo sale: "La novia ya está en tu colección, junto a él 💐")
 - **22b** · Cuando llega la novia, con la primera vuelta de la manivela: "¡Llegó ella! 💐"
 
-## Día 23 · ¿Dónde quedó el corazón?
-Tres vales, uno por ronda ganada. El tercero anuncia el día 24.
+## Día 23 · La garrita
+Tres vales, uno por cada regalito que atrapa con la garra. El tercero anuncia el día 24.
 - **23a** · "Vale por un día de «sí a todo»"
 - **23b** · "Vale por una cita sorpresa (yo planeo todo)"
 - **23c** · "Mañana es el gran día. Ten el celular cargado 😉"

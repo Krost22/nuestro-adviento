@@ -26,7 +26,7 @@ const TEXTS = {
   20: { teaser: 'Un fotomatón con orejitas de gato.', hint: 'Mañana te sale cola y orejas 🐾' },
   21: { teaser: 'Abrázalo, y escucha lo que tiene para decirte.', hint: 'Mañana alguien necesita un abrazo (y tiene algo que decirte) 🧸' },
   22: { teaser: 'Dale cuerda a la caja de música y la pareja baila.', hint: 'Mañana hay que darle cuerda a algo 🎠' },
-  23: { teaser: 'Sigue el regalo con la mirada y desenvuelve los tres.', hint: 'Mañana hay que tener buen ojo… y desenvolver 🎀' },
+  23: { teaser: 'Atrapa los tres regalitos con la garrita y desenvuélvelos.', hint: 'Mañana hay que tener buen ojo… y desenvolver 🎀' },
   24: { teaser: 'Sigue el hilo rojo hasta el final.', hint: 'Mañana es el regalo más grande de todos 🎄' },
 };
 

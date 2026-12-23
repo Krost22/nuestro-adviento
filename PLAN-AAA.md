@@ -342,7 +342,7 @@ Patrones para `navigator.vibrate` (Android); en iPhone, el experimento del inter
 | 20 | Fotomatón gatuno | cámara | expresión, compañía | ~55 | L | 19 dic |
 | 21 | Abrázalo | mantener | narrativa, relajo | ~45 | M | 20 dic |
 | 22 | Dale cuerda | girar | sensación, relajo | ~50 | M | 21 dic |
-| 23 | ¿Dónde quedó el corazón? | tocar y rasgar | descubrimiento, sensación | ~55 | M | 22 dic |
+| 23 | La garrita | apuntar y jalar | descubrimiento, sensación | ~55 | M | 22 dic |
 | 24 | Sigue el hilo rojo | trazar | narrativa, descubrimiento | ~70 | L | 23 dic (ideal: el 20) |
 
 Cada día sigue la misma plantilla:
@@ -846,26 +846,23 @@ Lo de abajo es el plan del juego anterior, de plataformas. El nuevo está descri
   - *Para el 90+:* la caja tocando sola con la cuerda llena.
   - *Si sobra tiempo:* que la caja suene en el cuarto.
 
-### Día 23 · ¿Dónde quedó el corazón?
-`tocar y rasgar` · pieza: regalitos (`regalo-carmesi.glb`, `regalo-dorado.glb`, `regalo-plateado.glb`)
+### Día 23 · La garrita
+`apuntar y jalar` · pieza: regalitos (`regalo-carmesi.glb`, `regalo-dorado.glb`, `regalo-plateado.glb`)
 
-- **Significa:** sabes dónde está mi corazón.
-- **Hoy:** tres cajas planas que se revuelven y regalos para desenvolver. Le faltan las cajas de la pieza, papel que se rasgue de verdad y una sorpresa al final.
+- **Significa:** tener buen ojo para lo que importa (la pista del 22 lo anunciaba: «buen ojo… y desenvolver»).
+- **Cambio (23 dic):** reemplaza al juego de las tres cajas que se revolvían, que no tenía gracia (cada caja era distinta, así que el corazón nunca se perdía de vista) y se veía mal al moverse rápido.
 - **Los cuatro actos:**
-  1. *Presenta.* Los tres regalos de la colección (fotos de los modelos) esconden el corazón.
-  2. *Desarrolla.* Se revuelven en arcos fáciles de seguir, y ella escoge uno.
-  3. *Giro.* Desenvolver cada uno:
-     - jalar la cinta, que tiene tensión;
-     - rasgar el papel siguiendo el dedo, con bordes rotos y un sonido distinto según la velocidad;
-     - abrir la caja, con un "fwop".
-  4. *Cierre.* En la tercera caja hay una más pequeña con una llavecita: la pista para mañana.
-- **Momento firma:** la llavecita que brilla dentro de la última caja.
-- **Tacto:** papel de regalo (rasgado con variaciones), cinta de satén y cartón.
-- **La pieza:** los tres regalos 3D.
-- **Sin frustración:** siempre acierta. Si escoge otra caja, el corazón "salta" a la suya.
-- **Secreto:** tocar 3 veces una caja vacía hace salir al gatito.
+  1. *Presenta.* Una máquina de garra de feria se prende y caen adentro Kirby, Grogu, su muñequito rojo y los tres regalitos (fotos de los modelos 3D).
+  2. *Desarrolla.* Ella mueve la garra con el dedo (se mece si va rápido) y aprieta ¡YA!: centrada atrapa el regalito y lo suelta por el hueco; de lado se le resbala; si agarra un peluche, protesta y se cae.
+  3. *Giro.* Cada regalito sale por la puertica: jala el moño hacia arriba con tensión, la tapa sale volando y sube un vale como tiquete de feria.
+  4. *Cierre.* Con los tres, premio extra: una cajita con la llavecita, la pista para mañana.
+- **Momento firma:** la llavecita que brilla dentro de la cajita del premio extra.
+- **Tacto:** el motor de la garra, el clic del metal al cerrar, el botón que se hunde, la cinta que resiste y el cartón.
+- **La pieza:** los tres regalos 3D, primero dentro de la máquina y al final en el visor.
+- **Sin frustración:** la garra baja justo donde se ve; con cada fallo perdona más, aparece la mira y al final se va sola al regalito; si no jala el moño, la tapa se abre sola.
+- **Secreto:** tocar 3 veces el letrero prende el modo feria.
 - **Qué entra:**
-  - *Imprescindible:* las cajas reales, el papel que se rasga y los vales reales.
+  - *Imprescindible:* los regalitos reales en la máquina, la garra que se mece y los vales reales.
   - *Para el 90+:* la llavecita.
   - *Si sobra tiempo:* los regalitos bajo el árbol del cuarto.
 

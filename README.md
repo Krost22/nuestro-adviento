@@ -45,7 +45,7 @@ Una caja de regalo sobre una mesa navideña. Adentro hay **24 cajitas**, una por
 | **2** · Tres bolas de la suerte | **8** · ¿Dónde fue? | **14** · Constelación E ♥ V | **20** · Fotomatón gatuno |
 | **3** · El gatito saboteador | **9** · Lluvia de perritos | **15** · Kirby se traga la Navidad | **21** · Abrázalo |
 | **4** · Ni mucho ni poquito | **10** · Al ritmo de nuestra canción | **16** · Arma el pesebre | **22** · Dale cuerda |
-| **5** · Balcones de memoria | **11** · ¿Quién de los dos? | **17** · Me quiere… ¡mucho! | **23** · ¿Dónde quedó el corazón? |
+| **5** · Balcones de memoria | **11** · ¿Quién de los dos? | **17** · Me quiere… ¡mucho! | **23** · La garrita |
 | **6** · Polaroid al sol | **12** · Tráela a la orilla | **18** · Decora la casita | **24** · Sigue el hilo rojo |
 
 ## 🚀 Probarlo en el computador

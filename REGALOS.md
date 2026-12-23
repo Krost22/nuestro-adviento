@@ -60,7 +60,7 @@ Tamaño: S = sencillo · M = medio · L = grande. Así quedaron los juegos despu
 | 20 | Fotomatón gatuno | 🎨 Crear | cámara | Nintendo Switch Lite | L | 🛠️ |
 | 21 | Abrázalo | 💌 Mensaje | mantener | Grogu de peluche | S | 🛠️ |
 | 22 | Dale cuerda | 🎵 Música | girar | Manillas de corazón y la prometida | M | 🛠️ |
-| 23 | ¿Dónde quedó el corazón? | 🎁 Sorpresa | tocar y rasgar | Regalitos | M | 🛠️ |
+| 23 | La garrita | 🎁 Sorpresa | apuntar y jalar | Regalitos | M | 🛠️ |
 | 24 | Sigue el hilo rojo | 💌 Mensaje | trazar | Muñequito morado | L | 🛠️ |
 
 En total: 6 juegos, 3 experiencias, 3 recuerdos, 3 mensajes, 3 sorpresas, 2 de crear, 2 de música y 2 de tradición. Los que piden permiso (movimiento: 4, 6, 12 y opcional el 9; cámara: 20) quedan separados entre sí.
@@ -331,14 +331,17 @@ Lo de abajo es la versión anterior (el relojero de los engranajes):
 - **Versión con los novios (1 dic):** la caja de música es 3D (lacada, con molduras doradas, la tapa abierta con su espejo y, en la vitrina del frente, el cilindro con púas que pellizca el peine). En la base giratoria espera el novio junto a una cúpula vacía; con la primera vuelta de la manivela la cúpula sube y llega la novia. Bailan: lento cabecean dormidos, rápido se marean, y al ritmo justo él da pataditas y ella alza el ramo. Al final se juntan al frente, se toman de la mano y sus corazones se unen. La novia queda en la colección junto a él. Si no hay 3D, bailan dos figuritas planas.
 - **Manivela más fácil (22 dic):** la de la caja quedaba de perfil y pegada al borde, así que girarla era incómodo. Ahora hay una manivela grande de frente, abajo y al centro, con la perilla pegada al dedo (la de la caja se mueve con ella). También sirven los círculos en cualquier parte y los toquecitos, y al soltarla sigue con el impulso. El medidor de arriba se cambió por un aro alrededor: se llena con la cuerda y se pone verde al ritmo justo, que ahora es más amplio. Si se queda quieta, un dedito muestra el gesto.
 
-### 23 · Desenvuelve los regalitos
-**🎁 Sorpresa · jalar y rasgar · M** · Pieza: regalitos
+### 23 · La garrita
+**🎁 Sorpresa · apuntar y jalar · M** · Pieza: regalitos
 
-- **Cómo es:** tres regalitos con los colores de la pieza: dorado, carmesí y plateado. En cada uno, ella jala la punta de la cinta para deshacer el moño, rasga el papel deslizando el dedo de lado a lado y abre la caja.
-- **Al final:** cada caja trae un vale para cobrar en la vida real. El tercero dice que mañana es el gran día.
-- **Preparar:** 3 vales.
-- **En celular:** el papel se rompe siguiendo la línea del dedo. Cada caja es un gesto rápido.
-- **Pista nueva:** «Mañana hay que desenvolver… tres veces 🎀»
+- **Cómo es:** una máquina de garra de feria llena de cosas de su colección (Kirby, Grogu y su muñequito rojo) y, adelante, los tres regalitos de la pieza: dorado, carmesí y plateado. Ella mueve la garra con el dedo y aprieta ¡YA! La garra baja justo donde se ve: si queda centrada atrapa el regalito y lo suelta por el hueco; si queda de lado, se le resbala; si la mueve rápido, se mece; y si agarra un peluche, este protesta y se vuelve a caer.
+- **Desenvolver:** cada regalito sale por la puertica de premios. Ella jala el moño hacia arriba (la cinta tiene tensión) hasta que la tapa sale volando, y de adentro sube un vale como tiquete de feria, que queda guardado en el tablero.
+- **Al final:** con los tres, la máquina da un premio extra: una cajita con la llavecita que brilla (la pista para mañana). Los vales se cobran en la vida real; el tercero dice que mañana es el gran día.
+- **Preparar:** 3 vales y la frase de la llavecita.
+- **En celular:** la garra sigue el dedo en cualquier parte del vidrio. Con cada fallo perdona más, aparece una mira y al final se va sola hacia el regalito; si no jala el moño, la tapa se abre sola.
+- **Secreto:** tocar 3 veces el letrero prende el modo feria.
+- **Pista (la vio el 22):** «Mañana hay que tener buen ojo… y desenvolver 🎀»
+- **Cambio (23 dic):** reemplaza al juego de las tres cajas que se revolvían (no tenía gracia, porque cada caja era distinta y nunca se perdía de vista el corazón, y los regalos se veían mal al moverse rápido).
 
 ### 24 · Nochebuena: sigue el hilo rojo
 **💌 Mensaje · trazar · L** · Pieza: tu muñequito morado (tú)
